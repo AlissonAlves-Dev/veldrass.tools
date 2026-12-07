@@ -62,7 +62,11 @@ function buildPet(i){
     c.onchange=()=>{ pet.keys=c.checked?[...pet.keys,k]:pet.keys.filter(x=>x!==k); paint(); schedule(); };
     r.append(name,val,c); el.appendChild(r); return {k,b,val,c};
   });
+  const reset=document.createElement('button'); reset.type='button'; reset.id='reset'+i; reset.className='button button-muted pet-reset'; reset.textContent='Resetar status';
+  reset.onclick=()=>{ pet.keys=[]; checks.forEach(x=>{ x.c.checked=false; }); paint(); schedule(); };
+  el.appendChild(reset);
   function paint(){
+    reset.disabled=!pet.keys.length;
     const p=PETS[pet.rarity], eff=pet.level+pet.stars*10, vals=petBonusValues(pet.rarity,eff,pet.keys), full=pet.keys.length>=p.bonusCount;
     info.textContent='Nível efetivo '+eff+' · vida '+fmt(p.baseHp+eff*p.hpPerLevel)+'. Marque os '+p.bonusCount+' status do pet ('+pet.keys.length+'/'+p.bonusCount+').';
     checks.forEach(x=>{ const on=pet.keys.includes(x.k); x.val.textContent=on?'+'+fmt(vals[x.k]||0,2)+x.b.unit:''; x.c.disabled=!on&&full; });
@@ -136,10 +140,11 @@ function render(){
   let h='<h2>Resultado</h2><div class="verdicts">'
     +verdict('Melhor no PvE (caçada)',pve.win,pve.why)
     +verdict('Melhor no PvP (arena)',pvp.win,pvp.win?'se sai melhor em combate':'os dois se saem praticamente igual')+'</div>';
-  h+='<h3>PvE: caçada</h3>'+head+line('XP por hora',a.xpH,b.xpH)+line('Abates por hora',a.killsH,b.killsH)+line('Ouro total por hora',a.goldH,b.goldH)
+  h+='<h3>PvE: caçada</h3>'+head+line('XP por hora',a.xpH,b.xpH)
+    +line('Comidas em '+RULES.maxHuntHours+' h (você + pet)',Math.ceil(a.foods),Math.ceil(b.foods))+'</table>';
+  h+='<details'+(el.querySelector('details[open]')?' open':'')+'><summary>Ver mais detalhes</summary>'+head+line('Abates por hora',a.killsH,b.killsH)+line('Ouro total por hora',a.goldH,b.goldH)
     +line('Dano por golpe',a.damage,b.damage)+line('Defesa efetiva',a.defense,b.defense)+line('Mortes do personagem por hora',a.deathsH,b.deathsH,1)
-    +line('Comidas em '+RULES.maxHuntHours+' h (você + pet)',Math.ceil(a.foods),Math.ceil(b.foods))
-    +line('Vida do pet',a.petHp,b.petHp)+line('Defesa do próprio pet',a.petDef,b.petDef)+'</table>';
+    +line('Vida do pet',a.petHp,b.petHp)+line('Defesa do próprio pet',a.petDef,b.petDef)+'</table></details>';
   [a,b].forEach((r,i)=>{ if(r.petLifeH<RULES.maxHuntHours) h+='<div class="warn">O Pet '+(i+1)+' morre em ~'+fmt(r.petLifeH*60)+' min desta caçada. Morto, ele perde os bônus, e o XP/h acima considera o pet vivo.</div>'; });
   h+='<p class="hint">PvE: não inclui masmorra, world boss nem a caçada solo do pet.</p>';
   el.innerHTML=h;
