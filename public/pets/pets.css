@@ -11,3 +11,7 @@
 .advice .grade { font-size: 1.1rem; font-weight: 800; }
 .advice .row { padding: 0; }
 @media (max-width: 760px) { .verdicts { grid-template-columns: 1fr; } }
+#result td:first-child { width: 50%; }
+#result details summary { margin: 10px 0; }
+.pet-reset { margin-top: 12px; width: 100%; min-height: 40px; }
+.pet-reset:disabled { opacity: 0.45; cursor: default; }
