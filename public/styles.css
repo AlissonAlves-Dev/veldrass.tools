@@ -445,3 +445,7 @@ footer .footer-note span { display: block; }
   /* Campos de formulário com 16 px evitam o zoom automático do iPhone. */
   input, select, textarea { font-size: 16px; }
 }
+
+/* Três ferramentas no menu: em telas estreitas quebra a linha entre os itens, não dentro deles. */
+.site-nav { flex-wrap: wrap; }
+.site-nav a { white-space: nowrap; }
