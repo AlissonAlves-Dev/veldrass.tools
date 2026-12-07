@@ -173,8 +173,8 @@ function simulate(sc, N=30000){
   const A=acts/N, killsPerEnc=Object.fromEntries(keys.map(k=>[k,kills[k]/N]));
   return {dv, actsPerEnc:A, actSecPerEnc:actSec/N, N, ev:{p:evP,q:evQ}, petMaxHp, petOwnDef, petEffLv:effLv, dmgPerEnc:dmgSum/N, petDmgPerEnc:petDmgSum/N, attacksPerEnc:attacks/N, attacksBy:Object.fromEntries(keys.map(k=>[k,atkBy[k]/N])), killsPerEnc};
 }
-function metrics(sc, overhead){
-  const r=simulate(sc), dv=r.dv, keys=Object.keys(r.killsPerEnc);
+function metrics(sc, overhead, N){
+  const r=simulate(sc, N), dv=r.dv, keys=Object.keys(r.killsPerEnc);
   const cycle = dv.wait + overhead + r.actSecPerEnc;
   const encH=3600/cycle;
   let xp=0, gold=0, loot=0, lootFrag=0; const dropRate={};

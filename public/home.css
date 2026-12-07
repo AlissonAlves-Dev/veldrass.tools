@@ -1,11 +1,11 @@
-/* Página inicial: dois cartões de ferramenta, em cima das variáveis do styles.css. */
+/* Página inicial: três cartões de ferramenta, em cima das variáveis do styles.css. */
 .home-hero { grid-template-columns: 1fr; margin-bottom: 22px; }
 .home-hero .next-meta { max-width: 760px; line-height: 1.6; }
 .home-hero .next-meta a { color: var(--gold-soft); text-underline-offset: 3px; }
 
 .tool-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 18px;
 }
 
@@ -36,7 +36,7 @@
   text-decoration: none;
 }
 
-@media (max-width: 760px) {
+@media (max-width: 960px) {
   .tool-grid { grid-template-columns: 1fr; }
   .tool-card .button { align-self: stretch; text-align: center; justify-content: center; }
 }
