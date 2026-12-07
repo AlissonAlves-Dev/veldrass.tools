@@ -131,21 +131,17 @@ function render(){
   const missing=pets.map((p,i)=>!p.rarity?'escolha a raridade do Pet '+(i+1)
     :p.keys.length<PETS[p.rarity].bonusCount?'marque os '+PETS[p.rarity].bonusCount+' status do Pet '+(i+1):'').filter(Boolean);
   if(missing.length){ el.innerHTML='<h2>Resultado</h2><p class="hint">Para comparar, '+missing.join(' e ')+'.</p>'; return; }
-  const [a,b]=pets.map(p=>petPve(p,S.active)), arena=petArena(pets[0],pets[1],S.active);
-  const pve=pveWinner(a,b), pvp=pvpWinner(arena), m=arena.match*100;
+  const [a,b]=pets.map(p=>petPve(p,S.active)), [x,y]=pets.map(p=>petArena(p,S.active));
+  const pve=pveWinner(a,b), pvp=pvpWinner(x,y);
   let h='<h2>Resultado</h2><div class="verdicts">'
     +verdict('Melhor no PvE (caçada)',pve.win,pve.why)
-    +verdict('Melhor no PvP (arena)',pvp,'no duelo direto, o Pet 1 vence '+fmt(m)+'% e o Pet 2 vence '+fmt(100-m)+'%')+'</div>';
+    +verdict('Melhor no PvP (arena)',pvp.win,pvp.win?'se sai melhor em combate':'os dois se saem praticamente igual')+'</div>';
   h+='<h3>PvE: caçada</h3>'+head+line('XP por hora',a.xpH,b.xpH)+line('Abates por hora',a.killsH,b.killsH)+line('Ouro total por hora',a.goldH,b.goldH)
     +line('Dano por golpe',a.damage,b.damage)+line('Defesa efetiva',a.defense,b.defense)+line('Mortes do personagem por hora',a.deathsH,b.deathsH,1)
     +line('Comidas em '+RULES.maxHuntHours+' h (você + pet)',Math.ceil(a.foods),Math.ceil(b.foods))
     +line('Vida do pet',a.petHp,b.petHp)+line('Defesa do próprio pet',a.petDef,b.petDef)+'</table>';
   [a,b].forEach((r,i)=>{ if(r.petLifeH<RULES.maxHuntHours) h+='<div class="warn">O Pet '+(i+1)+' morre em ~'+fmt(r.petLifeH*60)+' min desta caçada. Morto, ele perde os bônus, e o XP/h acima considera o pet vivo.</div>'; });
-  const f=arena.a, g=arena.b;
-  h+='<h3>PvP: Grand Arena</h3>'+head+line('Chance de vencer o duelo (melhor de 3)',m,100-m,0,'%')+line('Chance de vencer um round',arena.round*100,100-arena.round*100,0,'%')
-    +line('Ataque',f.attack,g.attack)+line('Defesa',f.defense,g.defense)+line('Chance de crítico',f.critChance*100,g.critChance*100,1,'%')
-    +line('Dano crítico',f.critMult*100,g.critMult*100,0,'%')+line('Tempo por golpe (s)',f.actionMs/1000,g.actionMs/1000,2)+line('Poder de combate',f.power,g.power)+'</table>';
-  h+='<p class="hint">PvP: o seu personagem com o Pet 1 luta contra ele mesmo com o Pet 2. Contra adversários de outra classe ou defesa o resultado pode mudar. A arena não usa a vida nem a defesa do próprio pet; pontos de arena e agilidade ficam de fora por serem iguais nos dois lados. PvE: não inclui masmorra, world boss nem a caçada solo do pet.</p>';
+  h+='<p class="hint">PvE: não inclui masmorra, world boss nem a caçada solo do pet.</p>';
   el.innerHTML=h;
   setTimeout(renderUpgrade,30); // o ranking dos status é mais lento: mostra o vencedor antes
 }
