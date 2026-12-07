@@ -6,21 +6,30 @@ import { runInNewContext } from 'node:vm';
 const read = (file) => readFileSync(new URL('./public/' + file, import.meta.url), 'utf8');
 const c = runInNewContext(
   ['calculadora/data.js', 'calculadora/calc-core.js', 'calculadora/boss.js', 'pets/pets-core.js'].map(read).join('\n') +
-  ';({ S, petPve, rankStats, fusionAdvice, inheritChance, itemsToMaxStars, petArena, arenaFighter, pvpWinner, pveWinner });'
+  ';({ S, petPve, rankStats, fusionAdvice, inheritChance, itemsToMaxStars, petArena, arenaFighter, maxOpponent, pvpWinner, pveWinner });'
 );
 const pet = (keys, level = 60) => ({ rarity: 'Legendary', level, stars: 5, keys });
 const forte = pet(['attack', 'defense', 'critical_chance_percent', 'attack_speed_percent', 'attack_skill']);
 const fraco = { rarity: 'Uncommon', level: 1, stars: 0, keys: ['defense', 'defense_skill'] };
 
 test('arena: pets iguais empatam', () => {
-  const r = c.petArena(forte, forte, 'A');
-  assert.ok(Math.abs(r.match - 0.5) < 0.03, String(r.match));
-  assert.equal(c.pvpWinner(r), 0);
+  assert.equal(c.pvpWinner(c.petArena(forte, 'A'), c.petArena(forte, 'A')).win, 0);
 });
 
-test('arena: o pet muito mais forte vence, em qualquer lado', () => {
-  assert.equal(c.pvpWinner(c.petArena(forte, fraco, 'A')), 1);
-  assert.equal(c.pvpWinner(c.petArena(fraco, forte, 'A')), 2);
+test('arena: o pet muito mais forte se sai melhor, em qualquer lado', () => {
+  const a = c.petArena(forte, 'A'), b = c.petArena(fraco, 'A');
+  assert.ok(a.dealt > b.dealt);
+  assert.equal(c.pvpWinner(a, b).win, 1);
+  assert.equal(c.pvpWinner(b, a).win, 2);
+});
+
+test('arena: o oponente máximo tem o pet com os 7 status e não altera o personagem', () => {
+  const antes = JSON.stringify(c.S);
+  const foe = c.maxOpponent();
+  assert.equal(foe.hp, 90 + 12 * 199);
+  assert.ok(foe.attack > c.arenaFighter(forte, 'A').attack);
+  assert.equal(foe.critMult, (155 + 37.5) / 100); // pet nível efetivo 150, dano crítico +37,5
+  assert.equal(JSON.stringify(c.S), antes);
 });
 
 test('arena: o poder soma o pet sem contar as skills dele', () => {

@@ -21,19 +21,39 @@ function petPve(pet, scId, N){
   });
 }
 
-// Atributos do personagem na arena com o pet equipado. A arena não soma agilidade nem pontos de arena aqui:
-// são iguais nos dois lados.
-function arenaFighter(pet, scId){
-  // "Power" (CharacterCombatPowerService): atributos sem pet + poder do pet (as skills do pet não entram no poder do pet).
-  const bare=withPet({rarity:'none',level:0,stars:0,keys:[]}, ()=>{ const dv=derive(S[scId]);
-    return dv.D+dv.effDef*0.8+S.atkSpeed*1.5+S.critChance*2+S.critMult*0.3; });
-  return withPet(pet, ()=>{
-    const dv=derive(S[scId]);
-    const petPower=Math.round(S.petAtk+S.petDef*0.8+S.petSpeed*1.5+S.petCrit*2+S.petCritDmg*0.3);
-    return {attack:dv.D, defense:dv.effDef, hp:dv.maxHp, taken:CLS().taken, actionMs:dv.actionMs,
-      critChance:Math.min(ARENA.critCap,(S.critChance+S.petCrit)/100), critMult:(S.critMult+S.petCritDmg)/100,
-      power:Math.round(bare)+petPower};
-  });
+// Atributos na arena do personagem que está em S, com o cenário sc e o pet já aplicado em S.
+// "Power" (CharacterCombatPowerService): atributos sem pet + poder do pet (as skills do pet não entram no poder do pet).
+// A arena não soma agilidade nem pontos de arena aqui.
+function fighterFromState(sc){
+  const petFields=Object.values(PET_BONUS).map(b=>b.field), pet=petFields.map(f=>S[f]);
+  petFields.forEach(f=>{ S[f]=0; });
+  const dvBare=derive(sc), bare=dvBare.D+dvBare.effDef*0.8+S.atkSpeed*1.5+S.critChance*2+S.critMult*0.3;
+  petFields.forEach((f,i)=>{ S[f]=pet[i]; });
+  const dv=derive(sc);
+  const petPower=Math.round(S.petAtk+S.petDef*0.8+S.petSpeed*1.5+S.petCrit*2+S.petCritDmg*0.3);
+  return {attack:dv.D, defense:dv.effDef, hp:dv.maxHp, taken:CLS().taken, actionMs:dv.actionMs,
+    critChance:Math.min(ARENA.critCap,(S.critChance+S.petCrit)/100), critMult:(S.critMult+S.petCritDmg)/100,
+    power:Math.round(bare)+petPower};
+}
+const arenaFighter = (pet, scId) => withPet(pet, ()=>fighterFromState(S[scId]));
+
+// Oponente fictício "no máximo": Guerreiro com os melhores itens do jogo (conjunto demonsteel lendário, nível 70, e amuleto
+// demoníaco). Nível e skills não têm teto no jogo, então são valores altos escolhidos aqui. O pet dele tem os 7 status
+// de uma vez, o que o jogo não permite (um lendário tem 5).
+const MAX_OPPONENT = Object.freeze({
+  character:Object.freeze({cls:'warrior', level:200, weapon:231, magic:120, magicBonus:26, dmgPct:0, critChance:8, critMult:155, atkSpeed:0,
+    itemsDef:192, shield:120, shieldBonus:6, defPct:0}),
+  points:Object.freeze({atk:40, def:40, hp:0, pas:0}),
+  pet:Object.freeze({rarity:'Legendary', level:100, stars:5})
+});
+function maxOpponent(){
+  const old={...S}, {character, points, pet}=MAX_OPPONENT;
+  try{
+    Object.assign(S, character);
+    const values=petBonusValues(pet.rarity, pet.level+pet.stars*10, Object.keys(PET_BONUS));
+    Object.entries(PET_BONUS).forEach(([k,b])=>{ S[b.field]=values[k]; });
+    return fighterFromState(points);
+  } finally{ Object.assign(S, old); }
 }
 
 // Um golpe da arena. Passivas de classe não valem na arena.
@@ -47,29 +67,40 @@ function arenaStrike(att, def, rnd){
 }
 
 // Um round: cada lado age no próprio intervalo; no mesmo instante os dois golpeiam. Aos 120 s vence quem tem mais HP.
-function arenaRound(a, b, rnd){
-  let ha=a.hp, hb=b.hp, na=1, nb=1;
+// Devolve 1 se `a` vence. Em `sum` acumula a fração de vida tirada de `b`, a que sobrou de `a` e a duração.
+function arenaRound(a, b, rnd, sum){
+  let ha=a.hp, hb=b.hp, na=1, nb=1, end=ARENA.maxSeconds*1000;
   const coin=()=>rnd()<0.5?1:0;
   for(;;){
     const ta=na*a.actionMs, tb=nb*b.actionMs, t=Math.min(ta,tb);
     if(t>ARENA.maxSeconds*1000) break;
     if(ta===t){ hb-=arenaStrike(a,b,rnd); na++; }
     if(tb===t){ ha-=arenaStrike(b,a,rnd); nb++; }
-    if(ha<=0||hb<=0) return ha>0?1:(hb>0?0:coin());
+    if(ha<=0||hb<=0){ end=t; break; }
   }
+  if(sum){ sum.dealt+=1-Math.max(0,hb)/b.hp; sum.left+=Math.max(0,ha)/a.hp; sum.seconds+=end/1000; }
+  if(ha<=0||hb<=0) return ha>0?1:(hb>0?0:coin());
   return ha>hb?1:(hb>ha?0:coin());
 }
 
-// Duelo espelho: o mesmo personagem com o pet 1 contra ele mesmo com o pet 2. Melhor de 3.
-function petArena(pet1, pet2, scId, N=20000){
-  const a=arenaFighter(pet1,scId), b=arenaFighter(pet2,scId), rnd=mulberry32(20261207);
-  let wins=0; for(let i=0;i<N;i++) wins+=arenaRound(a,b,rnd);
+// O personagem do jogador com o pet contra o oponente máximo. Melhor de 3.
+// A mesma semente para todos os pets: a diferença vem do pet, não da sorte.
+function petArena(pet, scId, N=20000){
+  const me=arenaFighter(pet,scId), foe=maxOpponent(), rnd=mulberry32(20261207), sum={dealt:0,left:0,seconds:0};
+  let wins=0; for(let i=0;i<N;i++) wins+=arenaRound(me,foe,rnd,sum);
   const p=wins/N;
-  return {a, b, round:p, match:p*p*(3-2*p)};
+  return {me, foe, round:p, match:p*p*(3-2*p), dealt:sum.dealt/N, left:sum.left/N, seconds:sum.seconds/N};
 }
 
 // Vencedor: 1, 2 ou 0 (empate técnico).
-const pvpWinner = r => r.match>0.52 ? 1 : (r.match<0.48 ? 2 : 0);
+// PvP, em ordem: vencer mais; tirar mais vida do oponente; terminar com mais vida (os textos "why" não aparecem na página). Diferença menor que 1% é ruído.
+function pvpWinner(a, b){
+  if(Math.abs(a.match-b.match)>0.02) return {win:a.match>b.match?1:2, why:'vence o oponente mais vezes'};
+  const differs=(x,y)=>Math.abs(x-y)>Math.max(x,y)*0.01;
+  if(differs(a.dealt,b.dealt)) return {win:a.dealt>b.dealt?1:2, why:'tira mais vida do oponente'};
+  if(differs(a.left,b.left)) return {win:a.left>b.left?1:2, why:'termina a luta com mais vida'};
+  return {win:0, why:'resultado praticamente igual contra o oponente'};
+}
 
 // PvE, em ordem: morrer menos; mais XP/h (diferença acima de 0,5%); gastar menos comida.
 function pveWinner(a, b){
@@ -89,12 +120,12 @@ const itemsToMaxStars = stars => STAR_CHANCES.slice(stars).reduce((a,c)=>a+100/c
 function rankStats(rarity, level, stars, goal, scId){
   const make = keys => ({rarity, level, stars, keys});
   const rows = Object.keys(PET_BONUS).map(k=>{
-    if(goal==='pvp') return {k, main:petArena(make([k]), make([]), scId, 4000).round, tie:0};
+    if(goal==='pvp'){ const r=petArena(make([k]), scId, 4000); return {k, main:r.match+r.dealt, tie:r.left}; }
     const r=petPve(make([k]), scId, 6000);
     // XP/h em faixas de 0,5%: abaixo disso é ruído, e desempata quem morre menos e gasta menos comida.
     return {k, main:r.xpH, tie:-(r.deathsH*1000+r.foods)};
   });
-  const best=Math.max(...rows.map(r=>r.main)), step=goal==='pve'?best*0.005:0.005;
+  const best=Math.max(...rows.map(r=>r.main)), step=best*0.005;
   const base=Math.min(...rows.map(r=>r.main));
   rows.forEach(r=>{ r.band=Math.round((r.main-base)/(step||1)); });
   return rows.sort((a,b)=>b.band-a.band || b.tie-a.tie);
