@@ -221,3 +221,9 @@ details summary { cursor: pointer; color: var(--gold-soft); font-weight: 700; }
 .save-form input { flex: 1 1 220px; width: auto; }
 .save-row { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--line); }
 .save-row span { flex: 1 1 180px; min-width: 0; overflow-wrap: anywhere; }
+
+/* Passos no topo e resumo. */
+.steps { display: flex; flex-wrap: wrap; gap: 6px 22px; margin: 12px 0 0; padding-left: 18px; color: var(--ink); font-size: 0.9rem; }
+.calc-grid .big.pos { color: var(--entry); }
+.calc-grid .big.neg { color: var(--battle); }
+.why { margin: 0 0 12px; color: var(--muted); }

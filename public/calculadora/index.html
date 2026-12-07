@@ -39,33 +39,49 @@
           <p class="eyebrow">FERRAMENTA</p>
           <h1 id="calc-title">Calculadora de farm</h1>
           <p class="next-meta">
-            Compare dois builds (A e B) por XP/h, ouro/h e horas por item. Escolha a classe, a caçada,
-            distribua os pontos de atributo e as marcas do Bestiário; o resultado atualiza na hora.
+            Descubra quanto você ganha por hora caçando e se vale a pena mudar os seus pontos de atributo.
           </p>
+          <ol class="steps">
+            <li>Preencha o seu personagem</li>
+            <li>Escolha a caçada</li>
+            <li>Coloque os pontos de hoje e os que quer testar</li>
+            <li>Veja o resumo</li>
+          </ol>
         </div>
         <div class="command-actions">
           <button id="btnShare" class="button button-primary" type="button">Copiar link com meus valores</button>
           <button id="btnReset" class="button button-muted" type="button">Restaurar padrões</button>
         </div>
-        <p class="hint calc-hero-note">
-        O link leva a sua classe, caçada, pontos e marcas (A e B) no endereço, depois do #, sem enviar nada a servidor.
-        <strong>Restaurar padrões</strong> apaga os valores atuais; os builds salvos continuam.
-        </p>
       </section>
 
       <div id="linkbanner" class="link-banner" role="status" hidden></div>
 
       <div class="calc-grid">
-        <section class="wide" id="savesbox"></section>
-        <section class="wide" id="char"><h2>Personagem</h2></section>
+        <section class="wide" id="char"></section>
+        <section class="wide" id="huntbox"></section>
         <section id="scA"></section>
         <section id="scB"></section>
-        <section class="wide" id="ptsresult"></section>
-        <section class="wide" id="huntbox"><h2>Caçada e bônus</h2></section>
+        <section class="wide" id="summary" aria-live="polite"></section>
         <section class="wide" id="marksbox"></section>
-        <section class="wide" id="results"><h2>Resultado</h2></section>
-        <section class="wide" id="hits"><h2>Golpes para matar cada monstro</h2></section>
-        <section class="wide" id="bossbox"></section>
+        <section class="wide">
+          <details class="adv adv-section">
+            <summary><h2>Todos os números</h2></summary>
+            <div class="adv-body"><div id="ptsresult"></div><div id="results"></div></div>
+          </details>
+        </section>
+        <section class="wide">
+          <details class="adv adv-section">
+            <summary><h2>Golpes para matar cada monstro</h2></summary>
+            <div class="adv-body"><div id="hits"></div></div>
+          </details>
+        </section>
+        <section class="wide">
+          <details class="adv adv-section">
+            <summary><h2>Comida para World Boss</h2></summary>
+            <div class="adv-body"><div id="bossbox"></div></div>
+          </details>
+        </section>
+        <section class="wide" id="savesbox"></section>
         <section class="wide" id="rulesbox"></section>
       </div>
 

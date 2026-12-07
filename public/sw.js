@@ -1,6 +1,6 @@
 // Cache offline não mantém o app executando nem agenda notificações push.
 const PREFIX = "boss-watch-local-";
-const CACHE_NAME = PREFIX + "2026-v7";
+const CACHE_NAME = PREFIX + "2026-v8";
 const APP_SHELL = [
   "./", "./index.html", "./home.css", "./watch/", "./watch/index.html", "./styles.css", "./bosses.js", "./app.js", "./manifest.webmanifest",
   "./icons/portal.svg", "./icons/portal-192.png", "./icons/portal-512.png",
