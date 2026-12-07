@@ -211,3 +211,13 @@ details summary { cursor: pointer; color: var(--gold-soft); font-weight: 700; }
 .pet-check input[type="checkbox"] { justify-self: end; }
 .pet-check input:disabled { opacity: 0.4; cursor: not-allowed; }
 #petbonus .hint { margin: 4px 0 6px; }
+
+/* Aviso de link recebido e builds salvos. */
+.link-banner { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 14px; padding: 14px 18px; border: 1px solid var(--gold); border-radius: 14px; background: rgba(214, 170, 85, 0.1); }
+.link-banner[hidden] { display: none; }
+.link-banner p { flex: 1 1 100%; margin: 0; }
+.link-banner .button, .save-form .button, .save-row .button { flex: 0 0 auto; min-height: 40px; }
+.save-form, .save-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.save-form input { flex: 1 1 220px; width: auto; }
+.save-row { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--line); }
+.save-row span { flex: 1 1 180px; min-width: 0; overflow-wrap: anywhere; }

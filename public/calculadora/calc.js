@@ -283,10 +283,13 @@ function applyState(o){
 }
 const encodeState=()=>btoa(unescape(encodeURIComponent(JSON.stringify(snapshot()))));
 const decodeState=x=>JSON.parse(decodeURIComponent(escape(atob(x))));
-function saveState(){ try{ if(typeof localStorage!=='undefined') localStorage.setItem(STORE,JSON.stringify(snapshot())); }catch(e){} }
+// Aberto por um link de outra pessoa: nada é gravado por cima dos dados do usuário até ele pedir.
+let viewingLink=false;
+function saveState(){ if(viewingLink) return; try{ if(typeof localStorage!=='undefined') localStorage.setItem(STORE,JSON.stringify(snapshot())); }catch(e){} }
 function initState(){
   try{ let raw=null;
-    if(typeof location!=='undefined'&&/^#s=/.test(location.hash)) raw=decodeState(location.hash.slice(3));
+    if(typeof location!=='undefined'&&/^#s=/.test(location.hash)){ raw=decodeState(location.hash.slice(3));
+      const mine=localStorage.getItem(STORE); viewingLink=!!mine&&mine!==JSON.stringify(raw); }
     else if(typeof localStorage!=='undefined'){ const t=localStorage.getItem(STORE); if(t) raw=JSON.parse(t); }
     if(raw) applyState(raw);
   }catch(e){}
@@ -296,7 +299,8 @@ function wireButtons(){
   b1.onclick=()=>{ const url=location.href.split('#')[0]+'#s='+encodeState();
     const done=()=>{ b1.textContent='Link copiado!'; setTimeout(()=>b1.textContent='Copiar link com meus valores',2000); };
     if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(done).catch(()=>prompt('Copie o link:',url)); else prompt('Copie o link:',url); };
-  b2.onclick=()=>{ try{ localStorage.removeItem(STORE); }catch(e){} location.hash=''; location.reload(); };
+  b2.hidden=viewingLink; // vendo um link, "restaurar" apagaria os dados do próprio usuário
+  b2.onclick=()=>{ if(!confirm('Apagar os seus valores atuais e voltar aos padrões? Os builds salvos continuam.')) return; try{ localStorage.removeItem(STORE); }catch(e){} openOwn(); };
 }
 function renderRules(){
   const el=document.getElementById('rulesbox'); if(!el) return;
@@ -311,6 +315,50 @@ function renderRules(){
    +mk('Custo das marcas (nível 1/2/3)',COST.slice(1).join(' / ')+' pontos')+mk('Máximo de marcas por monstro',RULES.maxMarksPerMonster+' (remover de monstro Elite custa '+fmt(RULES.removeEliteGold)+' de ouro)')
    +mk('Bônus de XP por etapa do Bestiário (1 a 5)',STAGEXP.slice(1).join('% / ')+'%')+cls
    +'</table><p class="hint">Monstros e caçadas: lidos do config/game.php do repositório (valores de 2026-11-20). Se o jogo for rebalanceado, estes dados ficam desatualizados.</p></details>';
+}
+
+// ---------- meus dados: aviso de link recebido e builds salvos ----------
+const SAVES='veldrass-calc-saves-v1', MAX_SAVES=20;
+// Recarrega sem o #s= do endereço, ou seja, com os dados guardados no navegador.
+function openOwn(){ history.replaceState(null,'',location.pathname); location.reload(); }
+function readSaves(){ try{ const a=JSON.parse(localStorage.getItem(SAVES)); return Array.isArray(a)?a.filter(x=>x&&typeof x.name==='string'&&x.data&&typeof x.data==='object'):[]; }catch(e){ return []; } }
+function writeSaves(a){ try{ localStorage.setItem(SAVES,JSON.stringify(a)); return true; }catch(e){ alert('O navegador não deixou salvar.'); return false; } }
+// Salva com um nome; o mesmo nome é substituído.
+function addSave(name, data){
+  const a=readSaves().filter(x=>x.name!==name);
+  if(a.length>=MAX_SAVES){ alert('Limite de '+MAX_SAVES+' builds salvos. Exclua um antes.'); return false; }
+  return writeSaves([{name,data},...a]);
+}
+const button=(text,cls,onClick)=>{ const b=document.createElement('button'); b.type='button'; b.className='button '+cls; b.textContent=text; b.onclick=onClick; return b; };
+function buildLinkBanner(){
+  const el=document.getElementById('linkbanner'); if(!el||!viewingLink) return; el.hidden=false;
+  el.innerHTML='<p><strong>Você está vendo os valores de um link.</strong> Os seus dados continuam guardados e o que você mudar aqui não é salvo.</p>';
+  el.append(button('Voltar aos meus dados','button-primary',openOwn),
+    button('Usar estes valores como meus','button-muted',()=>{
+      // Guarda os dados atuais antes de substituir, para dar para voltar.
+      let mine=null; try{ mine=JSON.parse(localStorage.getItem(STORE)); }catch(e){}
+      if(mine&&!addSave('Antes do link ('+new Date().toLocaleString('pt-BR')+')',mine)) return;
+      viewingLink=false; saveState(); openOwn(); }));
+}
+function buildSaves(){
+  const el=document.getElementById('savesbox'); if(!el) return; el.innerHTML='<h2>Meus builds salvos</h2>';
+  const form=document.createElement('form'); form.className='save-form';
+  const name=document.createElement('input'); name.maxLength=60; name.placeholder='Nome do build (ex.: Mago da Fortaleza)'; name.setAttribute('aria-label','Nome do build');
+  const ok=button('Salvar valores atuais','button-primary',null); ok.type='submit'; form.append(name,ok);
+  form.onsubmit=ev=>{ ev.preventDefault(); const n=name.value.trim()||'Build de '+new Date().toLocaleString('pt-BR');
+    if(readSaves().some(x=>x.name===n)&&!confirm('Já existe "'+n+'". Substituir?')) return;
+    if(addSave(n,snapshot())) buildSaves(); };
+  el.appendChild(form);
+  readSaves().forEach(item=>{
+    const r=document.createElement('div'); r.className='save-row';
+    const label=document.createElement('span'); label.textContent=item.name;
+    r.append(label,
+      button('Carregar','button-muted',()=>{ if(!confirm('Carregar "'+item.name+'"? Os valores atuais da calculadora serão substituídos.')) return;
+        try{ localStorage.setItem(STORE,JSON.stringify(item.data)); }catch(e){ return; } openOwn(); }),
+      button('Excluir','button-muted',()=>{ if(confirm('Excluir "'+item.name+'"?')&&writeSaves(readSaves().filter(x=>x.name!==item.name))) buildSaves(); }));
+    el.appendChild(r);
+  });
+  el.insertAdjacentHTML('beforeend','<p class="hint">Os builds ficam só neste navegador. Para levar a outro aparelho, use "Copiar link com meus valores".</p>');
 }
 
 // ---------- comida para world boss ----------
@@ -342,7 +390,9 @@ function renderBoss(){
   h+=`</table><p class="hint">Estimativa. Golpes de alvo único acertam você em 1 de ${fmt(Math.max(1,Math.floor(S.bossN)||1))} (participantes); golpes em área acertam todos. Usa a defesa efetiva, a passiva e o "dano recebido" da classe. Não inclui comida do pet, resistência a veneno/fogo nem regeneração.</p>`;
   out.innerHTML=h;
 }
-initState(); buildChar(); buildBoss(); buildHunt(); buildScenarios(); renderRules(); wireButtons(); render();
+initState(); buildChar(); buildBoss(); buildHunt(); buildScenarios(); renderRules(); wireButtons(); buildLinkBanner(); buildSaves(); render();
+// Colar um link na mesma aba só troca o #: recarrega para passar pelo mesmo cuidado.
+window.addEventListener('hashchange',()=>location.reload());
 
 // Cache offline compartilhado com o Boss Watch.
 if ('serviceWorker' in navigator) {
