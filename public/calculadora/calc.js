@@ -306,20 +306,41 @@ function applyState(o){
 }
 const encodeState=()=>btoa(unescape(encodeURIComponent(JSON.stringify(snapshot()))));
 const decodeState=x=>JSON.parse(decodeURIComponent(escape(atob(x))));
+// Link curto (#z=): o mesmo estado, sem as marcas zeradas, compactado (deflate) em base64 de URL. Os links #s= antigos continuam abrindo.
+const pipe=async(bytes,stream)=>new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(stream)).arrayBuffer());
+async function shareHash(){
+  if(typeof CompressionStream==='undefined') return '#s='+encodeState();
+  const o=snapshot();
+  o.marks=Object.fromEntries(Object.entries(o.marks).filter(([,m])=>Object.values(m).some(v=>v)));
+  const bytes=await pipe(new TextEncoder().encode(JSON.stringify(o)), new CompressionStream('deflate-raw'));
+  return '#z='+btoa(String.fromCharCode(...bytes)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+}
+// Estado que veio no endereço, ou null.
+async function readLink(){
+  const h=location.hash;
+  if(h.startsWith('#s=')) return decodeState(h.slice(3));
+  if(!h.startsWith('#z=')) return null;
+  const bin=atob(h.slice(3).replace(/-/g,'+').replace(/_/g,'/'));
+  const bytes=await pipe(Uint8Array.from(bin,c=>c.charCodeAt(0)), new DecompressionStream('deflate-raw'));
+  return JSON.parse(new TextDecoder().decode(bytes));
+}
 // Aberto por um link de outra pessoa: nada é gravado por cima dos dados do usuário até ele pedir.
 let viewingLink=false;
 function saveState(){ if(viewingLink) return; try{ if(typeof localStorage!=='undefined') localStorage.setItem(STORE,JSON.stringify(snapshot())); }catch(e){} }
-function initState(){
-  try{ let raw=null;
-    if(typeof location!=='undefined'&&/^#s=/.test(location.hash)){ raw=decodeState(location.hash.slice(3));
-      const mine=localStorage.getItem(STORE); viewingLink=!!mine&&mine!==JSON.stringify(raw); }
-    else if(typeof localStorage!=='undefined'){ const t=localStorage.getItem(STORE); if(t) raw=JSON.parse(t); }
-    if(raw) applyState(raw);
+function initState(linked){
+  try{
+    if(linked){
+      // Passa os dados do usuário e os do link pelo mesmo applyState antes de comparar,
+      // para o link do próprio usuário não ser tratado como de outra pessoa.
+      const mine=localStorage.getItem(STORE); let own=null;
+      if(mine){ applyState(JSON.parse(mine)); own=JSON.stringify(snapshot()); }
+      applyState(linked); viewingLink=own!==null&&own!==JSON.stringify(snapshot()); }
+    else if(typeof localStorage!=='undefined'){ const t=localStorage.getItem(STORE); if(t) applyState(JSON.parse(t)); }
   }catch(e){}
 }
 function wireButtons(){
   const b1=document.getElementById('btnShare'), b2=document.getElementById('btnReset'); if(!b1||!b2||typeof location==='undefined') return;
-  b1.onclick=()=>{ const url=location.href.split('#')[0]+'#s='+encodeState();
+  b1.onclick=async()=>{ const url=location.href.split('#')[0]+await shareHash();
     const done=()=>{ b1.textContent='Link copiado!'; setTimeout(()=>b1.textContent='Copiar link com meus valores',2000); };
     if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(done).catch(()=>prompt('Copie o link:',url)); else prompt('Copie o link:',url); };
   b2.hidden=viewingLink; // vendo um link, "restaurar" apagaria os dados do próprio usuário
@@ -342,7 +363,7 @@ function renderRules(){
 
 // ---------- meus dados: aviso de link recebido e builds salvos ----------
 const SAVES='veldrass-calc-saves-v1', MAX_SAVES=20;
-// Recarrega sem o #s= do endereço, ou seja, com os dados guardados no navegador.
+// Recarrega sem o link no endereço, ou seja, com os dados guardados no navegador.
 function openOwn(){ history.replaceState(null,'',location.pathname); location.reload(); }
 function readSaves(){ try{ const a=JSON.parse(localStorage.getItem(SAVES)); return Array.isArray(a)?a.filter(x=>x&&typeof x.name==='string'&&x.data&&typeof x.data==='object'):[]; }catch(e){ return []; } }
 function writeSaves(a){ try{ localStorage.setItem(SAVES,JSON.stringify(a)); return true; }catch(e){ alert('O navegador não deixou salvar.'); return false; } }
@@ -414,7 +435,10 @@ function renderBoss(){
   h+=`</table><p class="hint">Estimativa. Golpes de alvo único acertam você em 1 de ${fmt(Math.max(1,Math.floor(S.bossN)||1))} (participantes); golpes em área acertam todos. Usa a defesa efetiva, a passiva e o "dano recebido" da classe. Não inclui comida do pet, resistência a veneno/fogo nem regeneração.</p>`;
   out.innerHTML=h;
 }
-initState(); buildChar(); buildBoss(); buildHunt(); buildScenarios(); renderRules(); wireButtons(); buildLinkBanner(); buildSaves(); render();
+(async()=>{
+  let linked=null; try{ linked=await readLink(); }catch(e){} // link quebrado: abre os dados do próprio usuário
+  initState(linked); buildChar(); buildBoss(); buildHunt(); buildScenarios(); renderRules(); wireButtons(); buildLinkBanner(); buildSaves(); render();
+})();
 // Colar um link na mesma aba só troca o #: recarrega para passar pelo mesmo cuidado.
 window.addEventListener('hashchange',()=>location.reload());
 
