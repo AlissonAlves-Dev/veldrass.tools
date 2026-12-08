@@ -116,14 +116,20 @@ const STAR_CHANCES = Object.freeze([70,60,50,40,30]);
 const NEXT_RARITY = Object.freeze({Uncommon:'Rare', Rare:'Epic', Epic:'Legendary'});
 const itemsToMaxStars = stars => STAR_CHANCES.slice(stars).reduce((a,c)=>a+100/c, 0); // média
 
-// Ordena os 7 status pelo que cada um rende sozinho num pet dessa raridade e nível. goal: 'pve' ou 'pvp'.
-function rankStats(rarity, level, stars, goal, scId){
-  const make = keys => ({rarity, level, stars, keys});
+// Ordena os 7 status pelo que cada um rende sozinho. goal: 'pve' ou 'pvp'.
+// Uma só ordem para qualquer raridade e nível: o status herdado fica no pet até o Lendário, então recomendar e avaliar
+// precisam usar a mesma régua. A média de três níveis evita que um degrau (ex.: um golpe a mais por luta) vire a ordem.
+const RANK_LEVELS = Object.freeze([40,60,80]);
+function rankStats(goal, scId){
   const rows = Object.keys(PET_BONUS).map(k=>{
-    if(goal==='pvp'){ const r=petArena(make([k]), scId, 4000); return {k, main:r.match+r.dealt, tie:r.left}; }
-    const r=petPve(make([k]), scId, 6000);
-    // XP/h em faixas de 0,5%: abaixo disso é ruído, e desempata quem morre menos e gasta menos comida.
-    return {k, main:r.xpH, tie:-(r.deathsH*1000+r.foods)};
+    let main=0, tie=0;
+    RANK_LEVELS.forEach(level=>{
+      const pet={rarity:'Legendary', level, stars:5, keys:[k]};
+      if(goal==='pvp'){ const r=petArena(pet, scId, 3000); main+=r.match+r.dealt; tie+=r.left; return; }
+      // XP/h em faixas de 0,5%: abaixo disso é ruído, e desempata quem morre menos e gasta menos comida.
+      const r=petPve(pet, scId, 4000); main+=r.xpH; tie-=r.deathsH*1000+r.foods;
+    });
+    return {k, main:main/RANK_LEVELS.length, tie};
   });
   const best=Math.max(...rows.map(r=>r.main)), step=best*0.005;
   const base=Math.min(...rows.map(r=>r.main));
