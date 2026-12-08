@@ -56,10 +56,21 @@ test('fusão: chance de herdar o status segue o sorteio do jogo', () => {
 
 test('fusão: pet com os melhores status é ideal e com os piores não vale', () => {
   for (const goal of ['pve', 'pvp']) {
-    const rank = c.rankStats('Legendary', 60, 5, goal, 'A');
+    const rank = c.rankStats(goal, 'A');
     const keys = rank.map((r) => r.k);
     assert.equal(keys.length, 7);
     assert.equal(c.fusionAdvice({ keys: keys.slice(0, 3) }, rank).grade, 'ideal');
     assert.equal(c.fusionAdvice({ keys: keys.slice(-3) }, rank).grade, 'ruim');
+  }
+});
+
+test('fusão: o status recomendado não vira fraco depois de migrado', () => {
+  for (const goal of ['pve', 'pvp']) {
+    const rank = c.rankStats(goal, 'A');
+    let keys = rank.slice(0, 2).map((r) => r.k); // incomum ideal
+    for (let i = 0; i < 3; i++) { // até lendário, sempre migrando o recomendado
+      keys = [...keys, c.fusionAdvice({ keys }, rank).missing[0]];
+      assert.equal(c.fusionAdvice({ keys }, rank).grade, 'ideal');
+    }
   }
 });

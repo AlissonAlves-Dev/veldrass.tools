@@ -90,9 +90,9 @@ const line=(label,a,b,d=0,suffix='')=>'<tr><td>'+label+'</td><td>'+fmt(a,d)+suff
 const head='<table><tr><th></th><th>Pet 1</th><th>Pet 2</th></tr>';
 
 let goal='pve'; const wanted=['',''], rankCache=new Map();
-function ranking(rarity, level){
-  const key=JSON.stringify([rarity,level,goal,S.hunt,S.huntFood]);
-  if(!rankCache.has(key)) rankCache.set(key, rankStats(rarity,level,5,goal,S.active));
+function ranking(){
+  const key=JSON.stringify([goal,S.hunt,S.huntFood]);
+  if(!rankCache.has(key)) rankCache.set(key, rankStats(goal,S.active));
   return rankCache.get(key);
 }
 const statName=k=>PET_BONUS[k].nome;
@@ -106,7 +106,7 @@ function renderUpgrade(){
   row(el,'Foco do pet',select('goal',[['pve','PvE (caçada)'],['pvp','PvP (arena)']],goal,v=>{ goal=v; wanted.fill(''); renderUpgrade(); document.getElementById('goal').focus(); }));
   const grid=document.createElement('div'); grid.className='verdicts'; el.appendChild(grid);
   pets.forEach((pet,i)=>{
-    const other=pets[1-i], next=NEXT_RARITY[pet.rarity], rank=ranking(next||pet.rarity, pet.level), adv=fusionAdvice(pet,rank);
+    const other=pets[1-i], next=NEXT_RARITY[pet.rarity], rank=ranking(), adv=fusionAdvice(pet,rank);
     const box=document.createElement('div'); box.className='advice'; grid.appendChild(box);
     const grade={ideal:['good','Ideal para investir'],bom:['','Bom, mas tem 1 status fraco'],ruim:['warn','Não vale investir']}[adv.grade];
     let h='<h3>Pet '+(i+1)+' · '+PETS[pet.rarity].nome+'</h3><p class="grade '+grade[0]+'">'+grade[1]+'</p>';
@@ -124,8 +124,8 @@ function renderUpgrade(){
     h+='<p class="hint">Vira '+PETS[next].nome+' e fica com a média dos dois níveis. Consome o segundo pet e 1 fragmento de fusão.</p>';
     box.insertAdjacentHTML('beforeend',h);
   });
-  el.insertAdjacentHTML('beforeend','<p class="hint">Ordem dos status para este foco, do melhor ao pior (na raridade do Pet 1 após a fusão): '
-    +list(ranking(NEXT_RARITY[pets[0].rarity]||pets[0].rarity, pets[0].level).map(r=>r.k))+'. Cada status é medido sozinho, no seu personagem.</p>');
+  el.insertAdjacentHTML('beforeend','<p class="hint">Ordem dos status para este foco, do melhor ao pior: '
+    +list(ranking().map(r=>r.k))+'. Vale para qualquer raridade. Cada status é medido sozinho, num pet lendário no seu personagem.</p>');
 }
 
 function render(){
