@@ -98,6 +98,8 @@ function ranking(){
 const statName=k=>PET_BONUS[k].nome;
 const list=keys=>keys.map(statName).join(', ');
 
+// Status em ordem, ligando com ≈ os que empatam com o anterior.
+const orderText = rank => rank.map((r,i)=>(i?(Math.abs(r.main-rank[i-1].main)<=tieMargin(rank)?' ≈ ':', '):'')+statName(r.k)).join('');
 function renderUpgrade(){
   const el=document.getElementById('upgrade');
   el.hidden=pets.some(p=>!p.rarity||p.keys.length<PETS[p.rarity].bonusCount);
@@ -125,7 +127,7 @@ function renderUpgrade(){
     box.insertAdjacentHTML('beforeend',h);
   });
   el.insertAdjacentHTML('beforeend','<p class="hint">Ordem dos status para este foco, do melhor ao pior: '
-    +list(ranking().map(r=>r.k))+'. Vale para qualquer raridade. Cada status é medido sozinho, num pet lendário no seu personagem.</p>');
+    +orderText(ranking())+' (≈ quer dizer empate). Vale para qualquer raridade. Cada status é medido sozinho, num pet lendário no seu personagem.</p>');
 }
 
 function render(){

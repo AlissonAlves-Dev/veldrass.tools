@@ -137,10 +137,15 @@ function rankStats(goal, scId){
   return rows.sort((a,b)=>b.band-a.band || b.tie-a.tie);
 }
 
+// Margem de empate entre dois status: 0,5% do melhor, a mesma faixa de ruído do rankStats.
+const tieMargin = ranking => Math.max(...ranking.map(r=>r.main))*0.005;
+
 // O pet é boa base de fusão? Os status do principal ficam para sempre, então todos deveriam estar entre os melhores.
+// Fraco é só o que rende menos que o último dos N melhores por mais que a margem: quem empata com ele também serve.
 function fusionAdvice(pet, ranking){
-  const order=ranking.map(r=>r.k), top=order.slice(0, pet.keys.length);
-  const weak=pet.keys.filter(k=>!top.includes(k));
+  const order=ranking.map(r=>r.k), byValue=ranking.map(r=>r.main).sort((a,b)=>b-a);
+  const cut=byValue[pet.keys.length-1]-tieMargin(ranking);
+  const weak=pet.keys.filter(k=>ranking[order.indexOf(k)].main<cut);
   return {grade: weak.length===0?'ideal':(weak.length===1?'bom':'ruim'), weak, missing:order.filter(k=>!pet.keys.includes(k))};
 }
 
