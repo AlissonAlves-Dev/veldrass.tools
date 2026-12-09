@@ -87,7 +87,21 @@
 .calc-page select:focus-visible { outline: 2px solid var(--gold-soft); outline-offset: 1px; }
 
 .sc-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 34px; margin-bottom: 12px; }
-.sc-head h2 { margin: 0; }
+.sc-head h2 { display: flex; align-items: center; gap: 6px; margin: 0; }
+.sc-title { flex: 1; min-width: 0; }
+.calc-page input.sc-name { flex: 1; min-width: 0; font-weight: 700; border-color: transparent; border-bottom: 1px dashed var(--muted); background: transparent; }
+.calc-page input.sc-name:hover, .calc-page input.sc-name:focus { border-color: var(--line); background: var(--panel2); }
+.sc-state { display: block; margin-top: 2px; padding-left: 28px; color: var(--muted); font-size: 0.74rem; }
+.calc-grid section.sc-on { border-color: var(--gold); box-shadow: 0 0 0 1px var(--gold), 0 0 22px rgba(214, 170, 85, 0.22); background: linear-gradient(160deg, rgba(214, 170, 85, 0.16), rgba(214, 170, 85, 0.05)), rgba(16, 24, 34, 0.92); }
+.sc-on .sc-state { color: var(--gold-soft); font-weight: 700; }
+.calc-grid table.resumo.on-A tr > :nth-child(2), .calc-grid table.resumo.on-B tr > :nth-child(3) { background: rgba(214, 170, 85, 0.12); }
+.calc-grid table.resumo.on-A tr > th:nth-child(2), .calc-grid table.resumo.on-B tr > th:nth-child(3) { color: var(--gold-soft); border-top: 2px solid var(--gold); }
+.calc-grid table.golpes.on-A tr > :nth-child(4), .calc-grid table.golpes.on-A tr > :nth-child(5), .calc-grid table.golpes.on-B tr > :nth-child(6), .calc-grid table.golpes.on-B tr > :nth-child(7) { background: rgba(214, 170, 85, 0.12); }
+.calc-grid table.golpes.on-A tr > th:nth-child(4), .calc-grid table.golpes.on-A tr > th:nth-child(5), .calc-grid table.golpes.on-B tr > th:nth-child(6), .calc-grid table.golpes.on-B tr > th:nth-child(7) { color: var(--gold-soft); border-top: 2px solid var(--gold); }
+.calc-grid table.comidas.on-A tr > :nth-child(3), .calc-grid table.comidas.on-B tr > :nth-child(4) { background: rgba(214, 170, 85, 0.12); }
+.calc-grid table.comidas.on-A tr > th:nth-child(3), .calc-grid table.comidas.on-B tr > th:nth-child(4) { color: var(--gold-soft); border-top: 2px solid var(--gold); }
+#hits ul.hint { padding-left: 18px; margin-bottom: 18px; }
+.golpes .th-sub, .resumo .th-sub, .comidas .th-sub { display: block; margin-top: 2px; font-size: 0.68rem; font-weight: 600; text-transform: none; }
 .sc-activate { min-height: 0; padding: 6px 12px; font-size: 0.78rem; line-height: 1.2; }
 .partlabel { cursor: pointer; text-decoration: underline dotted; text-underline-offset: 3px; }
 .partlabel:hover { color: var(--gold-soft); }
