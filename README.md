@@ -31,6 +31,7 @@ Testes: `npm test`.
 | `public/watch/index.html` | Página do Boss Watch |
 | `public/styles.css` | Tema e componentes compartilhados pelas duas páginas |
 | `public/bosses.js` | Nomes, níveis, locais e horários de referência dos bosses |
+| `public/alerts.js`, `public/alerts-tick.js` | Alertas de boss (escolha, aviso, notificação), com a página aberta |
 | `public/app.js` | Ciclos, sincronização do horário, renderização do Boss Watch |
 | `public/calculadora/index.html` | Página da calculadora |
 | `public/calculadora/data.js` | Dados de monstros e caçadas, lidos do `config/game.php` do jogo |

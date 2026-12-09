@@ -92,6 +92,20 @@ function getBossState(boss, nowMs) {
   };
 }
 
+// O que o cronômetro mostra. "entry": conta até a entrada abrir. "battle": como no jogo, conta até a batalha começar,
+// 10 minutos depois. Durante a batalha os dois mostram quanto falta para ela terminar.
+function viewState(state, mode) {
+  const toBattle = mode === "battle";
+  return {
+    remaining: toBattle && state.phase === "wait" ? state.remaining + ENTRY_DURATION : state.remaining,
+    label: !toBattle || state.phase === "battle" ? state.label : "até a batalha começar",
+    nextAt: state.nextSpawn + (toBattle ? ENTRY_DURATION : 0)
+  };
+}
+
+const TIMER_STORE = "veldrass-boss-timer-v1";
+let timerMode = "entry";
+
 function formatDuration(milliseconds) {
   const totalSeconds = Math.max(0, Math.ceil(milliseconds / 1000));
   const hours = Math.floor(totalSeconds / 3600);
@@ -141,10 +155,11 @@ function updateCard(boss, state) {
   const card = document.querySelector(`#boss-${boss.id}`);
   card.dataset.phase = state.phase;
   card.querySelector(".status").textContent = state.status;
-  card.querySelector(".boss-countdown").textContent = formatDuration(state.remaining);
+  const view = viewState(state, timerMode);
+  card.querySelector(".boss-countdown").textContent = formatDuration(view.remaining);
   card.querySelector(".boss-next").textContent = state.phase === "entry"
     ? `Aberto desde ${shortTimeFormatter.format(new Date(state.eventTime))}`
-    : `Próximo: ${shortTimeFormatter.format(new Date(state.nextSpawn))}`;
+    : `${timerMode === "battle" ? "Próxima batalha" : "Próximo"}: ${shortTimeFormatter.format(new Date(view.nextAt))}`;
   const progress = Math.min(100, Math.max(0, (state.phaseElapsed / state.phaseDuration) * 100));
   card.querySelector(".progress-fill").style.width = `${progress}%`;
 }
@@ -155,12 +170,13 @@ function updateHero(states) {
     ? `${boss.name} está com entrada aberta`
     : state.phase === "battle"
       ? `${boss.name} está em batalha`
-      : `${boss.name} surge às ${shortTimeFormatter.format(new Date(state.nextSpawn))}`;
+      : `${boss.name} ${timerMode === "battle" ? "batalha" : "surge"} às ${shortTimeFormatter.format(new Date(viewState(state, timerMode).nextAt))}`;
 
   document.querySelector("#next-title").textContent = title;
   document.querySelector("#next-meta").textContent = `Nível ${boss.level} · ${boss.location}`;
-  document.querySelector("#hero-countdown").textContent = formatDuration(state.remaining);
-  document.querySelector("#hero-countdown-label").textContent = state.label;
+  const view = viewState(state, timerMode);
+  document.querySelector("#hero-countdown").textContent = formatDuration(view.remaining);
+  document.querySelector("#hero-countdown-label").textContent = view.label;
 }
 
 function showToast(message) {
@@ -210,14 +226,26 @@ if ("serviceWorker" in navigator) {
 }
 
 createBossCards();
+setupAlerts();
+
+try { timerMode = localStorage.getItem(TIMER_STORE) === "battle" ? "battle" : "entry"; } catch { /* sem armazenamento */ }
+document.querySelectorAll('input[name="timer-mode"]').forEach((input) => {
+  input.checked = input.value === timerMode;
+  input.addEventListener("change", () => {
+    timerMode = input.value;
+    try { localStorage.setItem(TIMER_STORE, timerMode); } catch { /* vale até fechar */ }
+    render();
+  });
+});
 
 document.querySelector("#next-title").textContent =
   "Sincronizando horário…";
 
 syncServerClock();
 
-// Atualiza a tela sem consultar o servidor a cada segundo.
-window.setInterval(render, 1000);
+// Atualiza a tela sem consultar o servidor a cada segundo. O worker mantém o ritmo com a aba em segundo plano.
+if ("Worker" in window) new Worker("/alerts-tick.js").onmessage = render;
+else window.setInterval(render, 1000);
 
 // Renova a referência a cada cinco minutos, enquanto a aba estiver visível.
 window.setInterval(() => {
@@ -248,9 +276,9 @@ function updateTabTitle(states) {
   // Mesmo critério do painel principal: com uma entrada aberta, ela vem primeiro.
   const { boss, state } = pickFeatured(states);
 
-  document.title = state.phase === "entry"
+  document.title = alertTitle() || (state.phase === "entry"
     ? `Entrada aberta ${formatDuration(state.remaining)} · ${boss.name}`
-    : `${formatDuration(state.remaining)} Boss Watch · Veldrass`;
+    : `${formatDuration(viewState(state, timerMode).remaining)} Boss Watch · Veldrass`);
 }
 
 async function syncServerClock() {
@@ -357,6 +385,7 @@ function render() {
   });
 
   updateHero(states);
+  checkAlerts(states, nowMs);
   updateTabTitle(states);
 }
 
