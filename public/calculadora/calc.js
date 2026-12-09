@@ -62,24 +62,35 @@ function buildChar(){
   sel.innerHTML=Object.entries(CLASSES).map(([k,v])=>'<option value="'+k+'">'+v.nome+'</option>').join(''); sel.value=S.cls;
   sel.onchange=()=>{ S.cls=sel.value; buildChar(); buildScenarios(); render(); };
   r.appendChild(sel); el.appendChild(r);
-    const h=document.createElement('p'); h.className='hint'; h.style.margin='12px 0 14px'; h.textContent='Copie os valores do painel de Status do jogo. Nos campos com ▸, clique no nome se quiser somar equipamento por equipamento.'; el.appendChild(h);
+    const h=document.createElement('p'); h.className='hint'; h.style.margin='12px 0 14px'; h.textContent='Preencha os valores do personagem sem o pet: o pet é marcado em "Seu pet" e a calculadora soma sozinha. O painel de Status do jogo já inclui o pet. Nos campos com ▸, clique no nome para somar equipamento por equipamento.'; el.appendChild(h);
   const c=CLS();
   const rowsIn=box=>a=>(PARTS[a[1]]?numRowParts:numRow)(box,a[0],a[1],a[2]||1,a[3]!==undefined?a[3]:0);
   [['Nível do personagem','level',1,1],['Ataque da arma (já com aprimoramento)','weapon'],['Nível de '+c.skill,'magic'],
-   ['Defesa dos itens (sem pontos/pet)','itemsDef'],['Nível de Escudo','shield']
+   ['Defesa dos itens (com o T, sem pontos e pet)','itemsDef'],['Nível de Escudo','shield']
   ].forEach(rowsIn(el));
-  [['Bônus de skill de '+c.skill+' (itens)','magicBonus'],['Dano % extra (encantos)','dmgPct'],['Chance de crítico %','critChance',0.1],
-   ['Dano crítico % (como no painel)','critMult'],['Velocidade de ataque %','atkSpeed',0.5]
+  [['Bônus de skill de '+c.skill+' (itens)','magicBonus'],['Dano % extra (encantos)','dmgPct'],['Chance de crítico % (sem o pet)','critChance',0.1],
+   ['Dano crítico % (sem o pet)','critMult'],['Velocidade de ataque % (sem o pet)','atkSpeed',0.5]
   ].forEach(rowsIn(advBox(el,'Avançado: bônus e crítico do personagem')));
   const petBox=advBox(el,'Seu pet (raridade, nível e status)');
   selRow(petBox,'Raridade do pet','petRarity',Object.entries(PETS).map(([k,p])=>[k,p.nome]),petChanged);
   numRow(petBox,'Nível do pet','petLevel',1,0,'',petChanged);
   selRow(petBox,'Estrelas do pet','petStars',[0,1,2,3,4,5].map(n=>[String(n),n?'★'.repeat(n)+' ('+n+')':'Nenhuma']),petChanged);
   const pb=document.createElement('div'); pb.id='petbonus'; petBox.appendChild(pb); renderPetBonuses();
+  const check=document.createElement('div'); check.id='panelcheck'; el.appendChild(check);
   const card=document.createElement('div'); card.id='classcard'; advBox(el,'O que a sua classe faz (regras do jogo)').appendChild(card);
   stripe(el);
 }
 const SHOW_ELITE=false; // classe elite ainda não existe no jogo; mude para true quando for lançada
+// O que o painel de Status do jogo deve mostrar (cenário ativo, com o pet): serve para o usuário conferir o que preencheu.
+function renderPanelCheck(d){
+  const el=document.getElementById('panelcheck'); if(!el) return;
+  const pc=x=>fmt(x,Number.isInteger(Math.round(x*10)/10)?0:1)+'%';
+  const rows=[['Vida',fmt(d.maxHp)],['Ataque',fmt(d.D)],['Defesa',fmt(d.effDef)],['Velocidade de ataque',pc(S.atkSpeed+S.petSpeed)],
+    ['Dano crítico',pc(S.critMult+S.petCritDmg)],['Chance crítica',pc(S.critChance+S.petCrit)],['Passiva',pc(d.passivePct)]];
+  el.innerHTML='<div class="ccard"><div class="chead"><b>Seu painel deve mostrar</b></div><table class="fixed">'
+    +rows.map(([n,v])=>'<tr><td>'+n+'</td><td>'+v+'</td></tr>').join('')
+    +'</table><div class="sub">Compare com Estatísticas → Poder, no jogo, usando os pontos do cenário atual. Se algum número não bater, revise o campo.</div></div>';
+}
 function renderClassCard(a,b){
   const el=document.getElementById('classcard'); if(!el) return; const c=CLS();
   const pct=x=>fmt(x,1)+'%', L='<span class="lock" title="Valor fixo do jogo (não editável)">🔒</span>';
@@ -209,6 +220,7 @@ function render(){
   updatePts('A'); updatePts('B');
   const act=S.active, oth=act==='A'?'B':'A';
   renderClassCard(derive(S.A), derive(S.B));
+  renderPanelCheck(derive(S[S.active]));
   const overhead=RULES.cycleOverheadSec;
   const A=metrics(S.A,overhead), B=metrics(S.B,overhead);
   // Comida: golpes sorteados na simulação (defesa, passiva, marcas) e regra de comer do jogo; o pet gasta comida até morrer.
