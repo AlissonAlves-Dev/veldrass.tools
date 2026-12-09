@@ -1,5 +1,5 @@
 "use strict";
-// Alertas do Boss Watch. Valem enquanto a página está aberta; não há envio com o site fechado.
+// Alertas do Boss Watch. Com a página aberta, os avisos saem daqui; com ela fechada, do servidor em push/.
 // Carregado depois de bosses.js e antes de app.js, que chama checkAlerts() a cada atualização.
 
 const ALERT_LEADS = [30, 15, 10, 5, 1, 0]; // minutos antes de a entrada abrir; 0 = quando abrir
@@ -32,6 +32,9 @@ function alertText({ boss, opensAt }, nowMs) {
 }
 
 // ---------- tela ----------
+// Endereço do servidor de envio (push/README.md). Vazio: a opção "com o site fechado" não aparece.
+const PUSH_URL = "https://veldrass-alertas.veldrass-tools.workers.dev";
+let pushActive = false; // com o envio pelo servidor ativo, a notificação do sistema vem de lá
 const ALERT_STORE = "veldrass-boss-alerts-v1";
 const ALERT_FIRED = "veldrass-boss-alerts-fired-v1";
 let alertPrefs = { on: false, sound: true, bosses: [], leads: [5, 0] };
@@ -60,7 +63,7 @@ function deliverAlerts(items) {
   renderAlertBanner();
   if (alertPrefs.sound) beep();
   if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
-  items.forEach(notify);
+  if (!pushActive) items.forEach(notify);
 }
 
 async function notify({ id, text }) {
@@ -134,17 +137,60 @@ async function askPermission() {
   renderAlertStatus();
 }
 
+// ---------- envio com o site fechado ----------
+const pushSupported = () => Boolean(PUSH_URL) && "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
+
+async function pushPost(path, data) {
+  const response = await fetch(PUSH_URL + path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) });
+  if (!response.ok) throw new Error("Servidor de alertas respondeu " + response.status);
+}
+
+// Deixa o servidor igual ao que está marcado na tela: inscreve, atualiza ou cancela.
+async function syncPush() {
+  if (!pushSupported()) return;
+  const status = document.querySelector("#push-status");
+  try {
+    const registration = await navigator.serviceWorker.ready;
+    let subscription = await registration.pushManager.getSubscription();
+    if (!alertPrefs.on || !alertPrefs.push) {
+      pushActive = false;
+      if (subscription) {
+        await pushPost("/unsubscribe", { endpoint: subscription.endpoint });
+        await subscription.unsubscribe();
+      }
+      status.textContent = "";
+      return;
+    }
+    if (Notification.permission === "default") await Notification.requestPermission();
+    if (Notification.permission !== "granted") throw new Error("permissão de notificação negada");
+    if (!subscription) {
+      const { key } = await (await fetch(PUSH_URL + "/key")).json();
+      const bytes = Uint8Array.from(atob(key.replace(/-/g, "+").replace(/_/g, "/")), (c) => c.charCodeAt(0));
+      subscription = await registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: bytes });
+    }
+    const { endpoint, keys } = subscription.toJSON();
+    await pushPost("/subscribe", { endpoint, p256dh: keys.p256dh, auth: keys.auth, bosses: alertPrefs.bosses, leads: alertPrefs.leads });
+    pushActive = true;
+    status.textContent = "Os avisos chegam neste aparelho mesmo com o site fechado.";
+  } catch (error) {
+    pushActive = false;
+    console.error("Não foi possível ativar o envio:", error);
+    status.textContent = "Não foi possível ativar o aviso com o site fechado. Os avisos com o site aberto continuam.";
+  }
+}
+
 function setupAlerts() {
   const saved = readJson(ALERT_STORE);
   if (saved && typeof saved === "object") {
     alertPrefs = {
       on: saved.on === true,
       sound: saved.sound !== false,
+      push: saved.push === true,
       bosses: bosses.map((boss) => boss.id).filter((id) => Array.isArray(saved.bosses) && saved.bosses.includes(id)),
       leads: ALERT_LEADS.filter((lead) => Array.isArray(saved.leads) && saved.leads.includes(lead))
     };
   }
-  const save = () => { writeJson(ALERT_STORE, alertPrefs); renderAlertStatus(); };
+  const save = () => { writeJson(ALERT_STORE, alertPrefs); renderAlertStatus(); syncPush(); };
   const check = (parent, label, checked, onChange) => {
     const wrap = document.createElement("label");
     const input = document.createElement("input");
@@ -160,6 +206,11 @@ function setupAlerts() {
   const turnOn = () => { unlockAudio(); askPermission(); };
   const main = check("#alert-switches", "Ligar alertas", alertPrefs.on, (on) => { alertPrefs.on = on; if (on) turnOn(); });
   check("#alert-switches", "Tocar som", alertPrefs.sound, (on) => { alertPrefs.sound = on; if (on) unlockAudio(); });
+  if (pushSupported()) {
+    check("#alert-switches", "Avisar com o site fechado", alertPrefs.push === true, (on) => { alertPrefs.push = on; });
+    document.querySelector("#push-note").hidden = false;
+    syncPush();
+  }
   // A escolha dos bosses fica no card de cada um. Marcar um já liga os alertas.
   bosses.forEach((boss) => {
     const input = check("#boss-" + boss.id, "🔔 Avisar", alertPrefs.bosses.includes(boss.id), (on) => {

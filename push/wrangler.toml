@@ -1,0 +1,14 @@
+name = "veldrass-alertas"
+main = "worker.js"
+compatibility_date = "2026-11-01"
+
+[vars]
+SITE_ORIGIN = "https://veldrass-tools.vercel.app"
+
+[triggers]
+crons = ["* * * * *"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "veldrass-alertas"
+database_id = "4a2f47f9-078c-40eb-8df4-daca64bef8ec"
