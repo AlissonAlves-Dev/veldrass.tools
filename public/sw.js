@@ -1,4 +1,12 @@
 // Cache offline não mantém o app executando nem agenda notificações push.
+// Aviso enviado pelo servidor de alertas (push/worker.js), com o site fechado ou aberto.
+self.addEventListener("push", (event) => {
+  let data = {};
+  try { data = event.data.json(); } catch { /* sem conteúdo legível */ }
+  event.waitUntil(self.registration.showNotification(data.title || "Boss Watch", {
+    body: data.body || "Um boss está chegando.", tag: data.tag, renotify: Boolean(data.tag), icon: "/icons/portal-192.png"
+  }));
+});
 // Clique numa notificação de boss: volta para o Boss Watch aberto, ou abre um.
 self.addEventListener("notificationclick", (event) => {
   event.notification.close();
@@ -8,7 +16,7 @@ self.addEventListener("notificationclick", (event) => {
   }));
 });
 const PREFIX = "boss-watch-local-";
-const CACHE_NAME = PREFIX + "2026-v18";
+const CACHE_NAME = PREFIX + "2026-v19";
 const APP_SHELL = [
   "./", "./index.html", "./home.css", "./watch/", "./watch/index.html", "./styles.css", "./bosses.js", "./alerts.js", "./alerts-tick.js", "./app.js", "./manifest.webmanifest",
   "./icons/portal.svg", "./icons/portal-192.png", "./icons/portal-512.png",
