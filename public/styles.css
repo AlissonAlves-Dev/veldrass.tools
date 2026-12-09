@@ -449,3 +449,24 @@ footer .footer-note span { display: block; }
 /* Três ferramentas no menu: em telas estreitas quebra a linha entre os itens, não dentro deles. */
 .site-nav { flex-wrap: wrap; }
 .site-nav a { white-space: nowrap; }
+
+/* Alertas do Boss Watch */
+.alerts { margin: 20px 0 24px; padding: 16px 20px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); }
+.alerts summary { cursor: pointer; color: var(--gold-soft); font-weight: 700; }
+.alerts summary span { margin-left: 8px; color: var(--muted); font-size: 0.82rem; font-weight: 600; }
+.alerts fieldset { margin: 0 0 14px; padding: 0; border: 0; }
+.alerts legend { padding: 0; margin-bottom: 6px; color: var(--muted); font-size: 0.82rem; font-weight: 700; }
+.alert-options { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+#alert-switches { margin-bottom: 16px; }
+.alert-options label { display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 10px; cursor: pointer; font-size: 0.9rem; }
+.alert-options label:has(input:checked) { border-color: var(--gold); background: rgba(214, 170, 85, 0.12); }
+.alert-options input { accent-color: var(--gold); }
+.alert-note { margin: 10px 0 0; color: var(--muted); font-size: 0.8rem; }
+.alert-banner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin: 20px 0 0; padding: 16px 20px; border: 2px solid var(--gold); border-radius: 16px; background: rgba(214, 170, 85, 0.16); font-weight: 700; }
+.alert-banner[hidden] { display: none; }
+.alert-banner ul { margin: 0; padding: 0; list-style: none; }
+.boss-alert { grid-column: 1 / -1; justify-self: start; display: flex; align-items: center; gap: 8px; min-height: 36px; padding: 6px 12px; border: 1px solid var(--line); border-radius: 10px; color: var(--muted); font-size: 0.82rem; font-weight: 700; cursor: pointer; }
+.boss-alert:has(input:checked) { border-color: var(--gold); color: var(--gold-soft); background: rgba(214, 170, 85, 0.12); }
+.boss-alert input { accent-color: var(--gold); }
+.alerts fieldset { margin-top: 14px; }
+.alerts + .alerts { margin-top: -12px; }

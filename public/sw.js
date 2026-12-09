@@ -1,8 +1,16 @@
 // Cache offline não mantém o app executando nem agenda notificações push.
+// Clique numa notificação de boss: volta para o Boss Watch aberto, ou abre um.
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  event.waitUntil(self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((windows) => {
+    const open = windows.find((client) => new URL(client.url).pathname.startsWith("/watch"));
+    return open ? open.focus() : self.clients.openWindow("/watch/");
+  }));
+});
 const PREFIX = "boss-watch-local-";
-const CACHE_NAME = PREFIX + "2026-v17";
+const CACHE_NAME = PREFIX + "2026-v18";
 const APP_SHELL = [
-  "./", "./index.html", "./home.css", "./watch/", "./watch/index.html", "./styles.css", "./bosses.js", "./app.js", "./manifest.webmanifest",
+  "./", "./index.html", "./home.css", "./watch/", "./watch/index.html", "./styles.css", "./bosses.js", "./alerts.js", "./alerts-tick.js", "./app.js", "./manifest.webmanifest",
   "./icons/portal.svg", "./icons/portal-192.png", "./icons/portal-512.png",
   // Calculadora de farm
   "./calculadora/", "./calculadora/index.html", "./calculadora/calc.css",

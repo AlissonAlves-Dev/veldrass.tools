@@ -63,6 +63,33 @@
         </div>
       </section>
 
+      <div id="alert-banner" class="alert-banner" role="alert" hidden>
+        <ul></ul>
+        <button id="alert-dismiss" class="button button-muted" type="button">Dispensar</button>
+      </div>
+
+      <details class="alerts">
+        <summary>🔔 Alertas de boss <span id="alert-summary">desligados</span></summary>
+        <div id="alert-switches" class="alert-options"></div>
+        <p class="alert-note">Escolha os bosses marcando "🔔 Avisar" no card de cada um, logo abaixo.</p>
+        <fieldset><legend>Quando avisar</legend><div id="alert-leads" class="alert-options"></div></fieldset>
+        <button id="alert-test" class="button button-muted" type="button">Testar alerta</button>
+        <p id="alert-status" class="alert-note" role="status"></p>
+        <p class="alert-note">Os alertas funcionam enquanto o Boss Watch está aberto. No computador a aba pode ficar em segundo plano. No celular, o aviso só é garantido com o site na tela.</p>
+      </details>
+
+      <details class="alerts">
+        <summary>⚙️ Configurar cronômetro</summary>
+        <fieldset>
+          <legend>O que o cronômetro conta</legend>
+          <div class="alert-options">
+            <label><input type="radio" name="timer-mode" value="entry" checked> Até a entrada abrir</label>
+            <label><input type="radio" name="timer-mode" value="battle"> Até a batalha começar (como no jogo)</label>
+          </div>
+        </fieldset>
+        <p class="alert-note">A batalha começa 10 minutos depois de a entrada abrir. Os alertas continuam avisando em relação à entrada.</p>
+      </details>
+
       <section class="roster" aria-labelledby="roster-title">
         <div class="section-heading">
           <div>
@@ -91,6 +118,7 @@
 
     <div id="toast" class="toast" role="status" aria-live="polite" aria-hidden="true"></div>
     <script src="/bosses.js" defer></script>
+    <script src="/alerts.js" defer></script>
     <script src="/app.js" defer></script>
   </body>
 </html>
