@@ -248,11 +248,11 @@ function render(){
   let h='<table><tr><th></th><th>'+scLabel('A')+'</th><th>'+scLabel('B')+'</th><th>Teste vs hoje</th></tr>';
   rows.forEach(r=>{ h+=`<tr><td>${r[0]}</td><td>${fmt(r[1],r[3])}${r[5]||''}</td><td>${fmt(r[2],r[3])}${r[5]||''}</td>${act==='A'?delta(r[1],r[2],r[4]):delta(r[2],r[1],r[4])}</tr>`; });
   h+='</table>';
-  // offline
+  // offline: aparece no Resumo
   const off=m=>({xp:m.xpH*H,gold:m.totalGoldH*H,kills:m.killsH*H});
   const oA=off(A), oB=off(B);
   const hoursOf=f=>f.total8>0?Math.min(H,S.stock/f.total8*H):H;
-  h+=`<h3>Caçada offline de 8 h (máximo do jogo)</h3><table><tr><th></th><th>A</th><th>B</th></tr>
+  let offline=`<h3>Caçada offline de 8 h (máximo do jogo)</h3><table><tr><th></th><th>A</th><th>B</th></tr>
    <tr><td>XP</td><td>${fmt(oA.xp)}</td><td>${fmt(oB.xp)}</td></tr>
    <tr><td>Ouro (solto + loot NPC)</td><td>${fmt(oA.gold)}</td><td>${fmt(oB.gold)}</td></tr>
    <tr><td>Abates</td><td>${fmt(oA.kills)}</td><td>${fmt(oB.kills)}</td></tr>
@@ -261,9 +261,9 @@ function render(){
    <tr><td>Comidas necessárias (estoque: ${fmt(S.stock)})</td><td class="${fA.total8>S.stock?'neg':''}">${fmt(Math.ceil(fA.total8))}</td><td class="${fB.total8>S.stock?'neg':''}">${fmt(Math.ceil(fB.total8))}</td></tr>
    <tr><td>Horas que o estoque dura (máx. ${H})</td><td>${fmt(hoursOf(fA),1)}</td><td>${fmt(hoursOf(fB),1)}</td></tr></table>`;
   const warnF=(id,f)=>f.deaths>0?`<div class="warn">Cenário ${id}: com ${FOODS[S.huntFood].name} o personagem chegaria a 0 HP cerca de ${fmt(f.deaths,1)} vez(es) por hora. Escolha uma comida de cura maior.</div>`:'';
-  h+=warnF('A',fA)+warnF('B',fB);
   if(petOn){ const petTxt=(id,f)=>isFinite(f.petLifeH)?`no cenário ${id} ele morre em ${f.petLifeH*60<1?'menos de 1 min':'~'+fmt(f.petLifeH*60)+' min'}, depois de ~${fmt(f.petLifeFoods,1)} comidas`:`no cenário ${id} ele aguenta toda a caçada`;
-    h+=`<p class="hint">Pet ${PETS[S.petRarity].nome} nível efetivo ${fmt(A.r.petEffLv)} (vida ${fmt(A.r.petMaxHp)}, defesa ${fmt(A.r.petOwnDef)}): ${petTxt('A',fA)}; ${petTxt('B',fB)}. Pet morto não volta na mesma caçada.</p>`; }
+    offline+=`<p class="hint">Pet ${PETS[S.petRarity].nome} nível efetivo ${fmt(A.r.petEffLv)} (vida ${fmt(A.r.petMaxHp)}, defesa ${fmt(A.r.petOwnDef)}): ${petTxt('A',fA)}; ${petTxt('B',fB)}. Pet morto não volta na mesma caçada.</p>`; }
+  h+=warnF('A',fA)+warnF('B',fB);
   h+='<h3>Comidas gastas em 8 h, por tipo de comida</h3><table><tr><th>Comida</th><th>Cura</th><th>A</th><th>B</th></tr>';
   Object.entries(FOODS).forEach(([k,fd])=>{ const a=foodsOf('A',k).total8, c=foodsOf('B',k).total8;
     h+=`<tr${k===S.huntFood?' class="sel"':''}><td>${fd.name}</td><td>${fd.heal}</td><td>${fmt(Math.ceil(a))}</td><td>${fmt(Math.ceil(c))}</td></tr>`; });
@@ -275,6 +275,7 @@ function render(){
   h+='</table><p class="hint">Espera extra por ciclo (latência e preparo) = '+fmt(overhead,1)+' s, fixa (medida num painel real de Mago nível 111, com 191 abates/h). Comidas: cada ataque de monstro é sorteado com a defesa efetiva, a passiva e o "dano recebido" da classe; o jogador come 1 comida por ação, só quando falta HP igual à cura. Não entram regeneração, veneno nem comida de outros tipos.</p>';
   document.querySelector('#results').innerHTML=h;
   renderSummary(act,oth,M[act],M[oth],act==='A'?fA:fB,act==='A'?fB:fA);
+  document.querySelector('#summary').insertAdjacentHTML('beforeend',offline);
   // golpes para matar
   let g='<table><tr><th>Monstro</th><th>HP</th><th>Peso</th><th>A: golpes</th><th>A: falta p/ −1 golpe</th><th>B: golpes</th><th>B: falta p/ −1 golpe</th></tr>';
   const tw=Object.values(DATA.hunts[S.hunt].weights).reduce((a,b)=>a+b,0);
