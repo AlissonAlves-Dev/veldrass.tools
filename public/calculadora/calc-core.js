@@ -70,8 +70,8 @@ const S = {
   heal:70, stock:400,
   parts:{}, partsOn:{}, // detalhe por equipamento (campo → slot → valor) e quais campos estão abertos
   active:'A', // cenário ativo (o que o jogador usa hoje): base da calibração e das comparações
-  A:{atk:0,def:20,hp:24,pas:0,marks:{}},
-  B:{atk:44,def:0,hp:0,pas:0,marks:{}}
+  A:{name:'',atk:0,def:20,hp:24,pas:0,marks:{}},
+  B:{name:'',atk:44,def:0,hp:0,pas:0,marks:{}}
 };
 function monsKeys(){ return Object.keys(DATA.hunts[S.hunt].weights); }
 function emptyMarks(){ const o={}; monsKeys().forEach(m=>o[m]={dmg:0,xp:0,cc:0,cd:0,ds:0,sp:0,stage:0}); return o; }
