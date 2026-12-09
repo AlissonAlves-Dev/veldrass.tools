@@ -34,7 +34,6 @@ function alertText({ boss, opensAt }, nowMs) {
 // ---------- tela ----------
 // Endereço do servidor de envio (push/README.md). Vazio: a opção "com o site fechado" não aparece.
 const PUSH_URL = "https://veldrass-alertas.veldrass-tools.workers.dev";
-let pushActive = false; // com o envio pelo servidor ativo, a notificação do sistema vem de lá
 const ALERT_STORE = "veldrass-boss-alerts-v1";
 const ALERT_FIRED = "veldrass-boss-alerts-fired-v1";
 let alertPrefs = { on: false, sound: true, bosses: [], leads: [5, 0] };
@@ -63,16 +62,19 @@ function deliverAlerts(items) {
   renderAlertBanner();
   if (alertPrefs.sound) beep();
   if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
-  if (!pushActive) items.forEach(notify);
+  items.forEach(notify);
 }
 
 async function notify({ id, text }) {
   if (!("Notification" in window) || Notification.permission !== "granted") return;
-  const options = { body: text, icon: "/icons/portal-192.png", tag: "boss-" + id, renotify: true, data: { url: "/watch/" } };
+  // A mesma "tag" do aviso do servidor (push/worker.js): um substitui o outro em vez de acumular.
+  const tag = "boss-" + id;
+  const options = { body: text, icon: "/icons/portal-192.png", tag, data: { url: "/watch/" } };
   try {
     // No Android só o service worker pode mostrar notificação.
     const registration = "serviceWorker" in navigator ? await navigator.serviceWorker.getRegistration() : null;
-    if (registration) await registration.showNotification("Boss Watch", options);
+    // Toca de novo só se não houver um aviso deste boss ainda na tela.
+    if (registration) await registration.showNotification("Boss Watch", { ...options, renotify: !(await registration.getNotifications({ tag })).length });
     else new Notification("Boss Watch", options);
   } catch (error) {
     console.error("Não foi possível mostrar a notificação:", error);
@@ -153,7 +155,6 @@ async function syncPush() {
     const registration = await navigator.serviceWorker.ready;
     let subscription = await registration.pushManager.getSubscription();
     if (!alertPrefs.on || !alertPrefs.push) {
-      pushActive = false;
       if (subscription) {
         await pushPost("/unsubscribe", { endpoint: subscription.endpoint });
         await subscription.unsubscribe();
@@ -170,10 +171,8 @@ async function syncPush() {
     }
     const { endpoint, keys } = subscription.toJSON();
     await pushPost("/subscribe", { endpoint, p256dh: keys.p256dh, auth: keys.auth, bosses: alertPrefs.bosses, leads: alertPrefs.leads });
-    pushActive = true;
     status.textContent = "Os avisos chegam neste aparelho mesmo com o site fechado.";
   } catch (error) {
-    pushActive = false;
     console.error("Não foi possível ativar o envio:", error);
     status.textContent = "Não foi possível ativar o aviso com o site fechado. Os avisos com o site aberto continuam.";
   }
