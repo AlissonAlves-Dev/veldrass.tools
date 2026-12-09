@@ -74,3 +74,11 @@ test('fusão: o status recomendado não vira fraco depois de migrado', () => {
     }
   }
 });
+
+test('status empatado com o último dos melhores não é fraco', () => {
+  const rank = [['attack_skill', 73669], ['attack', 72452], ['attack_speed_percent', 72485], ['defense', 70991]].map(([k, main]) => ({ k, main }));
+  const advice = c.fusionAdvice({ keys: ['attack_skill', 'attack_speed_percent'] }, rank);
+  assert.equal(advice.grade, 'ideal');
+  assert.equal(advice.missing[0], 'attack');
+  assert.equal(c.fusionAdvice({ keys: ['attack_skill', 'defense'] }, rank).grade, 'bom');
+});
