@@ -39,7 +39,9 @@ function numRow(parent,label,key,step=1,min=0,suffix='',onChange=null){
 // em elmo/armadura/calça/luvas/botas; chance de crítico na arma e em uma armadura.
 const SLOTS_ARMOR=[['helmet','Elmo'],['armor','Armadura'],['legs','Calça'],['gloves','Luvas'],['boots','Botas']];
 const PARTS={itemsDef:[...SLOTS_ARMOR,['shield','Escudo']], magicBonus:SLOTS_ARMOR, critChance:[['weapon','Arma'],['armor','Armadura']]};
-const partsSum=key=>PARTS[key].reduce((a,[slot])=>a+(Number((S.parts[key]||{})[slot])||0),0);
+// Valor que o personagem já tem sem nenhum item (config/game.php: battle.critical_chance_base = 2%).
+const PARTS_BASE={critChance:2};
+const partsSum=key=>PARTS[key].reduce((a,[slot])=>a+(Number((S.parts[key]||{})[slot])||0),PARTS_BASE[key]||0);
 function numRowParts(parent,label,key,step=1,min=0){
   const row=document.createElement('div'); row.className='row';
   const lab=document.createElement('label'); lab.className='partlabel'; lab.title='Clique para digitar o valor de cada equipamento';
@@ -48,6 +50,8 @@ function numRowParts(parent,label,key,step=1,min=0){
   const paint=()=>{ const on=!!S.partsOn[key]; lab.textContent=(on?'▾ ':'▸ ')+label; box.hidden=!on; i.readOnly=on; i.title=on?'Soma dos equipamentos abaixo':''; };
   i.oninput=()=>{ S[key]=parseFloat(i.value)||0; schedule(); };
   lab.onclick=()=>{ S.partsOn[key]=!S.partsOn[key]; if(S.partsOn[key]){ S[key]=partsSum(key); i.value=S[key]; } paint(); stripe(parent); schedule(); };
+  if(PARTS_BASE[key]){ const r=document.createElement('div'); r.className='row'; r.innerHTML='<label>Base do personagem (fixa)</label>';
+    const p=document.createElement('input'); p.type='number'; p.value=PARTS_BASE[key]; p.readOnly=true; r.appendChild(p); box.appendChild(r); }
   PARTS[key].forEach(([slot,name])=>{
     const r=document.createElement('div'); r.className='row'; r.innerHTML='<label>'+name+'</label>';
     const p=document.createElement('input'); p.type='number'; p.step=step; p.min=min; p.value=(S.parts[key]||{})[slot]||0;
