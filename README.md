@@ -33,6 +33,7 @@ Testes: `npm test`.
 | `public/bosses.js` | Nomes, níveis, locais e horários de referência dos bosses |
 | `public/alerts.js`, `public/alerts-tick.js` | Alertas de boss (escolha, aviso, notificação), com a página aberta |
 | `public/forja/` | Evoluir a forja: XP por nível, materiais, tempo e melhor método (dados gerados por `ferramentas/gerar-forja.mjs`) |
+| `public/pontos/` | Dicas de pontos: melhor distribuição de atributos (PvE, Bestiário e PvP), usa o núcleo da calculadora e o personagem salvo nela |
 | `push/` | Servidor opcional (Cloudflare Worker) que avisa com o site fechado |
 | `public/app.js` | Ciclos, sincronização do horário, renderização do Boss Watch |
 | `public/calculadora/index.html` | Página da calculadora |

@@ -1,0 +1,18 @@
+/* Dicas de pontos: complementa o calc.css. */
+.calc-grid > section[hidden] { display: none; }
+#setup a { color: var(--gold-soft); }
+.calc-go { margin-top: 14px; min-height: 44px; padding: 0 22px; }
+.calc-go:disabled { opacity: 0.55; cursor: default; }
+.pontos-cartao { margin-top: 18px; padding: 16px 18px; border: 1px solid var(--line); border-radius: 14px; background: rgba(255, 255, 255, 0.025); }
+.pontos-cartao h3, #bestiario h3, #regras h3 { margin: 6px 0 4px; font-size: 1.05rem; }
+#bestiario h3, #regras h3 { margin-top: 18px; }
+.pontos-cartao .big { font-size: 1.4rem; }
+.pontos-cartao details { margin-top: 12px; }
+.pontos-cartao summary { cursor: pointer; color: var(--gold-soft); font-size: 0.9rem; }
+.pts-nota { margin: 12px 0 8px; padding-left: 18px; display: grid; gap: 8px; line-height: 1.5; }
+.forja-wrap { overflow-x: auto; margin-top: 10px; }
+.forja-wrap table { width: 100%; border-collapse: collapse; }
+.forja-wrap th, .forja-wrap td { padding: 8px 10px; text-align: right; border-bottom: 1px solid var(--line); }
+.forja-wrap th:first-child, .forja-wrap td:first-child { text-align: left; }
+.forja-wrap th { color: var(--muted); font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.05em; }
+.forja-wrap td.neg { color: var(--battle); font-weight: 700; }
