@@ -196,13 +196,15 @@ function buildPtsNote(){
   const el=document.getElementById('ptsnota'); if(!el) return; const c=CLS(), pas=c.passiva;
   const efeito = pas.tipo==='splash' ? 'chance de o seu golpe se repetir em todos os outros alvos vivos'
     : pas.tipo==='block' ? 'chance de bloquear 50% do dano de um golpe (com escudo)' : 'chance de esquivar totalmente de um golpe (com arco)';
-  const pct = String(RULES.passivePerPoint).replace('.',',');
+  const pct = String(RULES.passivePerPoint).replace('.',','), pctSkill = String(Math.round(RULES.skillPerLevel*1000)/10).replace('.',',');
   el.innerHTML='<h2>O que cada ponto de atributo faz</h2><ul class="pts-nota">'
     +'<li><b>Ataque:</b> +1 de dano base por ponto. Ele soma com o ataque da arma e do pet e depois é multiplicado pela sua habilidade de '+c.skill+' e pelos bônus de dano.</li>'
     +'<li><b>Defesa:</b> +1 de defesa por ponto, somada à defesa dos itens e do pet. Reduz o dano de cada golpe recebido.</li>'
     +'<li><b>Vida:</b> +'+RULES.hpPerPoint+' de HP máximo por ponto.</li>'
     +'<li><b>Passiva ('+pas.nome+'):</b> +'+pct+'% por ponto na '+efeito+'. Ela começa em '+pas.chance+'% sem nenhum ponto, e o total nunca passa de 100%. Aumenta a <b>chance</b>, não o dano do efeito.</li>'
-    +'</ul><p class="hint">Você ganha '+RULES.pointsPerStep+' pontos a cada '+RULES.levelsPerStep+' níveis. A habilidade de '+c.skill+' (e a de escudo) sobe treinando, não com estes pontos.</p>';
+    +'<li><b>Habilidade de '+c.skill+' (ataque):</b> cada nível dá +'+pctSkill+'% no dano final, multiplicando o ataque total (arma + pet + pontos). Vale o nível da habilidade, mais o bônus de itens e do pet.</li>'
+    +'<li><b>Habilidade de Escudo (defesa):</b> cada nível dá +'+pctSkill+'% na defesa total (itens + pet + pontos). Vale o nível da habilidade, mais o bônus de itens e do pet.</li>'
+    +'</ul><p class="hint">Você ganha '+RULES.pointsPerStep+' pontos a cada '+RULES.levelsPerStep+' níveis. As habilidades sobem treinando, não com estes pontos.</p>';
 }
 function buildScenarios(){ buildScenario('A'); buildScenario('B'); buildMarks(); buildPtsNote(); }
 
