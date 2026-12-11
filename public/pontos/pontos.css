@@ -16,3 +16,5 @@
 .forja-wrap th:first-child, .forja-wrap td:first-child { text-align: left; }
 .forja-wrap th { color: var(--muted); font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.05em; }
 .forja-wrap td.neg { color: var(--battle); font-weight: 700; }
+.marcas-uma { margin-top: 18px; padding-top: 12px; border-top: 1px solid var(--line); }
+.marcas-uma summary { cursor: pointer; color: var(--gold-soft); font-weight: 700; }
