@@ -1,6 +1,6 @@
 /* Página inicial: três cartões de ferramenta, em cima das variáveis do styles.css. */
 .home-hero { grid-template-columns: 1fr; margin-bottom: 22px; }
-.home-hero .next-meta { max-width: 760px; line-height: 1.6; }
+.home-hero .next-meta { max-width: none; line-height: 1.6; }
 .home-hero .next-meta a { color: var(--gold-soft); text-underline-offset: 3px; }
 
 .tool-grid {
@@ -40,3 +40,4 @@
   .tool-grid { grid-template-columns: 1fr; }
   .tool-card .button { align-self: stretch; text-align: center; justify-content: center; }
 }
+.home-hero h1 { max-width: none; }
