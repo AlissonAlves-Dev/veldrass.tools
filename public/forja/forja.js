@@ -58,31 +58,56 @@ function desenharResumo(p) {
     '<div class="tile"><span>Tempo de forja</span><b>' + forjaHoras(p.segundos) + '</b></div>' +
     '<div class="tile"><span>Fabricações</span><b>' + fmtN(p.fabricacoes) + '</b></div>' +
     '<div class="tile"><span>Valor dos itens feitos</span><b>' + fmtN(p.venda) + '</b></div></div>' +
-    '<p class="hint">Cada sessão da forja dura até ' + FORJA.sessaoMaxHoras + ' h no jogo, então esse tempo se divide em ' + Math.ceil(p.segundos / 3600 / FORJA.sessaoMaxHoras) + ' sessões ou mais. ' +
+    '<p class="hint">Cada sessão da forja faz um só tipo de receita e dura até ' + FORJA.sessaoMaxHoras + ' h: fundir as barras e fazer as peças são sessões separadas. Isso dá cerca de ' + fmtN(p.sessoes) + ' sessões. ' +
     'O tempo já conta a fundição de cada barra. O valor é o valor base dos itens no jogo, e o gasto em materiais é ' + fmtN(p.gasto) + ' (pelo mesmo valor).</p>';
 }
 
 function desenharEtapas(p) {
-  const linhas = p.etapas.map(e => '<tr><td>' + (e.ate - e.de > 1 ? e.de + ' → ' + e.ate : e.de + ' → ' + e.ate) + '</td><td>' + forjaRotulo(e.metodo) + '<small>' + (e.metodo.ex.length ? e.metodo.ex.slice(0, 2).join(' / ').replace(/_/g, ' ') : '') + '</small></td><td>' + fmtN(e.fabricacoes) + '</td><td>' + forjaHoras(e.segundos) + '</td></tr>').join('');
-  $('etapas').innerHTML = '<h2>Roteiro</h2><p class="hint">O método de cada faixa de níveis na estratégia escolhida.</p><div class="forja-wrap"><table><tr><th>Níveis</th><th>Faça</th><th>Fabricações</th><th>Tempo</th></tr>' + linhas + '</table></div>';
+  // Cada faixa tem dois passos: fundir as barras e depois fazer a peça (ou só fundir, ou só fazer, conforme o método).
+  const linha = (passo, qtd, seg, xp) => '<tr><td></td><td>' + passo + '</td><td>' + qtd + '</td><td>' + forjaHoras(seg) + '</td><td>' + fmtN(xp) + '</td></tr>';
+  const linhas = p.etapas.map(e => {
+    const m = e.metodo, exemplos = m.ex.slice(0, 2).join(' / ');
+    let h = '<tr class="faixa"><td>' + e.de + ' → ' + e.ate + '</td><td colspan="4">' + forjaRotulo(m) + '</td></tr>';
+    if (m.tipo === 'barra') return h + linha('Fundir <b>' + nomeItem(m.id.replace('barra:', '') + '_bar') + '</b>', fmtN(e.fabricacoes) + ' barras', e.segPeca, e.xpPeca);
+    if (e.nBarras) h += linha('1. Fundir <b>' + nomeItem(e.barraItem) + '</b>', fmtN(e.nBarras) + ' barras', e.segBarras, e.xpBarras);
+    h += linha((e.nBarras ? '2. ' : '') + 'Fazer <b>' + exemplos + '</b>', fmtN(e.fabricacoes) + ' peças', e.segPeca, e.xpPeca);
+    return h + '<tr class="total"><td></td><td>Total da faixa</td><td></td><td>' + forjaHoras(e.segundos) + '</td><td>' + fmtN(e.xp) + '</td></tr>';
+  }).join('');
+  $('etapas').innerHTML = '<h2>Roteiro</h2><p class="hint">O que fazer em cada faixa de níveis na estratégia escolhida: primeiro as barras, depois a peça. O tempo e o XP de cada passo já consideram a sua eficiência.</p><div class="forja-wrap"><table><tr><th>Níveis</th><th>Passo</th><th>Quantidade</th><th>Tempo</th><th>XP</th></tr>' + linhas + '<tr class="total geral"><td></td><td>Total</td><td></td><td>' + forjaHoras(p.segundos) + '</td><td>' + fmtN(p.xp) + '</td></tr></table></div>';
 }
 
 function desenharMateriais(p) {
+  // Cada minério vem seguido das barras que saem dele.
   const ordem = Object.keys(FORJA.itens), itens = Object.entries(p.mats).sort((a, b) => ordem.indexOf(a[0]) - ordem.indexOf(b[0]));
-  const linhas = itens.map(([k, q]) => '<tr><td>' + nomeItem(k) + '</td><td>' + fmtN(q) + '</td></tr>').join('');
-  $('materiais').innerHTML = '<h2>Materiais necessários</h2><p class="hint">Minério, carvão e madeira (ou galho e pedra) para todas as fabricações do roteiro. As barras já estão contadas como minério e carvão.</p>' +
+  const linhas = itens.map(([k, q]) => {
+    const barra = k.endsWith('_ore') ? k.replace('_ore', '_bar') : '';
+    return '<tr><td>' + nomeItem(k) + '</td><td>' + fmtN(q) + '</td></tr>' +
+      (p.barras[barra] ? '<tr class="barra"><td>↳ ' + nomeItem(barra) + '</td><td>' + fmtN(p.barras[barra]) + '</td></tr>' : '');
+  }).join('');
+  $('materiais').innerHTML = '<h2>Materiais necessários</h2><p class="hint">Minério, carvão e madeira (ou galho e pedra) para todas as fabricações do roteiro. Embaixo de cada minério está quantas barras ele vira. A madeira e o carvão são só os da peça e da fundição, sem as barras.</p>' +
     '<div class="forja-wrap"><table><tr><th>Material</th><th>Quantidade</th></tr>' + linhas + '</table></div>';
 }
+
+let metodosAbertos = false;
+const METODOS_VISIVEIS = 5;
 
 function desenharMetodos(usadoId) {
   const livres = forjaDisponiveis(estado.nivel).map(m => ({ m, c: forjaCusto(m, estado.nivel, estado.extra) }));
   const maisRapido = Math.max(...livres.map(x => x.c.xph)), maisPoupa = Math.max(...livres.filter(x => x.c.xpPorMinerio).map(x => x.c.xpPorMinerio));
-  const linhas = livres.sort((a, b) => b.c.xph - a.c.xph).map(({ m, c }) => '<tr class="' + (m.id === usadoId ? 'usado' : '') + '"><td>' + forjaRotulo(m) +
+  const linhas = livres.sort((a, b) => b.c.xph - a.c.xph).map(({ m, c }, i) => '<tr class="' + (m.id === usadoId ? 'usado ' : '') + (i >= METODOS_VISIVEIS ? 'extra' : '') + '"' + (i >= METODOS_VISIVEIS && !metodosAbertos ? ' hidden' : '') + '><td>' + forjaRotulo(m) +
     (c.xph === maisRapido ? '<span class="tag">mais rápido</span>' : '') + (c.xpPorMinerio === maisPoupa ? '<span class="tag">poupa minério</span>' : '') +
-    '<small>nível ' + m.nivel + (m.ex.length ? ' · ' + m.ex.slice(0, 2).join(' / ').replace(/_/g, ' ') : '') + '</small></td><td>' + fmtN(c.xph) + '</td><td>' + (c.xpPorMinerio ? nf1.format(c.xpPorMinerio) : '—') +
+    '<small>nível ' + m.nivel + (m.ex.length ? ' · ' + m.ex.slice(0, 2).join(' / ') : '') + '</small></td><td>' + fmtN(c.xph) + '</td><td>' + (c.xpPorMinerio ? nf1.format(c.xpPorMinerio) : '—') +
     '</td><td>' + (c.minerios || '—') + '</td><td>' + fmtN(c.s) + ' s</td><td>' + fmtN(c.venda) + '</td><td>' + fmtN(c.gasto) + '</td></tr>').join('');
-  $('metodos').innerHTML = '<h2>Métodos no seu nível (' + estado.nivel + ')</h2><p class="hint">Cada linha é uma fabricação completa, com as fundições das barras. Em destaque, o que o roteiro usa agora.</p>' +
-    '<div class="forja-wrap"><table><tr><th>Método</th><th>XP/h</th><th>XP por minério</th><th>Minérios</th><th>Tempo</th><th>Valor do item</th><th>Valor dos materiais</th></tr>' + linhas + '</table></div>';
+  const escondidos = livres.length - METODOS_VISIVEIS;
+  $('metodos').innerHTML = '<h2>Métodos no seu nível (' + estado.nivel + ')</h2><p class="hint">Cada linha é uma fabricação completa, com as fundições das barras. Os 5 mais rápidos aparecem primeiro; em destaque, o que o roteiro usa agora.</p>' +
+    '<div class="forja-wrap"><table><tr><th>Método</th><th>XP/h</th><th>XP por minério</th><th>Minérios</th><th>Tempo</th><th>Valor do item</th><th>Valor dos materiais</th></tr>' + linhas + '</table></div>' +
+    (escondidos > 0 ? '<button type="button" id="mais-metodos" class="button button-muted ver-mais"></button>' : '');
+  const botao = $('mais-metodos');
+  if (botao) {
+    const rotulo = () => { botao.textContent = metodosAbertos ? '▲ Ver menos' : '▼ Ver mais (' + escondidos + ' métodos)'; botao.setAttribute('aria-expanded', metodosAbertos); };
+    rotulo();
+    botao.onclick = () => { metodosAbertos = !metodosAbertos; document.querySelectorAll('#metodos tr.extra').forEach(r => { r.hidden = !metodosAbertos; }); rotulo(); };
+  }
 }
 
 function desenharDicas() {
