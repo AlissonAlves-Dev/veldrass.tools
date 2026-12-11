@@ -79,7 +79,7 @@ async function pontosMarcasRanking(aloc, op = {}) {
     const r = pontosAvaliar(aloc, marcas, N);
     const ganhoXp = (r.xpH / base.xpH - 1) * 100, economia = base.foods > 0 ? (1 - r.foods / base.foods) * 100 : 0;
     const util = ganhoXp >= PONTOS.ganhoMinimoXp || economia >= PONTOS.economiaMinima;
-    out.push({ monstro: m, tipo: t, nivel: l, custo: COST[l], ganhoXp, economia, valor: util ? Math.max(0, ganhoXp) + PONTOS.pesoComida * Math.max(0, economia) : 0 });
+    out.push({ monstro: m, tipo: t, nivel: l, custo: COST[l], ganhoXp, economia, bruto: ganhoXp + PONTOS.pesoComida * economia, valor: util ? Math.max(0, ganhoXp) + PONTOS.pesoComida * Math.max(0, economia) : 0 });
     if (op.aoProgresso) op.aoProgresso(); await pontosCede();
   }
   return { base, itens: out };
@@ -87,19 +87,21 @@ async function pontosMarcasRanking(aloc, op = {}) {
 
 // Melhor conjunto de marcas dentro do orçamento (pontos do Bestiário): até 2 por monstro, um nível por tipo em cada monstro,
 // cada (tipo, nível) em um monstro só. Soma o valor de cada marca (as interações só aparecem na reavaliação do plano).
+// Gasta o orçamento todo que for possível: primeiro vale o valor medido; depois o ganho bruto (mesmo abaixo do ruído); depois gastar mais.
+// Uma marca sem efeito medido só ocupa o lugar de pontos que sobrariam (marca nunca piora o personagem).
 function pontosMarcasPlano(itens, orcamento) {
-  const mons = monsKeys(), val = new Map(itens.filter(i => i.valor > 0).map(i => [i.monstro + '|' + i.tipo + '|' + i.nivel, i]));
+  const pontuar = i => i.valor * 1000 + (i.bruto ?? i.valor), mons = monsKeys(), val = new Map(itens.map(i => [i.monstro + '|' + i.tipo + '|' + i.nivel, i]));
   const opcoes = m => {
     const marcas = [...val.values()].filter(i => i.monstro === m), out = [{ itens: [], valor: 0, custo: 0 }];
-    marcas.forEach(a => out.push({ itens: [a], valor: a.valor, custo: a.custo }));
-    marcas.forEach((a, i) => marcas.slice(i + 1).forEach(b => { if (a.tipo !== b.tipo) out.push({ itens: [a, b], valor: a.valor + b.valor, custo: a.custo + b.custo }); }));
+    marcas.forEach(a => out.push({ itens: [a], valor: pontuar(a), custo: a.custo }));
+    marcas.forEach((a, i) => marcas.slice(i + 1).forEach(b => { if (a.tipo !== b.tipo) out.push({ itens: [a, b], valor: pontuar(a) + pontuar(b), custo: a.custo + b.custo }); }));
     return out;
   };
   const por = mons.map(opcoes);
   let melhor = { valor: 0, custo: 0, itens: [] };
   const rec = (i, usados, valor, custo, itens) => {
     if (custo > orcamento) return;
-    if (i === mons.length) { if (valor > melhor.valor + 1e-9 || (Math.abs(valor - melhor.valor) < 1e-9 && custo < melhor.custo)) melhor = { valor, custo, itens }; return; }
+    if (i === mons.length) { if (valor > melhor.valor + 1e-9 || (Math.abs(valor - melhor.valor) < 1e-9 && custo > melhor.custo)) melhor = { valor, custo, itens }; return; }
     for (const o of por[i]) {
       const chaves = o.itens.map(x => x.tipo + x.nivel);
       if (chaves.some(k => usados.has(k))) continue;
@@ -110,7 +112,7 @@ function pontosMarcasPlano(itens, orcamento) {
   };
   rec(0, new Set(), 0, 0, []);
   const marcas = emptyMarks(); melhor.itens.forEach(i => { marcas[i.monstro][i.tipo] = i.nivel; });
-  return { marcas, itens: melhor.itens.sort((a, b) => b.valor - a.valor), custo: melhor.custo, valor: melhor.valor };
+  return { marcas, itens: melhor.itens.sort((a, b) => (b.valor - a.valor) || ((b.bruto ?? 0) - (a.bruto ?? 0))), custo: melhor.custo, valor: melhor.itens.reduce((s, i) => s + i.valor, 0), orcamento };
 }
 
 // ---------- PvP (Grand Arena) ----------

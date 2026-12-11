@@ -61,6 +61,11 @@ test('Bestiário: o plano respeita o orçamento, 2 marcas por monstro e marcas �
     assert.equal(plano.itens.length, [...usados].length);
   }
   assert.equal(p.pontosMarcasPlano(itens, 0).itens.length, 0);
+  // Gasta tudo o que dá: 114 pontos viram 2 marcas de 50 (100), mesmo que só uma tenha efeito medido.
+  const poucas = itens.map((i) => (i.tipo === 'xp' && i.nivel === 1 && i.monstro === p.monsKeys()[0] ? i : { ...i, valor: 0, bruto: 0 }));
+  const plano114 = p.pontosMarcasPlano(poucas, 114);
+  assert.equal(plano114.custo, 100);
+  assert.equal(plano114.itens.length, 2);
   assert.equal(p.pontosMarcasPlano(itens, 5000).itens.length, 6); // 3 monstros × 2 marcas
 });
 

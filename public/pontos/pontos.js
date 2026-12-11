@@ -101,15 +101,16 @@ async function calcular() {
     const rank = await pontosMarcasRanking(semMarcas.recomendada.aloc);
     const plano = pontosMarcasPlano(rank.itens, form.orcamento);
     const top = [...rank.itens].filter(i => i.valor > 0).sort((a, b) => b.valor - a.valor).slice(0, 8);
-    let b = '<h2>Bestiário</h2><p class="hint">Cada marca foi testada sozinha na distribuição recomendada acima. O plano escolhe o melhor conjunto que cabe nos seus pontos de Bestiário (até 2 marcas por monstro, e cada marca em um monstro só).</p>';
+    let b = '<h2>Bestiário</h2><p class="hint">Cada marca foi testada sozinha na distribuição recomendada acima. O plano escolhe o melhor conjunto que cabe nos seus pontos de Bestiário e gasta todos os que for possível (até 2 marcas por monstro, e cada marca em um monstro só).</p>';
     b += '<h3>Marcas que mais valem a pena (uma a uma)</h3>' + (top.length ? tabelaMarcas(top) : '<p class="hint">Nenhuma marca muda o resultado nesta caçada.</p>');
     passo('com o plano de marcas');
     if (plano.itens.length) {
       const comPlano = await pontosOtimizar(plano.marcas, op);
       const antes = semMarcas.recomendada, depois = comPlano.recomendada;
-      b += '<h3>Plano com ' + fmt(form.orcamento) + ' pontos de Bestiário</h3>' + tabelaMarcas(plano.itens) + '<p class="hint">Custo total: ' + plano.custo + ' pontos.</p>';
+      b += '<h3>Plano com ' + fmt(form.orcamento) + ' pontos de Bestiário</h3>' + tabelaMarcas(plano.itens) + '<p class="hint">Gasta ' + fmt(plano.custo) + ' de ' + fmt(form.orcamento) + ' pontos' + (plano.custo < form.orcamento ? ' (sobram ' + fmt(form.orcamento - plano.custo) + ': a marca mais barata que ainda cabe custa mais que isso)' : '') + '.'
+        + (plano.itens.some(i => i.valor === 0) ? ' As marcas com “—” nas duas colunas não mudaram o resultado nesta caçada; ficam só para aproveitar os pontos e não prejudicam.' : '') + '</p>';
       b += cartaoPve('Com o plano de marcas', 'O ataque necessário passa de ' + semMarcas.recomendada.aloc.atk + ' para ' + depois.aloc.atk + ' pontos e o XP/h muda ' + pct(dif(depois.xpH, antes.xpH)) + '.', comPlano);
-    } else b += '<p class="hint">Com ' + fmt(form.orcamento) + ' pontos nenhuma marca compensa (a mais barata custa 50).</p>';
+    } else b += '<p class="hint">Com ' + fmt(form.orcamento) + ' pontos não dá para comprar nenhuma marca (a mais barata custa 50).</p>';
     $('bestiario').innerHTML = b;
     prog.textContent = 'Pronto.';
   } catch (e) {
