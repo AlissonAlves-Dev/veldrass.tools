@@ -20,7 +20,7 @@ self.addEventListener("notificationclick", (event) => {
   }));
 });
 const PREFIX = "boss-watch-local-";
-const CACHE_NAME = PREFIX + "2026-v21";
+const CACHE_NAME = PREFIX + "2026-v22";
 const APP_SHELL = [
   "./", "./index.html", "./home.css", "./watch/", "./watch/index.html", "./styles.css", "./bosses.js", "./alerts.js", "./alerts-tick.js", "./app.js", "./manifest.webmanifest",
   "./icons/portal.svg", "./icons/portal-192.png", "./icons/portal-512.png",
@@ -28,7 +28,9 @@ const APP_SHELL = [
   "./calculadora/", "./calculadora/index.html", "./calculadora/calc.css",
   "./calculadora/data.js", "./calculadora/calc-core.js", "./calculadora/boss.js", "./calculadora/calc.js",
   // Comparação de pets
-  "./pets/", "./pets/index.html", "./pets/pets.css", "./pets/pets-core.js", "./pets/pets.js"
+  "./pets/", "./pets/index.html", "./pets/pets.css", "./pets/pets-core.js", "./pets/pets.js",
+  // Evoluir a forja
+  "./forja/", "./forja/index.html", "./forja/forja.css", "./forja/data.js", "./forja/forja-core.js", "./forja/forja.js"
 ];
 const allowed = new Set(APP_SHELL.map(path => new URL(path, self.registration.scope).href));
 

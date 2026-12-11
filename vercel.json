@@ -2,7 +2,8 @@
   "rewrites": [
     { "source": "/watch", "destination": "/watch/index.html" },
     { "source": "/calculadora", "destination": "/calculadora/index.html" },
-    { "source": "/pets", "destination": "/pets/index.html" }
+    { "source": "/pets", "destination": "/pets/index.html" },
+    { "source": "/forja", "destination": "/forja/index.html" }
   ],
   "headers": [
     {
