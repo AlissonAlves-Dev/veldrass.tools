@@ -16,3 +16,15 @@
 #dicas li { margin-bottom: 8px; }
 #dicas li b { color: var(--gold-soft); }
 @media (max-width: 760px) { #resumo .tiles { grid-template-columns: 1fr 1fr; } }
+#materiais tr.barra td { color: var(--muted); font-size: 0.88rem; }
+#materiais tr.barra td:first-child { padding-left: 22px; }
+/* Os dois primeiros cards ficam sempre com a mesma altura. */
+.calc-grid { align-items: stretch; }
+#etapas tr.faixa td { padding-top: 16px; color: var(--gold-soft); font-weight: 700; text-align: left; }
+#etapas tr.faixa td:first-child { color: var(--text, #e8edf2); }
+#etapas tr.total td { color: var(--muted); border-top: 1px solid var(--line); font-size: 0.9rem; }
+#etapas tr.total.geral td { color: var(--entry); font-weight: 800; border-top: 2px solid var(--gold); }
+#etapas td:not(:first-child):not(:nth-child(2)) { white-space: nowrap; }
+#etapas th:nth-child(2), #etapas td:nth-child(2) { text-align: left; }
+#metodos tr[hidden] { display: none; }
+#metodos .ver-mais { display: block; margin: 14px auto 0; min-height: 40px; padding: 0 22px; }
