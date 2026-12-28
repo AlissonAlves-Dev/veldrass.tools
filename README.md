@@ -58,6 +58,9 @@ Testes: `npm test`.
 | `public/pontos/index.html`, `public/pontos/pontos.css`, `public/pontos/pontos.js` | Página, estilo e interface de Dicas de pontos |
 | `public/pontos/pontos-core.js` | Busca da melhor distribuição de atributos e marcas, usando o núcleo da calculadora |
 | `public/manifest.webmanifest`, `public/sw.js`, `public/icons/` | PWA: instalação, cache offline e recebimento das notificações |
+| `public/og.png` | Imagem do cartão que aparece ao colar um link do site (1200x630) |
+| `ferramentas/og.html` | Origem da `og.png`. Para regenerar, com o Chrome instalado, rode no PowerShell, na pasta do projeto: `& "$env:ProgramFiles\Google\Chrome\Application\chrome.exe" --headless=new --disable-gpu --hide-scrollbars --force-device-scale-factor=1 --window-size=1200,630 --user-data-dir="$env:TEMP\og-chrome" --screenshot="$PWD\public\og.png" "$PWD\ferramentas\og.html"` |
+| `public/robots.txt`, `public/sitemap.xml` | Instruções para buscadores e a lista das páginas públicas |
 
 ### Servidor, publicação e testes
 
@@ -73,6 +76,7 @@ Testes: `npm test`.
 | [`push/README.md`](push/README.md) | Instalação do servidor de alertas |
 | `cycle.test.mjs`, `alerts.test.mjs`, `push.test.mjs` | Testes do ciclo dos bosses, dos alertas e do envio push |
 | `calc.test.mjs`, `boss.test.mjs` | Testes da calculadora e da comida para world boss |
+| `seo.test.mjs` | Confere as tags de compartilhamento de cada página, a `og.png`, o sitemap e o `robots.txt` |
 | `pets.test.mjs`, `forja.test.mjs`, `pontos.test.mjs` | Testes de pets, forja e dicas de pontos |
 
 ## 3. A regra do ciclo dos bosses
