@@ -125,7 +125,8 @@ Corrija somente com uma nova referência real, observada no jogo.
 - Compara dois cenários (A e B) para classe, atributos, marcas do Bestiário e caçada.
 - Os modificadores de classe e as regras do jogo (🔒) são fixos e congelados no código; só os dados do seu personagem são editáveis.
 - Os valores ficam salvos no navegador. "Copiar link com meus valores" gera um link com o seu cenário.
-- A simulação foi calibrada com um painel de Status real de um Mago nível 111 (XP/h e abates/h), mas as classes Guerreiro e Arqueiro não foram calibradas com dados reais.
+- A espera extra por ciclo (latência e preparo) é fixa em 1,6 s, medida num painel de Status real de um Mago nível 111 com 191 abates/h. A calculadora não pede os seus abates/h nem ajusta o resultado por eles.
+- As classes Guerreiro e Arqueiro não foram calibradas com dados reais.
 - Dados de monstros e caçadas vêm do `config/game.php` de 2026-11-20, conferidos sem diferenças em 2026-12-28. Se o jogo for rebalanceado, atualize `public/calculadora/data.js`.
 
 Comparar pets e Dicas de pontos usam o personagem salvo na calculadora.
