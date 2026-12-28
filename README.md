@@ -1,13 +1,19 @@
-# Veldrass Tools — Boss Watch e Calculadora de farm
+# Veldrass Tools
 
-Site de ferramentas para jogadores do [Veldrass](https://veldrass.com), em HTML, CSS e JavaScript puros, sem dependências.
+Cinco ferramentas de fã para planejar o seu jogo no [Veldrass](https://veldrass.com): horários de boss com alertas, farm, pets, forja e pontos de atributo.
 Não é um site oficial do jogo e não tem conexão com ele.
 
 **Site no ar:** https://veldrass-tools.vercel.app
 
-- **[Página inicial](https://veldrass-tools.vercel.app/)** (`/`): resumo do jogo e dois botões para escolher a ferramenta.
-- **[Boss Watch](https://veldrass-tools.vercel.app/watch/)** (`/watch/`): horários e contagem regressiva dos world bosses, no horário de Brasília.
-- **[Calculadora de farm](https://veldrass-tools.vercel.app/calculadora/)** (`/calculadora/`): compara dois builds (atributos e marcas do Bestiário) por XP/h, ouro/h e horas por item.
+| Ferramenta | O que faz |
+| --- | --- |
+| **[Boss Watch](https://veldrass-tools.vercel.app/watch/)** | Horários e contagem regressiva dos world bosses no horário de Brasília, com alertas e notificações push, inclusive com o site fechado. |
+| **[Calculadora de farm](https://veldrass-tools.vercel.app/calculadora/)** | Compara dois builds por XP/h, ouro/h e horas por item, e calcula a comida para world boss. |
+| **[Comparar pets](https://veldrass-tools.vercel.app/pets/)** | Mostra qual de dois pets é melhor na caçada (PvE) e na Grand Arena (PvP). |
+| **[Evoluir a forja](https://veldrass-tools.vercel.app/forja/)** | XP que falta, materiais, tempo e o melhor método para subir de nível. |
+| **[Dicas de pontos](https://veldrass-tools.vercel.app/pontos/)** | Como distribuir os pontos de atributo na caçada e na arena, com e sem as marcas do Bestiário. |
+
+Feito em HTML, CSS e JavaScript puros, sem dependências. Pode ser instalado como app (PWA).
 
 ## 1. Rodar no seu computador
 
@@ -25,27 +31,46 @@ Testes: `npm test`.
 
 ## 2. Arquivos
 
+### Site (`public/`)
+
 | Arquivo | Responsabilidade |
 | --- | --- |
 | `public/index.html`, `public/home.css` | Página inicial (resumo do jogo e escolha da ferramenta) |
+| `public/styles.css` | Tema e componentes compartilhados por todas as páginas |
 | `public/watch/index.html` | Página do Boss Watch |
-| `public/styles.css` | Tema e componentes compartilhados pelas duas páginas |
+| `public/app.js` | Ciclos, sincronização do horário e renderização do Boss Watch |
 | `public/bosses.js` | Nomes, níveis, locais e horários de referência dos bosses |
-| `public/alerts.js`, `public/alerts-tick.js` | Alertas de boss (escolha, aviso, notificação), com a página aberta |
-| `public/forja/` | Evoluir a forja: XP por nível, materiais, tempo e melhor método (dados gerados por `ferramentas/gerar-forja.mjs`) |
-| `public/pontos/` | Dicas de pontos: melhor distribuição de atributos (PvE, Bestiário e PvP), usa o núcleo da calculadora e o personagem salvo nela |
-| `push/` | Servidor opcional (Cloudflare Worker) que avisa com o site fechado |
-| `public/app.js` | Ciclos, sincronização do horário, renderização do Boss Watch |
-| `public/calculadora/index.html` | Página da calculadora |
-| `public/calculadora/data.js` | Dados de monstros e caçadas, lidos do `config/game.php` do jogo |
-| `public/calculadora/calc-core.js` | Regras fixas, classes e simulação (sem DOM, coberto por teste) |
+| `public/alerts.js` | Alertas de boss: escolha, aviso, som, notificação e inscrição no servidor de push |
+| `public/alerts-tick.js` | Relógio em um worker, para os alertas atrasarem menos com a aba em segundo plano |
+| `public/calculadora/index.html`, `public/calculadora/calc.css` | Página e estilo da calculadora de farm |
 | `public/calculadora/calc.js` | Interface da calculadora |
-| `public/calculadora/calc.css` | Estilo da calculadora, em cima das variáveis do `styles.css` |
-| `public/manifest.webmanifest`, `public/sw.js`, `public/icons/` | PWA: instalação e cache offline |
+| `public/calculadora/calc-core.js` | Regras fixas, classes e simulação (sem DOM, coberto por teste) |
+| `public/calculadora/boss.js` | Comida para world boss: ataques dos bosses e valores das comidas |
+| `public/calculadora/data.js` | Dados de monstros e caçadas, lidos do `config/game.php` do jogo |
+| `public/calculadora/salvo.js` | Lê o personagem salvo na calculadora, para as páginas de pets e de pontos |
+| `public/pets/index.html`, `public/pets/pets.css`, `public/pets/pets.js` | Página, estilo e interface de Comparar pets |
+| `public/pets/pets-core.js` | Comparação dos pets na caçada e na Grand Arena |
+| `public/forja/index.html`, `public/forja/forja.css`, `public/forja/forja.js` | Página, estilo e interface de Evoluir a forja |
+| `public/forja/forja-core.js` | Cálculos da forja: XP por nível, tempo e materiais |
+| `public/forja/data.js` | Receitas e curva de XP, geradas a partir do `config/game.php` por um script (`gerar-forja.mjs`) que não está neste repositório |
+| `public/pontos/index.html`, `public/pontos/pontos.css`, `public/pontos/pontos.js` | Página, estilo e interface de Dicas de pontos |
+| `public/pontos/pontos-core.js` | Busca da melhor distribuição de atributos e marcas, usando o núcleo da calculadora |
+| `public/manifest.webmanifest`, `public/sw.js`, `public/icons/` | PWA: instalação, cache offline e recebimento das notificações |
+
+### Servidor, publicação e testes
+
+| Arquivo | Responsabilidade |
+| --- | --- |
 | `api/time.js` | Função da Vercel que devolve a hora do servidor |
 | `server.mjs` | Servidor local de desenvolvimento |
-| `vercel.json` | Cabeçalhos de segurança e rotas `/watch` e `/calculadora` |
-| `cycle.test.mjs`, `calc.test.mjs` | Testes do ciclo dos bosses e da calculadora |
+| `vercel.json` | Rotas das ferramentas e cabeçalhos de segurança |
+| `package.json` | Comandos `npm start` e `npm test` |
+| `push/worker.js`, `push/webpush.js` | Cloudflare Worker que envia os alertas com o site fechado |
+| `push/schema.sql`, `push/wrangler.toml`, `push/gerar-chave.mjs` | Banco, configuração e geração de chave do Worker |
+| [`push/README.md`](push/README.md) | Instalação do servidor de alertas |
+| `cycle.test.mjs`, `alerts.test.mjs`, `push.test.mjs` | Testes do ciclo dos bosses, dos alertas e do envio push |
+| `calc.test.mjs`, `boss.test.mjs` | Testes da calculadora e da comida para world boss |
+| `pets.test.mjs`, `forja.test.mjs`, `pontos.test.mjs` | Testes de pets, forja e dicas de pontos |
 
 ## 3. A regra do ciclo dos bosses
 
@@ -88,22 +113,39 @@ Formato: ano-mês-dia, `T`, horário e deslocamento de Brasília (`-03:00`).
 Não há integração com o jogo: manutenção, reinício do servidor ou um evento forçado por administrador mudam o ciclo real e exigem novo ajuste manual.
 Corrija somente com uma nova referência real, observada no jogo.
 
+### Alertas
+
+- Marque os bosses e escolha quando avisar: 30, 15, 10, 5 ou 1 minuto antes, ou quando a entrada abrir.
+- Com o Boss Watch aberto, o próprio site avisa na tela, com som e notificação.
+- Com a opção "Avisar com o site fechado", o aviso vem por Web Push de um Cloudflare Worker ([`push/`](push/README.md)). O servidor guarda o endereço de notificação do navegador e a sua escolha de bosses e momentos; desmarcar apaga.
+- No iPhone, as notificações exigem adicionar o site à tela de início e abrir por lá.
+
 ## 4. Calculadora de farm
 
 - Compara dois cenários (A e B) para classe, atributos, marcas do Bestiário e caçada.
 - Os modificadores de classe e as regras do jogo (🔒) são fixos e congelados no código; só os dados do seu personagem são editáveis.
 - Os valores ficam salvos no navegador. "Copiar link com meus valores" gera um link com o seu cenário.
 - A simulação foi calibrada com um painel de Status real de um Mago nível 111 (XP/h e abates/h), mas as classes Guerreiro e Arqueiro não foram calibradas com dados reais.
-- Dados de monstros e caçadas vêm do `config/game.php` de 2026-11-20. Se o jogo for rebalanceado, atualize `public/calculadora/data.js`.
+- Dados de monstros e caçadas vêm do `config/game.php` de 2026-11-20, conferidos sem diferenças em 2026-12-28. Se o jogo for rebalanceado, atualize `public/calculadora/data.js`.
 
-## 5. Publicação (Vercel)
+Comparar pets e Dicas de pontos usam o personagem salvo na calculadora.
+
+## 5. Publicação
+
+### Site (Vercel)
 
 O site é publicado na Vercel em https://veldrass-tools.vercel.app a partir da pasta `public/`; a função `api/time.js` vira `/api/time` automaticamente.
-O endereço antigo `veldrass-bosses.vercel.app` redireciona para o atual.
-`vercel.json` acrescenta cabeçalhos de segurança e faz `/watch` e `/calculadora` abrirem as páginas das ferramentas.
+`vercel.json` acrescenta cabeçalhos de segurança e faz `/watch`, `/calculadora`, `/pets`, `/forja` e `/pontos` abrirem as páginas das ferramentas.
 O workflow antigo do GitHub Pages foi removido: o Pages não tem `/api/time`, então o site publicado por ele não conseguia sincronizar o horário.
 
-Para instalar como app (PWA) é preciso HTTPS, como na Vercel. O cache offline guarda os arquivos, mas **não** mantém o JavaScript rodando em segundo plano: navegadores e celulares podem suspender abas e atrasar temporizadores. Este código não envia notificações nem alarmes; isso exigiria um backend agendador com Web Push.
+### Servidor de alertas (Cloudflare Worker)
+
+É publicado à parte, seguindo o [`push/README.md`](push/README.md). O site aponta para ele em `PUSH_URL`, em `public/alerts.js`.
+O Worker lê os horários do `bosses.js` do site publicado, então corrigir um horário só exige publicar o site.
+
+### App e offline
+
+Para instalar como app (PWA) é preciso HTTPS, como na Vercel. O cache offline guarda os arquivos, mas **não** mantém o JavaScript rodando em segundo plano: navegadores e celulares podem suspender abas e atrasar temporizadores. Para receber avisos com o site fechado, use a opção de Web Push dos alertas.
 
 ## 6. Créditos e aviso
 

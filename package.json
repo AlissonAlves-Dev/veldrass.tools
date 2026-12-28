@@ -1,5 +1,6 @@
 {
-  "name": "boss-watch-local",
+  "name": "veldrass-tools",
+  "description": "Ferramentas de fã para o Veldrass: Boss Watch com alertas, calculadora de farm, comparar pets, evoluir a forja e dicas de pontos.",
   "version": "1.0.0",
   "private": true,
   "type": "module",
