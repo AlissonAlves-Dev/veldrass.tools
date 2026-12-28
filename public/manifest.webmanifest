@@ -1,8 +1,9 @@
 {
-  "name": "Boss Watch · Veldrass",
-  "short_name": "Boss Watch",
-  "description": "Horários e contagem regressiva dos bosses de Veldrass.",
-  "start_url": "./watch/",
+  "id": "/watch/",
+  "name": "Veldrass Tools",
+  "short_name": "Veldrass",
+  "description": "Ferramentas de fã para o Veldrass: Boss Watch com alertas, calculadora de farm, comparar pets, evoluir a forja e dicas de pontos.",
+  "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "background_color": "#090d13",
