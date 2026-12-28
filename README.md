@@ -1,5 +1,7 @@
 # Veldrass Tools
 
+[![CI](https://github.com/AlissonAlves-Dev/veldrass.tools/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/AlissonAlves-Dev/veldrass.tools/actions/workflows/ci.yml)
+
 Cinco ferramentas de fã para planejar o seu jogo no [Veldrass](https://veldrass.com): horários de boss com alertas, farm, pets, forja e pontos de atributo.
 Não é um site oficial do jogo e não tem conexão com ele.
 
@@ -65,6 +67,7 @@ Testes: `npm test`.
 | `server.mjs` | Servidor local de desenvolvimento |
 | `vercel.json` | Rotas das ferramentas e cabeçalhos de segurança |
 | `package.json` | Comandos `npm start` e `npm test` |
+| `.github/workflows/ci.yml` | Roda `npm test` no GitHub Actions em cada PR e push na `main`, ou manualmente pela aba Actions |
 | `push/worker.js`, `push/webpush.js` | Cloudflare Worker que envia os alertas com o site fechado |
 | `push/schema.sql`, `push/wrangler.toml`, `push/gerar-chave.mjs` | Banco, configuração e geração de chave do Worker |
 | [`push/README.md`](push/README.md) | Instalação do servidor de alertas |
