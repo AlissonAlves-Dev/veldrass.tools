@@ -1,0 +1,4 @@
+User-agent: *
+Disallow: /api/
+
+Sitemap: https://veldrass-tools.vercel.app/sitemap.xml
