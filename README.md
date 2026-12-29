@@ -49,6 +49,7 @@ Testes: `npm test`.
 | `public/calculadora/calc-core.js` | Regras fixas, classes e simulação (sem DOM, coberto por teste) |
 | `public/calculadora/boss.js` | Comida para world boss: ataques dos bosses e valores das comidas |
 | `public/calculadora/data.js` | Dados de monstros e caçadas, lidos do `config/game.php` do jogo |
+| `public/calculadora/importar-core.js`, `public/calculadora/importar.js` | "Importar do jogo": lê o texto copiado do painel Poder e da tela de Atributos e calcula o ataque da arma e a defesa dos itens |
 | `public/calculadora/salvo.js` | Lê o personagem salvo na calculadora, para as páginas de pets e de pontos |
 | `public/pets/index.html`, `public/pets/pets.css`, `public/pets/pets.js` | Página, estilo e interface de Comparar pets |
 | `public/pets/pets-core.js` | Comparação dos pets na caçada e na Grand Arena |
@@ -76,6 +77,7 @@ Testes: `npm test`.
 | [`push/README.md`](push/README.md) | Instalação do servidor de alertas |
 | `cycle.test.mjs`, `alerts.test.mjs`, `push.test.mjs` | Testes do ciclo dos bosses, dos alertas e do envio push |
 | `calc.test.mjs`, `boss.test.mjs` | Testes da calculadora e da comida para world boss |
+| `importar.test.mjs` | Testes da importação por texto colado, só com personagens inventados |
 | `seo.test.mjs` | Confere as tags de compartilhamento de cada página, a `og.png`, o sitemap e o `robots.txt` |
 | `pets.test.mjs`, `forja.test.mjs`, `pontos.test.mjs` | Testes de pets, forja e dicas de pontos |
 
@@ -132,6 +134,7 @@ Corrija somente com uma nova referência real, observada no jogo.
 - Compara dois cenários (A e B) para classe, atributos, marcas do Bestiário e caçada.
 - Os modificadores de classe e as regras do jogo (🔒) são fixos e congelados no código; só os dados do seu personagem são editáveis.
 - Os valores ficam salvos no navegador. "Copiar link com meus valores" gera um link com o seu cenário.
+- "Importar do jogo" recebe o texto copiado do painel Poder (aba "Poder") e da tela de Atributos, em português ou inglês. Nada sai do aparelho: o texto não é guardado, e o nome do personagem é ignorado. Antes de gravar há uma revisão campo a campo, e depois dá para desfazer (um nível). Encantos de Dano % e de Defesa % não aparecem no texto.
 - A espera extra por ciclo (latência e preparo) é fixa em 1,6 s, medida num painel de Status real de um Mago nível 111 com 191 abates/h. A calculadora não pede os seus abates/h nem ajusta o resultado por eles.
 - As classes Guerreiro e Arqueiro não foram calibradas com dados reais.
 - Dados de monstros e caçadas vêm do `config/game.php` de 2026-11-20, conferidos sem diferenças em 2026-12-28. Se o jogo for rebalanceado, atualize `public/calculadora/data.js`.
