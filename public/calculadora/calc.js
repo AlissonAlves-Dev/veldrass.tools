@@ -449,7 +449,7 @@ function renderBoss(){
 }
 (async()=>{
   let linked=null; try{ linked=await readLink(); }catch(e){} // link quebrado: abre os dados do próprio usuário
-  initState(linked); buildChar(); buildBoss(); buildHunt(); buildScenarios(); renderRules(); wireButtons(); buildLinkBanner(); buildSaves(); render();
+  initState(linked); buildChar(); buildBoss(); buildHunt(); buildScenarios(); renderRules(); wireButtons(); buildLinkBanner(); buildSaves(); if(typeof buildImport==='function') buildImport(); render();
 })();
 // Colar um link na mesma aba só troca o #: recarrega para passar pelo mesmo cuidado.
 window.addEventListener('hashchange',()=>location.reload());
