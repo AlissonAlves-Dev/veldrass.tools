@@ -5,8 +5,8 @@ import { runInNewContext } from 'node:vm';
 
 const read = (file) => readFileSync(new URL('./public/calculadora/' + file, import.meta.url), 'utf8');
 const c = runInNewContext(
-  read('data.js') + read('calc-core.js') + read('importar-core.js') +
-  ';({ S, derive, lerColado, juntarColados, valoresIniciais, calcularArmaEItens, conferirTotais, montarEstado });'
+  read('data.js') + read('calc-core.js') + read('importar-core.js') + read('importar-guia.js') +
+  ';({ S, derive, lerColado, juntarColados, juntarLidos, valoresIniciais, calcularArmaEItens, conferirTotais, montarEstado, analisarColagem, receberColagem, lerRascunho });'
 );
 // Objetos criados dentro do vm têm outro Object.prototype: copiar antes de comparar.
 const plain = (o) => JSON.parse(JSON.stringify(o));
@@ -308,4 +308,113 @@ test('importar: a conta não altera o personagem carregado na calculadora', () =
   const antes = JSON.stringify(c.S);
   importar(BASE);
   assert.equal(JSON.stringify(c.S), antes);
+});
+
+// ---------- passo a passo e rascunho (importar-guia.js) ----------
+const MIN = 60000;
+const T0 = 1_800_000_000_000;
+// Cola uma tela após a outra, como o jogador faz.
+function colar(textos, telas = {}, agora = T0) {
+  let r;
+  for (const texto of textos) { r = c.receberColagem(telas, texto, agora); telas = r.telas; }
+  return r;
+}
+// O que o navegador guarda e lê de volta depois de recarregar.
+const guardar = (telas) => JSON.stringify({ telas });
+
+test('guia: o rascunho relido dá o mesmo resultado que os textos colados', () => {
+  const perfis = [
+    BASE,
+    { ...BASE, cls: 'warrior', shieldItems: 5 },
+    { ...BASE, cls: 'archer', potion: 3, pet: null },
+    { ...BASE, extra: { selosCaca: ['Eficiência +10', 'Eficiência +5% 00:30:00'] } },
+    { ...BASE, dmg: 5, pet: { ...BASE.pet, mult: 1.1 } }
+  ];
+  for (const p of perfis) {
+    for (const lingua of ['pt', 'en']) {
+      for (const celular of [false, true]) {
+        const poder = colarPoder(p, { lingua, celular }), atributos = colarAtributos(p, { lingua, celular });
+        const relido = c.lerRascunho(guardar(colar([poder, atributos]).telas), T0 + MIN).telas;
+        assert.deepEqual(plain(c.juntarLidos([relido.poder.tela, relido.atributos.tela])), plain(c.juntarColados(poder, atributos)));
+      }
+    }
+  }
+});
+
+test('guia: o rascunho não leva nome, bio, pet, ouro nem texto solto da página', () => {
+  for (const celular of [false, true]) {
+    const p = { ...BASE, extra: { selosCaca: ['TextoSoltoDaPagina'] } };
+    const json = guardar(colar([colarPoder(p, { celular }), colarAtributos(p, { celular })]).telas);
+    for (const proibido of ['NomeInventado', 'XYZ', 'bio que', 'Lobo', 'Primeiro Caçador', 'TextoSolto', '218', 'Mineração', 'OUTRO']) {
+      assert.ok(!json.includes(proibido), proibido);
+    }
+  }
+});
+
+test('guia: o rascunho vale 30 minutos e conteúdo estranho é ignorado', () => {
+  const json = guardar(colar([colarPoder()]).telas);
+  assert.deepEqual(Object.keys(c.lerRascunho(json, T0 + 29 * MIN).telas), ['poder']);
+  for (const agora of [T0 + 30 * MIN, T0 - 5 * MIN]) {
+    const r = c.lerRascunho(json, agora);
+    assert.deepEqual([Object.keys(r.telas), r.expirou], [[], true]);
+  }
+  for (const estranho of [null, '', 'x{', '1', '{"telas":{"poder":{"em":"ontem"}}}', `{"telas":{"poder":{"em":${T0},"tela":{}}}}`]) {
+    assert.deepEqual(plain(c.lerRascunho(estranho, T0)), { telas: {}, expirou: false });
+  }
+});
+
+test('guia: cada colagem diz o que foi lido e o que falta', () => {
+  const um = colar([colarPoder()]);
+  assert.match(um.aviso, /Poder lido\. Agora a tela de Atributos/);
+  assert.equal(um.revisao, undefined);
+  const dois = colar([colarAtributos()], um.telas);
+  assert.match(dois.aviso, /As duas telas foram lidas/);
+  assert.deepEqual(plain(dois.revisao.erros), []);
+
+  // A outra tela primeiro é aceita no passo dela; a repetida substitui a anterior.
+  const invertido = colar([colarAtributos()]);
+  assert.match(invertido.aviso, /era a tela de Atributos.*Falta o painel Poder/);
+  assert.deepEqual(Object.keys(invertido.telas), ['atributos']);
+  const repetido = colar([colarPoder(), colarPoder()]);
+  assert.match(repetido.aviso, /de novo.*Falta a tela de Atributos/);
+  assert.deepEqual(Object.keys(repetido.telas), ['poder']);
+  assert.match(colar([colarPoder()], dois.telas).aviso, /Atualizei o painel Poder/);
+});
+
+test('guia: colagem errada é recusada na hora e não muda o que já foi lido', () => {
+  const { telas } = colar([colarAtributos()]);
+  const perfilSemPainel = colarPoder().split('Estatísticas')[0];
+  const casos = [
+    [colarPoder(BASE, { arena: true }), /aba "Poder de Combate"/],
+    [colarPoder(BASE, { arena: true, lingua: 'en' }), /aba "Poder de Combate"/],
+    [perfilSemPainel, /painel Poder está fechado.*olho/],
+    ['https://exemplo.invalido/receita', /Não reconheci/],
+    [colarPoder() + '\nAll skills', /mistura português e inglês/],
+    ['   \n ', /Nada foi colado/],
+    [colarPoder().replace('Mascote equipado', 'Outra coisa'), /Não li: mascote equipado/],
+    [colarPoder().replace('Escudo', 'Outra'), /habilidade de Escudo/],
+    [colarPoder().replace('Magia', 'Outra'), /habilidade da arma/],
+    [colarPoder().replaceAll('Mago', 'Outra'), /classe/],
+    [colarPoder().replace(/Passiva\r\n\r\n[^\r]+/, ''), /Passiva \(painel Poder\)/],
+    [colarAtributos(BASE, { celular: true }).replace('9 pontos distribuídos', ''), /pontos em Defesa/]
+  ];
+  for (const [texto, esperado] of casos) {
+    const r = c.receberColagem(telas, texto, T0);
+    assert.match(r.erro, esperado);
+    assert.deepEqual(plain(r.telas), plain(telas));
+  }
+});
+
+test('guia: telas que não combinam ficam só com a mais nova', () => {
+  const r = colar([colarPoder(), colarAtributos({ ...BASE, level: 80 })]);
+  assert.match(r.erro, /não combinam.*copie de novo o painel Poder/);
+  assert.deepEqual(Object.keys(r.telas), ['atributos']);
+  assert.equal(r.revisao, undefined);
+});
+
+test('guia: tela colada há mais de 30 minutos não entra na conta', () => {
+  const { telas } = colar([colarPoder()]);
+  const r = c.receberColagem(telas, colarAtributos(), T0 + 31 * MIN);
+  assert.deepEqual(Object.keys(r.telas), ['atributos']);
+  assert.equal(r.revisao, undefined);
 });

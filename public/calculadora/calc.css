@@ -246,21 +246,45 @@ details summary { cursor: pointer; color: var(--gold-soft); font-weight: 700; }
 
 /* Importar do jogo (importar.js). */
 .calc-grid > section[hidden] { display: none; }
-.imp-passos { padding-left: 18px; }
-.imp-caixas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 12px 0; }
+#importbox { scroll-margin-top: 12px; }
+#importbox summary { min-height: 44px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
+.imp-quando { color: var(--muted); font-size: 0.78rem; font-weight: 400; }
+.calc-page summary:focus-visible,
+.calc-page textarea:focus-visible,
+.calc-page h3[tabindex]:focus-visible { outline: 2px solid var(--gold-soft); outline-offset: 2px; }
+.imp-chamado { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 14px 0 0; }
+.imp-chamado .button { flex: 0 0 auto; min-height: 44px; }
+.imp-etapas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 12px 0; padding: 0; list-style: none; }
+.imp-etapas li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 8px; padding: 9px 11px; border: 1px solid var(--line); border-radius: 10px; color: var(--muted); font-size: 0.88rem; }
+.imp-etapas li[aria-current="step"] { border-color: var(--gold); color: var(--ink); background: rgba(214, 170, 85, 0.1); }
+.imp-etapas li.lido { border-color: var(--entry); }
+.imp-etapas li.lido span { color: var(--entry); font-weight: 700; }
+.calc-grid .imp-instrucao h3 { margin-top: 4px; }
+.imp-aparelho { display: flex; flex-wrap: wrap; gap: 8px; }
+.imp-aparelho .button { flex: 0 0 auto; min-height: 44px; font-size: 0.84rem; }
+.imp-aparelho .button[aria-pressed="true"] { border-color: var(--gold); color: var(--gold-soft); }
+.imp-instrucao ol { display: grid; gap: 6px; margin: 10px 0; padding-left: 20px; font-size: 0.9rem; line-height: 1.5; }
+.imp-icone { width: 18px; height: 18px; vertical-align: -4px; fill: none; stroke: var(--gold-soft); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.imp-aviso { color: var(--entry); font-size: 0.9rem; font-weight: 700; }
+.imp-alerta { font-size: 0.9rem; font-weight: 700; }
+.imp-aviso:empty, .imp-alerta:empty { margin: 0; }
+.imp-caixa { display: block; margin: 8px 0; }
 .imp-caixa span { display: block; margin-bottom: 4px; color: var(--muted); font-size: 0.9rem; }
 .calc-page .imp-caixa textarea { width: 100%; box-sizing: border-box; padding: 8px 9px; border: 1px solid var(--line); border-radius: 8px; color: var(--ink); background: var(--panel2); font: inherit; resize: vertical; }
 .imp-acoes { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
-.imp-acoes .button { flex: 0 0 auto; min-height: 40px; }
+.imp-acoes .button { flex: 0 0 auto; min-height: 44px; }
+.calc-grid h3[tabindex] { scroll-margin-top: 12px; }
 .calc-grid table.imp-tabela td { vertical-align: top; }
-.calc-grid table.imp-tabela tr.mudou td { background: rgba(214, 170, 85, 0.12); }
-.calc-page table.imp-tabela input { width: 96px; }
-.imp-nota { display: block; max-width: 340px; color: #7f8e9c; font-size: 0.76rem; }
+.calc-grid table.imp-tabela th[scope="row"] { color: var(--ink); font-size: 0.84rem; font-weight: 400; letter-spacing: 0; text-transform: none; text-align: left; vertical-align: top; }
+.calc-grid table.imp-tabela tr.tem-nota > * { border-bottom: 0; }
+.calc-grid table.imp-tabela tr.imp-linha-nota td { padding-top: 0; color: #8d9caa; font-size: 0.76rem; text-align: left; }
+.calc-grid table.imp-tabela tr.mudou > * { background: rgba(214, 170, 85, 0.12); }
+.calc-page table.imp-tabela input { width: 96px; min-height: 44px; }
 .imp-erro { font-weight: 700; }
-.imp-aprox { display: flex; align-items: center; gap: 8px; margin: 8px 0; font-size: 0.86rem; }
+.imp-aprox { display: flex; align-items: center; gap: 8px; min-height: 44px; margin: 8px 0; font-size: 0.86rem; }
 .imp-aprox[hidden] { display: none; }
 .calc-page .imp-aprox input { width: auto; min-height: 0; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 @media (max-width: 760px) {
-  .imp-caixas { grid-template-columns: minmax(0, 1fr); }
-  .calc-page table.imp-tabela input { width: 78px; }
+  .calc-page table.imp-tabela input { width: 82px; font-size: 16px; }
 }
