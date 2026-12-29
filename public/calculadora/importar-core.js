@@ -171,7 +171,11 @@ function lerColado(texto) {
 
 // Junta as duas colagens, em qualquer ordem. Devolve { erro } ou { dados, erros, avisos }; com erros, nada é aplicado.
 function juntarColados(textoA, textoB) {
-  const lidos = [lerColado(textoA), lerColado(textoB)];
+  return juntarLidos([lerColado(textoA), lerColado(textoB)]);
+}
+
+// O mesmo, com as duas telas já lidas (saídas de lerColado).
+function juntarLidos(lidos) {
   for (let i = 0; i < 2; i++) {
     if (lidos[i].vazio) return { erro: 'Cole os dois textos: um do painel Poder e um da tela de Atributos.' };
     if (lidos[i].lingua === 'misturado') return { erro: 'O texto da caixa ' + (i + 1) + ' mistura português e inglês. Copie de novo.' };

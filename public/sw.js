@@ -20,13 +20,13 @@ self.addEventListener("notificationclick", (event) => {
   }));
 });
 const PREFIX = "boss-watch-local-";
-const CACHE_NAME = PREFIX + "2026-v32";
+const CACHE_NAME = PREFIX + "2026-v33";
 const APP_SHELL = [
   "./", "./index.html", "./home.css", "./watch/", "./watch/index.html", "./styles.css", "./bosses.js", "./alerts.js", "./alerts-tick.js", "./app.js", "./manifest.webmanifest",
   "./icons/portal.svg", "./icons/portal-192.png", "./icons/portal-512.png",
   // Calculadora de farm
   "./calculadora/", "./calculadora/index.html", "./calculadora/calc.css",
-  "./calculadora/data.js", "./calculadora/calc-core.js", "./calculadora/boss.js", "./calculadora/calc.js", "./calculadora/salvo.js", "./calculadora/importar-core.js", "./calculadora/importar.js",
+  "./calculadora/data.js", "./calculadora/calc-core.js", "./calculadora/boss.js", "./calculadora/calc.js", "./calculadora/salvo.js", "./calculadora/importar-core.js", "./calculadora/importar-guia.js","./calculadora/importar.js",
   // Comparação de pets
   "./pets/", "./pets/index.html", "./pets/pets.css", "./pets/pets-core.js", "./pets/pets.js",
   // Evoluir a forja

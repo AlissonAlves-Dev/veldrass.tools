@@ -359,7 +359,7 @@ function wireButtons(){
     const done=()=>{ b1.textContent='Link copiado!'; setTimeout(()=>b1.textContent='Copiar link com meus valores',2000); };
     if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(done).catch(()=>prompt('Copie o link:',url)); else prompt('Copie o link:',url); };
   b2.hidden=viewingLink; // vendo um link, "restaurar" apagaria os dados do próprio usuário
-  b2.onclick=()=>{ if(!confirm('Apagar os seus valores atuais e voltar aos padrões? Os builds salvos continuam.')) return; try{ localStorage.removeItem(STORE); }catch(e){} openOwn(); };
+  b2.onclick=()=>{ if(!confirm('Apagar os seus valores atuais e voltar aos padrões? Os builds salvos continuam.')) return; try{ localStorage.removeItem(STORE); }catch(e){} if(typeof apagarRascunho==='function') apagarRascunho(); openOwn(); };
 }
 function renderRules(){
   const el=document.getElementById('rulesbox'); if(!el) return;
