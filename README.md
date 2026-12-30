@@ -98,6 +98,7 @@ O gerador é `ferramentas/gerar-paginas.mjs`, sem dependências. Criar ou renome
 | `importar.test.mjs` | Testes da importação por texto colado, só com personagens inventados |
 | `backup.test.mjs` | Testes do backup, só com dados inventados |
 | `paginas.test.mjs` | Confere se o HTML está em dia com `paginas/`, o menu, os links internos, a lista do service worker e o registro dele nas 6 páginas |
+| `sw.test.mjs` | Executa o service worker com cache e rede falsos: instalação, limpeza dos caches antigos, rede primeiro, push e clique na notificação |
 | `seo.test.mjs` | Confere as tags de compartilhamento de cada página, a `og.png`, o sitemap e o `robots.txt` |
 | `pets.test.mjs`, `forja.test.mjs`, `pontos.test.mjs` | Testes de pets, forja e dicas de pontos |
 
