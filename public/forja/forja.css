@@ -1,4 +1,4 @@
-/* Evoluir a forja: complementa o calc.css. */
+/* Evoluir a forja: complementa o ferramentas.css. */
 #resumo .tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 10px; }
 #resumo .tile { display: flex; flex-direction: column; gap: 4px; padding: 12px 14px; border: 1px solid rgba(214, 170, 85, 0.3); border-radius: 14px; background: rgba(214, 170, 85, 0.07); }
 #resumo .tile span { color: var(--muted); font-size: 0.74rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; }

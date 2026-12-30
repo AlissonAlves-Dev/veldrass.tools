@@ -40,6 +40,7 @@ Testes: `npm test`.
 | `public/index.html`, `public/home.css` | Página inicial (resumo do jogo, escolha da ferramenta e backup dos dados) |
 | `public/backup-core.js`, `public/backup.js` | Backup dos dados salvos: o que entra no arquivo, a conferência, aplicar e desfazer (núcleo sem DOM, coberto por teste) e a tela |
 | `public/styles.css` | Tema e componentes compartilhados por todas as páginas |
+| `public/ferramentas.css` | Estilo que calculadora, pets, forja e pontos dividem; o que é de uma só fica no CSS da pasta dela |
 | `public/watch/index.html` | Página do Boss Watch |
 | `public/app.js` | Ciclos, sincronização do horário e renderização do Boss Watch |
 | `public/bosses.js` | Nomes, níveis, locais e horários de referência dos bosses |
