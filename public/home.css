@@ -1,5 +1,6 @@
 /* Página inicial: três cartões de ferramenta, em cima das variáveis do styles.css. */
 .home-hero { grid-template-columns: 1fr; margin-bottom: 22px; }
+.home-hero h1 { max-width: none; }
 .home-hero .next-meta { max-width: none; line-height: 1.6; }
 .home-hero .next-meta a { color: var(--gold-soft); text-underline-offset: 3px; }
 
@@ -8,6 +9,8 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 18px;
 }
+
+.tool-grid > :last-child:nth-child(odd) { grid-column: 1 / -1; }
 
 .tool-card {
   display: flex;
@@ -20,7 +23,6 @@
 }
 
 .tool-card p { margin: 12px 0 0; color: var(--muted); line-height: 1.6; }
-.tool-card .eyebrow { margin: 0 0 8px; }
 
 .tool-card ul {
   margin: 16px 0 24px;
@@ -40,8 +42,6 @@
   .tool-grid { grid-template-columns: 1fr; }
   .tool-card .button { align-self: stretch; text-align: center; justify-content: center; }
 }
-.home-hero h1 { max-width: none; }
-.tool-grid > :last-child:nth-child(odd) { grid-column: 1 / -1; }
 
 /* Backup dos dados (backup.js) */
 .backup {

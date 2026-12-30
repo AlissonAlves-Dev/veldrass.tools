@@ -22,6 +22,7 @@ body {
   margin: 0;
   min-width: 320px;
   min-height: 100vh;
+  min-height: 100dvh;
   color: var(--ink);
   background:
     radial-gradient(circle at 50% -20%, rgba(50, 77, 101, 0.42), transparent 42rem),
@@ -51,10 +52,15 @@ button:focus-visible, a:focus-visible {
 .ambient-one { top: 15%; left: -12rem; background: #7c9cb8; }
 .ambient-two { right: -14rem; bottom: 0; background: #c89243; }
 
+/* Coluna com o rodapé no fim: se o conteúdo for curto, ele encosta no fundo da janela. */
 .app-shell {
   position: relative;
   z-index: 1;
+  display: flex;
+  flex-direction: column;
   width: min(1180px, calc(100% - 32px));
+  min-height: 100vh;
+  min-height: 100dvh;
   margin: 0 auto;
   padding: 22px 0 32px;
 }
@@ -213,13 +219,6 @@ h2 { font-size: clamp(1.55rem, 3vw, 2rem); }
 .button-muted { border-color: var(--line); background: #17222e; }
 .button[disabled] { opacity: 0.55; cursor: not-allowed; transform: none; }
 
-.alert-note {
-  grid-column: 1 / -1;
-  margin: -7px 0 0;
-  color: #7f8e9c;
-  font-size: 0.8rem;
-}
-
 .roster { padding-top: 42px; }
 
 .section-heading {
@@ -277,14 +276,36 @@ h2 { font-size: clamp(1.55rem, 3vw, 2rem); }
 
 footer {
   display: flex;
-  justify-content: space-between;
+  flex-wrap: wrap;
+  justify-content: center;
   gap: 18px;
+  margin-top: auto;
   padding: 30px 2px 4px;
   color: #72808e;
   font-size: 0.78rem;
+  text-align: center;
 }
 
 footer p { margin: 0; }
+
+footer a {
+  color: var(--gold-soft);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+footer a:hover { color: var(--ink); }
+
+/* Nota do modelo em cima; embaixo, "ferramenta de fã" e contato. */
+footer .footer-note { flex: 1 1 100%; font-size: 0.72rem; line-height: 1.5; }
+footer .footer-note span { display: block; }
+footer .footer-row {
+  display: flex;
+  flex: 1 1 100%;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px 18px;
+}
 
 .toast {
   position: fixed;
@@ -307,49 +328,10 @@ footer p { margin: 0; }
 
 .toast.visible { opacity: 1; transform: translate(-50%, 0); }
 
-@media (max-width: 760px) {
-  .app-shell { width: min(100% - 22px, 620px); padding-top: 14px; }
-  .topbar { margin-bottom: 16px; }
-  .clock span:not(.clock-dot) { display: none; }
-  .command-panel { grid-template-columns: 1fr; gap: 20px; padding: 26px 20px; border-radius: 18px; }
-  .hero-countdown { min-width: 0; text-align: left; }
-  .command-actions { grid-column: 1; }
-  .button { flex: 1 1 180px; }
-  .alert-note { grid-column: 1; }
-  .section-heading { align-items: start; flex-direction: column; }
-  .boss-grid { grid-template-columns: 1fr; }
-  footer { flex-direction: column; gap: 6px; }
-}
-
-@media (max-width: 430px) {
-  .brand small { display: none; }
-  .clock { padding-inline: 10px; }
-  .boss-card { grid-template-columns: 1fr; gap: 14px; }
-  .boss-timing { min-width: 0; text-align: left; }
-  .progress-track { grid-column: 1; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { scroll-behavior: auto !important; transition-duration: 0.01ms !important; }
-}
-
-footer {
-  flex-wrap: wrap;
-}
-
-footer a {
-  color: var(--gold-soft);
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-
-footer a:hover {
-  color: var(--ink);
-}
-
-/* Navegação entre as ferramentas do site (Boss Watch e Calculadora). */
+/* Navegação entre as ferramentas do site. Em telas estreitas quebra a linha entre os itens, não dentro deles. */
 .site-nav {
   display: flex;
+  flex-wrap: wrap;
   gap: 6px;
   margin-left: auto;
   margin-right: 14px;
@@ -363,6 +345,7 @@ footer a:hover {
   font-size: 0.86rem;
   font-weight: 700;
   text-decoration: none;
+  white-space: nowrap;
   transition: color 160ms ease, border-color 160ms ease, background 160ms ease;
 }
 
@@ -385,42 +368,42 @@ footer a:hover {
   font-size: 0.84rem;
 }
 
+/* Alertas do Boss Watch */
+.alerts { margin: 20px 0 24px; padding: 16px 20px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); }
+.alerts summary { cursor: pointer; color: var(--gold-soft); font-weight: 700; }
+.alerts summary span { margin-left: 8px; color: var(--muted); font-size: 0.82rem; font-weight: 600; }
+.alerts fieldset { margin: 14px 0; padding: 0; border: 0; }
+.alerts legend { padding: 0; margin-bottom: 6px; color: var(--muted); font-size: 0.82rem; font-weight: 700; }
+.alert-options { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+#alert-switches { margin-bottom: 16px; }
+.alert-options label { display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 10px; cursor: pointer; font-size: 0.9rem; }
+.alert-options label:has(input:checked) { border-color: var(--gold); background: rgba(214, 170, 85, 0.12); }
+.alert-options input { accent-color: var(--gold); }
+.alert-note { margin: 10px 0 0; color: var(--muted); font-size: 0.8rem; }
+.alert-banner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin: 20px 0 0; padding: 16px 20px; border: 2px solid var(--gold); border-radius: 16px; background: rgba(214, 170, 85, 0.16); font-weight: 700; }
+.alert-banner ul { margin: 0; padding: 0; list-style: none; }
+.boss-alert { grid-column: 1 / -1; justify-self: start; display: flex; align-items: center; gap: 8px; min-height: 36px; padding: 6px 12px; border: 1px solid var(--line); border-radius: 10px; color: var(--muted); font-size: 0.82rem; font-weight: 700; cursor: pointer; }
+.boss-alert:has(input:checked) { border-color: var(--gold); color: var(--gold-soft); background: rgba(214, 170, 85, 0.12); }
+.boss-alert input { accent-color: var(--gold); }
+.alerts + .alerts { margin-top: -12px; }
+
+/* ---------- Telas menores (a ordem importa: 760, 560, 430) ---------- */
 @media (max-width: 760px) {
-  .topbar { flex-wrap: wrap; row-gap: 12px; }
+  .app-shell { width: min(100% - 22px, 620px); padding-top: 14px; }
+  .topbar { flex-wrap: wrap; row-gap: 12px; margin-bottom: 16px; }
   .site-nav { order: 3; width: 100%; margin: 0; }
+  .clock span:not(.clock-dot) { display: none; }
+  .command-panel { grid-template-columns: 1fr; gap: 20px; padding: 26px 20px; border-radius: 18px; }
+  .hero-countdown { min-width: 0; text-align: left; }
+  .command-actions { grid-column: 1; }
+  .button { flex: 1 1 180px; }
+  .section-heading { align-items: start; flex-direction: column; }
+  .boss-grid { grid-template-columns: 1fr; }
+  footer { flex-direction: column; gap: 6px; }
+  /* Campos de formulário com 16 px evitam o zoom automático do iPhone. */
+  input, select, textarea { font-size: 16px; }
 }
 
-/* Rodapé no fim da página; se o conteúdo for curto, ele encosta no fundo da janela. */
-body { min-height: 100vh; min-height: 100dvh; }
-.app-shell {
-  display: flex;
-  flex-direction: column;
-  min-height: 100vh;
-  min-height: 100dvh;
-}
-footer { margin-top: auto; }
-
-/* Rodapé da calculadora: nota do modelo em cima; embaixo, "ferramenta de fã" à esquerda e contato à direita. */
-footer .footer-note { flex: 1 1 100%; }
-footer .footer-row {
-  display: flex;
-  flex: 1 1 100%;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 6px 18px;
-}
-footer .footer-contact { margin-left: auto; text-align: right; }
-
-footer .footer-note { text-align: justify; font-size: 0.72rem; line-height: 1.5; }
-
-/* Teste: rodapé centralizado horizontalmente. Para voltar, apague este bloco. */
-footer { justify-content: center; text-align: center; }
-footer .footer-note { text-align: center; }
-footer .footer-row { justify-content: center; text-align: center; }
-footer .footer-contact { margin-left: 0; text-align: center; }
-footer .footer-note span { display: block; }
-
-/* ---------- Celular ---------- */
 @media (max-width: 560px) {
   /* Marca e relógio na mesma linha; o menu fica logo abaixo. */
   .topbar { gap: 10px 8px; }
@@ -436,37 +419,18 @@ footer .footer-note span { display: block; }
   .command-panel { padding: 22px 18px; }
   .hero-countdown span { font-size: clamp(2rem, 11vw, 2.6rem); }
 
-  /* Textos pequenos um pouco maiores e links do rodapé mais fáceis de tocar. */
-  footer { font-size: 0.78rem; }
+  /* Links do rodapé e do menu mais fáceis de tocar. */
   footer a { display: inline-block; padding: 6px 2px; }
   .site-nav a { padding: 10px 14px; }
 }
-@media (max-width: 760px) {
-  /* Campos de formulário com 16 px evitam o zoom automático do iPhone. */
-  input, select, textarea { font-size: 16px; }
+
+@media (max-width: 430px) {
+  .brand small { display: none; }
+  .boss-card { grid-template-columns: 1fr; gap: 14px; }
+  .boss-timing { min-width: 0; text-align: left; }
+  .progress-track { grid-column: 1; }
 }
 
-/* Três ferramentas no menu: em telas estreitas quebra a linha entre os itens, não dentro deles. */
-.site-nav { flex-wrap: wrap; }
-.site-nav a { white-space: nowrap; }
-
-/* Alertas do Boss Watch */
-.alerts { margin: 20px 0 24px; padding: 16px 20px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); }
-.alerts summary { cursor: pointer; color: var(--gold-soft); font-weight: 700; }
-.alerts summary span { margin-left: 8px; color: var(--muted); font-size: 0.82rem; font-weight: 600; }
-.alerts fieldset { margin: 0 0 14px; padding: 0; border: 0; }
-.alerts legend { padding: 0; margin-bottom: 6px; color: var(--muted); font-size: 0.82rem; font-weight: 700; }
-.alert-options { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
-#alert-switches { margin-bottom: 16px; }
-.alert-options label { display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 10px; cursor: pointer; font-size: 0.9rem; }
-.alert-options label:has(input:checked) { border-color: var(--gold); background: rgba(214, 170, 85, 0.12); }
-.alert-options input { accent-color: var(--gold); }
-.alert-note { margin: 10px 0 0; color: var(--muted); font-size: 0.8rem; }
-.alert-banner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin: 20px 0 0; padding: 16px 20px; border: 2px solid var(--gold); border-radius: 16px; background: rgba(214, 170, 85, 0.16); font-weight: 700; }
-.alert-banner[hidden] { display: none; }
-.alert-banner ul { margin: 0; padding: 0; list-style: none; }
-.boss-alert { grid-column: 1 / -1; justify-self: start; display: flex; align-items: center; gap: 8px; min-height: 36px; padding: 6px 12px; border: 1px solid var(--line); border-radius: 10px; color: var(--muted); font-size: 0.82rem; font-weight: 700; cursor: pointer; }
-.boss-alert:has(input:checked) { border-color: var(--gold); color: var(--gold-soft); background: rgba(214, 170, 85, 0.12); }
-.boss-alert input { accent-color: var(--gold); }
-.alerts fieldset { margin-top: 14px; }
-.alerts + .alerts { margin-top: -12px; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; transition-duration: 0.01ms !important; }
+}
