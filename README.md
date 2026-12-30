@@ -71,6 +71,7 @@ Testes: `npm test`.
 | --- | --- |
 | `api/time.js` | Função da Vercel que devolve a hora do servidor |
 | `server.mjs` | Servidor local de desenvolvimento |
+| `ferramentas/comparar-visual.mjs` | Prova que uma mudança de CSS não alterou o visual: compara `main` com a pasta atual (estilo calculado e captura das 6 páginas em 5 larguras). Precisa do Chrome; rode `node ferramentas/comparar-visual.mjs` e abra o relatório indicado no fim |
 | `vercel.json` | Rotas das ferramentas e cabeçalhos de segurança |
 | `package.json` | Comandos `npm start` e `npm test` |
 | `.github/workflows/ci.yml` | Roda `npm test` no GitHub Actions em cada PR e push na `main`, ou manualmente pela aba Actions |
