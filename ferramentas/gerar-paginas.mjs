@@ -21,7 +21,7 @@ function preencher(modelo, valores) {
 }
 
 function montarPagina(site, pagina) {
-  const { nome, rota, titulo, descricao, classe, estilos = [], scripts, trechos = [], menu = true } = pagina;
+  const { nome, rota, titulo, descricao, classe, estilos = [], scripts, trechos = [] } = pagina;
   const marca = { ...site.marca, ...pagina.marca };
   const trecho = (tipo) => (trechos.includes(tipo) ? lerTexto(`paginas/conteudo/${nome}.${tipo}.html`) : '');
   // No topo, cada bloco opcional leva junto a linha em branco que o separa do anterior.
@@ -38,7 +38,7 @@ function montarPagina(site, pagina) {
     marcaNome: escapar(marca.nome),
     marcaLema: escapar(marca.lema),
     marcaRotulo: escapar(marca.rotulo),
-    menu: separado(menu ? `        <nav class="site-nav" aria-label="Ferramentas">\n${links.join('')}        </nav>\n` : ''),
+    menu: separado(`        <nav class="site-nav" aria-label="Ferramentas">\n${links.join('')}        </nav>\n`),
     relogio: separado(trecho('relogio')),
     conteudo: lerTexto(`paginas/conteudo/${nome}.html`),
     rodape: trecho('rodape') || preencher(lerTexto('paginas/rodape.html'), { nota: trecho('nota') }),

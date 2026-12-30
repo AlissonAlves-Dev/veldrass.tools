@@ -30,19 +30,20 @@ test('páginas: todo index.html de public/ sai do gerador', () => {
   assert.deepEqual(indices.sort(), [...paginas.keys()].sort());
 });
 
-test('páginas: trocar um link do menu na fonte troca em todas as páginas que têm menu', () => {
+test('páginas: trocar um link do menu na fonte troca nas 6 páginas', () => {
   const [primeiro, ...resto] = SITE.menu;
   const mudadas = montar({ ...SITE, menu: [{ ...primeiro, rota: '/outra/', rotulo: 'Outro nome' }, ...resto] });
   const comLinkNovo = [...mudadas].filter(([, html]) => html.includes('<a href="/outra/">Outro nome</a>')).map(([arquivo]) => arquivo);
-  // A home ainda não tem menu; quando ganhar, passam a ser as 6.
-  assert.deepEqual(comLinkNovo.sort(), ['calculadora', 'forja', 'pets', 'pontos', 'watch'].map((nome) => `public/${nome}/index.html`));
+  assert.equal(comLinkNovo.length, 6);
+  assert.deepEqual(comLinkNovo, [...paginas.keys()]);
   for (const arquivo of comLinkNovo) assert.ok(!mudadas.get(arquivo).includes(`<a href="${primeiro.rota}"`), `${arquivo}: sobrou o link antigo`);
 });
 
 test('páginas: o menu marca só a página atual', () => {
-  for (const { nome, rota, menu = true } of SITE.paginas) {
+  for (const { nome, rota } of SITE.paginas) {
     const marcados = [...paginas.get(`public${rota}index.html`).matchAll(/<a href="([^"]*)" aria-current="page">/g)].map((match) => match[1]);
-    assert.deepEqual(marcados, menu ? [rota] : [], nome);
+    // A home não é item do menu: nela nada fica marcado.
+    assert.deepEqual(marcados, SITE.menu.some((item) => item.rota === rota) ? [rota] : [], nome);
   }
 });
 
