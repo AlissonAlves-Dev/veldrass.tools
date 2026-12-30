@@ -22,7 +22,7 @@ Feito em HTML, CSS e JavaScript puros, sem dependências. Pode ser instalado com
 1. Instale uma versão LTS do [Node.js](https://nodejs.org/) e abra a pasta do projeto no terminal (a que contém `package.json`).
 2. Execute `npm start`.
 3. Abra http://127.0.0.1:3000 no navegador.
-4. Salve suas edições e recarregue a página. Ctrl+C encerra o servidor. Para mudar o HTML de uma página, veja [Editar as páginas](#editar-as-páginas).
+4. Salve suas edições e recarregue a página. Ctrl+C encerra o servidor. Para mudar o HTML de uma página, veja [Editar as páginas](#editar-as-páginas); antes do commit, veja [Cache offline](#cache-offline).
 
 Não precisa de `npm install`. Não abra os arquivos com duplo clique: use o endereço servido acima.
 O servidor serve a pasta `public/` e imita a rota `/api/time` da Vercel, então a sincronização de horário funciona localmente.
@@ -44,7 +44,18 @@ Os seis `public/**/index.html` são **gerados**: não os edite à mão. Mude a f
 | O rodapé | `paginas/rodape.html` |
 | O conteúdo de uma página | `paginas/conteudo/<página>.html` |
 
-O gerador é `ferramentas/gerar-paginas.mjs`, sem dependências. Criar ou renomear uma página ainda pede ajuste à mão em `public/sw.js`, `vercel.json`, `public/sitemap.xml` e nos cartões da home.
+O gerador é `ferramentas/gerar-paginas.mjs`, sem dependências. Criar ou renomear uma página ainda pede ajuste à mão em `vercel.json`, `public/sitemap.xml` e nos cartões da home.
+
+### Cache offline
+
+**Mudou qualquer coisa em `public/`? Rode `npm run paginas` antes do commit.** Depois das páginas, ele roda `ferramentas/gerar-sw.mjs`, que reescreve só o bloco entre `// <gerado>` e `// </gerado>` do `public/sw.js`:
+
+- a **lista** do offline: tudo o que está em `public/`, menos `sw.js`, `og.png`, `robots.txt` e `sitemap.xml`;
+- a **versão** do cache: um hash do conteúdo desses arquivos e do código do `sw.js` fora do bloco. CRLF e LF dão o mesmo resultado.
+
+Não edite o bloco à mão. O resto do `sw.js` (push, clique e rede primeiro) é escrito à mão, e também pede `npm run paginas`. O `npm test` falha se o bloco estiver desatualizado. Se dois PRs mexerem em `public/`, a linha da versão vai conflitar: resolva o conflito rodando o gerador de novo.
+
+O gerador para com erro em tipo de arquivo que ele não conhece, ou em nome com espaço, `#` ou `?`.
 
 ### Site (`public/`)
 
@@ -74,7 +85,7 @@ O gerador é `ferramentas/gerar-paginas.mjs`, sem dependências. Criar ou renome
 | `public/forja/data.js` | Receitas e curva de XP, geradas a partir do `config/game.php` por um script (`gerar-forja.mjs`) que não está neste repositório |
 | `public/pontos/index.html`, `public/pontos/pontos.css`, `public/pontos/pontos.js` | Página, estilo e interface de Dicas de pontos |
 | `public/pontos/pontos-core.js` | Busca da melhor distribuição de atributos e marcas, usando o núcleo da calculadora |
-| `public/manifest.webmanifest`, `public/sw.js`, `public/icons/` | PWA: instalação, cache offline e recebimento das notificações |
+| `public/manifest.webmanifest`, `public/sw.js`, `public/icons/` | PWA: instalação, cache offline e recebimento das notificações. A lista e a versão do cache no `sw.js` são [geradas](#cache-offline) |
 | `public/registrar-sw.js` | Liga o service worker; vai em todas as páginas |
 | `public/og.png` | Imagem do cartão que aparece ao colar um link do site (1200x630) |
 | `ferramentas/og.html` | Origem da `og.png`. Para regenerar, com o Chrome instalado, rode no PowerShell, na pasta do projeto: `& "$env:ProgramFiles\Google\Chrome\Application\chrome.exe" --headless=new --disable-gpu --hide-scrollbars --force-device-scale-factor=1 --window-size=1200,630 --user-data-dir="$env:TEMP\og-chrome" --screenshot="$PWD\public\og.png" "$PWD\ferramentas\og.html"` |
@@ -86,6 +97,7 @@ O gerador é `ferramentas/gerar-paginas.mjs`, sem dependências. Criar ou renome
 | --- | --- |
 | `api/time.js` | Função da Vercel que devolve a hora do servidor |
 | `server.mjs` | Servidor local de desenvolvimento |
+| `ferramentas/gerar-sw.mjs` | Gera a lista e a versão do [cache offline](#cache-offline) no `public/sw.js` |
 | `ferramentas/comparar-visual.mjs` | Prova que uma mudança de CSS não alterou o visual: compara `main` com a pasta atual (estilo calculado e captura das 6 páginas em 5 larguras). Precisa do Chrome; rode `node ferramentas/comparar-visual.mjs` e abra o relatório indicado no fim |
 | `vercel.json` | Rotas das ferramentas e cabeçalhos de segurança |
 | `package.json` | Comandos `npm start`, `npm test` e `npm run paginas` |
@@ -99,6 +111,7 @@ O gerador é `ferramentas/gerar-paginas.mjs`, sem dependências. Criar ou renome
 | `backup.test.mjs` | Testes do backup, só com dados inventados |
 | `paginas.test.mjs` | Confere se o HTML está em dia com `paginas/`, o menu, os links internos, a lista do service worker e o registro dele nas 6 páginas |
 | `sw.test.mjs` | Executa o service worker com cache e rede falsos: instalação, limpeza dos caches antigos, rede primeiro, push e clique na notificação |
+| `sw-gerador.test.mjs` | Confere se a lista e a versão do `sw.js` estão em dia, e o que faz o gerador mudá-las ou parar |
 | `seo.test.mjs` | Confere as tags de compartilhamento de cada página, a `og.png`, o sitemap e o `robots.txt` |
 | `pets.test.mjs`, `forja.test.mjs`, `pontos.test.mjs` | Testes de pets, forja e dicas de pontos |
 
