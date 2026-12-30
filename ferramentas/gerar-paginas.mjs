@@ -37,7 +37,6 @@ function montarPagina(site, pagina) {
     classe: classe ? ` class="${classe}"` : '',
     marcaNome: escapar(marca.nome),
     marcaLema: escapar(marca.lema),
-    marcaRotulo: escapar(marca.rotulo),
     menu: separado(`        <nav class="site-nav" aria-label="Ferramentas">\n${links.join('')}        </nav>\n`),
     relogio: separado(trecho('relogio')),
     conteudo: lerTexto(`paginas/conteudo/${nome}.html`),
