@@ -1,4 +1,4 @@
-/* Dicas de pontos: complementa o calc.css. */
+/* Dicas de pontos: complementa o ferramentas.css. */
 .calc-go { margin-top: 14px; min-height: 44px; padding: 0 22px; }
 .calc-go:disabled { opacity: 0.55; cursor: default; }
 .pontos-cartao { margin-top: 18px; padding: 16px 18px; border: 1px solid var(--line); border-radius: 14px; background: rgba(255, 255, 255, 0.025); }

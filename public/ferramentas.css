@@ -1,0 +1,137 @@
+/* Calculadora, pets, forja e pontos: o que as quatro páginas dividem. Usa as variáveis do tema (styles.css). */
+.calc-page {
+  --panel2: #0e151e; /* fundo dos campos */
+}
+
+.calc-hero { margin-bottom: 18px; }
+.calc-hero h1 { font-size: clamp(1.9rem, 4.4vw, 3rem); }
+.calc-hero .next-meta { max-width: 720px; }
+
+.calc-grid {
+  display: grid;
+  /* 2 colunas fixas: os blocos "wide" ocupam as duas, e os cenários A e B dividem a largura toda. */
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  align-items: start;
+}
+
+.calc-grid > section {
+  min-width: 0;
+  /* Tabelas largas (marcas, golpes) rolam dentro do bloco em vez de alargar a página no celular. */
+  overflow-x: auto;
+  padding: 22px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: linear-gradient(145deg, rgba(24, 35, 47, 0.92), rgba(14, 21, 30, 0.96));
+}
+
+.calc-grid > section.wide { grid-column: 1 / -1; }
+#setup a { color: var(--gold-soft); }
+
+/* Títulos de bloco no estilo "eyebrow" do watch. */
+.calc-grid h2 {
+  margin: 0 0 12px;
+  color: var(--gold);
+  font-family: inherit;
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.calc-grid h3 {
+  margin: 18px 0 8px;
+  color: var(--gold-soft);
+  font-size: 1.02rem;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 1fr 96px;
+  gap: 6px 12px;
+  align-items: center;
+  margin: 2px 0;
+  padding: 0 0 0 10px; /* sem folga vertical nem à direita: a linha tem a altura do campo e termina nele */
+  border-radius: 10px;
+  min-height: 38px; /* número, lista e caixa de seleção ficam na mesma altura */
+}
+/* Linhas alternadas (classe .alt posta por stripe() em calc.js) para o olho não se perder entre nome e campo. */
+.row.alt { background: rgba(255, 255, 255, 0.055); }
+.row:hover { background: rgba(212, 175, 90, 0.10); }
+
+.row label { color: var(--muted); font-size: 0.9rem; }
+
+.calc-page input,
+.calc-page select {
+  width: 100%;
+  min-height: 36px;
+  padding: 6px 9px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  color: var(--ink);
+  background: var(--panel2);
+  font: inherit;
+  font-size: 0.9rem;
+}
+
+.calc-page .row input:not([type="checkbox"]),
+.calc-page .row select { height: 36px; }
+.calc-page input[type="number"] { text-align: right; font-variant-numeric: tabular-nums; }
+.calc-page input[type="checkbox"] { width: auto; min-height: 0; accent-color: var(--gold); }
+.calc-page input:focus-visible,
+.calc-page select:focus-visible { outline: 2px solid var(--gold-soft); outline-offset: 1px; }
+.big { margin: 4px 0; font-size: 1.6rem; font-weight: 800; color: var(--entry); }
+.hint { margin: 8px 0 0; color: #7f8e9c; font-size: 0.8rem; }
+
+.calc-grid table { width: 100%; border-collapse: collapse; }
+.calc-grid th, .calc-grid td {
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--line);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.calc-grid th:first-child, .calc-grid td:first-child { text-align: left; }
+.calc-grid th { color: var(--muted); font-size: 0.74rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
+
+.tag {
+  display: inline-block;
+  padding: 2px 9px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--muted);
+  background: rgba(255, 255, 255, 0.03);
+  font-size: 0.74rem;
+}
+
+.warn { color: #f5b7b2; font-size: 0.82rem; margin: 6px 0; }
+.good { color: var(--entry); }
+
+details summary { cursor: pointer; color: var(--gold-soft); font-weight: 700; }
+
+/* Bônus do pet: um tipo por linha, com o valor calculado ao lado da caixa de seleção. */
+.row.pet-check { grid-template-columns: minmax(0, 1fr) auto 26px; cursor: pointer; }
+.pet-check .pet-val { color: var(--gold-soft); font-variant-numeric: tabular-nums; font-size: 0.88rem; }
+.pet-check input[type="checkbox"] { justify-self: end; }
+.pet-check input:disabled { opacity: 0.4; cursor: not-allowed; }
+.why { margin: 0 0 12px; color: var(--muted); }
+.pts-nota { margin: 12px 0 8px; padding-left: 18px; display: grid; gap: 8px; line-height: 1.5; }
+.calc-page summary:focus-visible,
+.calc-page textarea:focus-visible,
+.calc-page h3[tabindex]:focus-visible { outline: 2px solid var(--gold-soft); outline-offset: 2px; }
+
+/* ---------- Telas menores ---------- */
+@media (max-width: 760px) {
+  .calc-grid { grid-template-columns: minmax(0, 1fr); }
+  /* Menos margem lateral nos cartões: mais largura para tabelas e campos. */
+  .calc-grid > section { padding: 16px 12px; border-radius: 14px; }
+  .row { grid-template-columns: 1fr 88px; }
+  .calc-grid th, .calc-grid td { padding: 7px 6px; font-size: 0.84rem; }
+
+  /* Linhas com lista de seleção: o nome em cima e a lista embaixo, na largura toda. */
+  .calc-page .row:has(select) { grid-template-columns: minmax(0, 1fr) !important; padding: 6px 10px 8px; gap: 4px; }
+
+  /* Alvos de toque de 40 px e fonte de 16 px (abaixo disso o iPhone dá zoom ao tocar no campo). */
+  .calc-page .row input:not([type="checkbox"]),
+  .calc-page .row select { height: 40px; min-height: 40px; font-size: 16px; }
+  .calc-page input[type="checkbox"] { width: 22px; height: 22px; }
+}

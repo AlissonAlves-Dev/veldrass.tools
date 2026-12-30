@@ -1,4 +1,4 @@
-/* Comparação de pets: complementa o calc.css. */
+/* Comparação de pets: complementa o ferramentas.css. */
 .verdicts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-bottom: 8px; }
 .verdict { display: flex; flex-direction: column; gap: 4px; padding: 14px 16px; border: 1px solid rgba(214, 170, 85, 0.3); border-radius: 14px; background: rgba(214, 170, 85, 0.07); }
 .verdict span { color: var(--muted); font-size: 0.8rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; }
