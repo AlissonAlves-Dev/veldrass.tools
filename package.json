@@ -4,5 +4,5 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "scripts": { "start": "node server.mjs", "test": "node --test", "paginas": "node ferramentas/gerar-paginas.mjs" }
+  "scripts": { "start": "node server.mjs", "test": "node --test", "paginas": "node ferramentas/gerar-paginas.mjs && node ferramentas/gerar-sw.mjs" }
 }

@@ -20,20 +20,56 @@ self.addEventListener("notificationclick", (event) => {
   }));
 });
 const PREFIX = "boss-watch-local-";
-const CACHE_NAME = PREFIX + "2026-v39";
+// <gerado> por ferramentas/gerar-sw.mjs: não edite à mão; rode `npm run paginas`.
+const CACHE_NAME = PREFIX + "5a3ad83b4871";
 const APP_SHELL = [
-  "./", "./index.html", "./home.css", "./backup-core.js", "./backup.js", "./watch/", "./watch/index.html", "./styles.css", "./ferramentas.css", "./bosses.js", "./alerts.js", "./alerts-tick.js", "./app.js", "./manifest.webmanifest", "./registrar-sw.js",
-  "./icons/portal.svg", "./icons/portal-192.png", "./icons/portal-512.png",
-  // Calculadora de farm
-  "./calculadora/", "./calculadora/index.html", "./calculadora/calc.css",
-  "./calculadora/data.js", "./calculadora/calc-core.js", "./calculadora/boss.js", "./calculadora/calc.js", "./calculadora/salvo.js", "./calculadora/importar-core.js", "./calculadora/importar-guia.js","./calculadora/importar.js",
-  // Comparação de pets
-  "./pets/", "./pets/index.html", "./pets/pets.css", "./pets/pets-core.js", "./pets/pets.js",
-  // Evoluir a forja
-  "./forja/", "./forja/index.html", "./forja/forja.css", "./forja/data.js", "./forja/forja-core.js", "./forja/forja.js",
-  // Dicas de pontos
-  "./pontos/", "./pontos/index.html", "./pontos/pontos.css", "./pontos/pontos-core.js", "./pontos/pontos.js"
+  "./",
+  "./alerts-tick.js",
+  "./alerts.js",
+  "./app.js",
+  "./backup-core.js",
+  "./backup.js",
+  "./bosses.js",
+  "./calculadora/",
+  "./calculadora/boss.js",
+  "./calculadora/calc-core.js",
+  "./calculadora/calc.css",
+  "./calculadora/calc.js",
+  "./calculadora/data.js",
+  "./calculadora/importar-core.js",
+  "./calculadora/importar-guia.js",
+  "./calculadora/importar.js",
+  "./calculadora/index.html",
+  "./calculadora/salvo.js",
+  "./ferramentas.css",
+  "./forja/",
+  "./forja/data.js",
+  "./forja/forja-core.js",
+  "./forja/forja.css",
+  "./forja/forja.js",
+  "./forja/index.html",
+  "./home.css",
+  "./icons/portal-192.png",
+  "./icons/portal-512.png",
+  "./icons/portal.svg",
+  "./index.html",
+  "./manifest.webmanifest",
+  "./pets/",
+  "./pets/index.html",
+  "./pets/pets-core.js",
+  "./pets/pets.css",
+  "./pets/pets.js",
+  "./pontos/",
+  "./pontos/index.html",
+  "./pontos/pontos-core.js",
+  "./pontos/pontos.css",
+  "./pontos/pontos.js",
+  "./registrar-sw.js",
+  "./styles.css",
+  "./watch/",
+  "./watch/index.html"
 ];
+// </gerado>
 const allowed = new Set(APP_SHELL.map(path => new URL(path, self.registration.scope).href));
 
 self.addEventListener("install", (event) => {
