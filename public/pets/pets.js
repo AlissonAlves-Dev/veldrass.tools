@@ -132,6 +132,3 @@ function render(){
 let timer=null; function schedule(){ clearTimeout(timer); timer=setTimeout(render,120); }
 
 buildSetup(); buildPet(0); buildPet(1); render();
-if ('serviceWorker' in navigator) {
-  window.addEventListener('load', () => { navigator.serviceWorker.register('/sw.js').catch(() => {}); });
-}

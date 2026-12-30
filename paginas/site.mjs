@@ -14,21 +14,20 @@ export const SITE = {
   ],
 
   // Marca do topo; cada página pode trocar o que precisar.
-  marca: { nome: 'Veldrass Tools', lema: 'Ferramentas para jogadores', rotulo: 'início' },
+  marca: { nome: 'Veldrass Tools', lema: 'Ferramentas para jogadores' },
 
   // estilos: além do styles.css, que vai em todas. scripts: na ordem em que têm de rodar.
   // trechos: partes que só algumas páginas têm, em conteudo/<nome>.<trecho>.html
-  // (relogio: no topo; nota: no rodapé; aviso: depois do conteúdo; rodape: troca o rodapé inteiro).
+  // (relogio: no topo; nota: no rodapé; aviso: depois do conteúdo).
+  // ferramenta: começo do rodapé; só a home, que fala do site todo, usa o plural.
   paginas: [
     {
       nome: 'home',
       rota: '/',
       titulo: 'Veldrass Tools',
       descricao: 'Veldrass Tools: ferramentas de fã para o Veldrass. Boss Watch com alertas, calculadora de farm, comparar pets, evoluir a forja e dicas de pontos.',
-      classe: 'home-page',
-      marca: { rotulo: 'página inicial' },
       estilos: ['/home.css'],
-      trechos: ['rodape'],
+      ferramenta: 'Ferramentas',
       scripts: ['/calculadora/data.js', '/calculadora/calc-core.js', '/backup-core.js', '/backup.js']
     },
     {
@@ -36,7 +35,7 @@ export const SITE = {
       rota: '/watch/',
       titulo: 'Boss Watch · Veldrass',
       descricao: 'Bosses de Veldrass no horário de Brasília: contagem regressiva, próximos surgimentos e alertas antes da entrada, inclusive com o site fechado.',
-      marca: { nome: 'Boss Watch · Veldrass', lema: 'Horário de Brasília', rotulo: 'página inicial' },
+      marca: { nome: 'Boss Watch · Veldrass', lema: 'Horário de Brasília' },
       trechos: ['relogio', 'nota', 'aviso'],
       scripts: ['/bosses.js', '/alerts.js', '/app.js']
     },
