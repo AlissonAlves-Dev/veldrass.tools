@@ -130,10 +130,36 @@
         </article>
       </section>
 
+      <section class="backup" id="backup" aria-labelledby="backup-title">
+        <details>
+          <summary><h2 id="backup-title">Backup dos seus dados</h2></summary>
+          <p>
+            O que você salva no site fica só neste navegador. Exporte um arquivo para guardar uma cópia ou levar o personagem,
+            os builds, os alertas e as preferências para outro aparelho. Nada é enviado: o arquivo é criado e lido aqui mesmo.
+          </p>
+          <p class="backup-pessoal">
+            O arquivo guarda os seus dados de jogador. Trate como um documento pessoal: guarde bem e só envie para quem você confia.
+          </p>
+          <div class="backup-acoes">
+            <button type="button" id="backup-exportar" class="button button-primary">Exportar backup</button>
+            <button type="button" id="backup-importar" class="button button-muted">Importar backup</button>
+            <input type="file" id="backup-arquivo" hidden />
+          </div>
+          <div id="backup-status" role="status"></div>
+          <div id="backup-revisao"></div>
+          <div id="backup-desfazer"></div>
+        </details>
+      </section>
+
       <footer>
         <p>Ferramentas de fã para o <a href="https://veldrass.com" target="_blank" rel="noopener noreferrer">Veldrass</a>. Sem conexão com o jogo.</p>
         <p>Contato: <a href="mailto:alissonalves.dev@gmail.com">alissonalves.dev@gmail.com</a></p>
       </footer>
     </main>
+
+    <script src="/calculadora/data.js" defer></script>
+    <script src="/calculadora/calc-core.js" defer></script>
+    <script src="/backup-core.js" defer></script>
+    <script src="/backup.js" defer></script>
   </body>
 </html>

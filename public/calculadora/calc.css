@@ -288,3 +288,4 @@ details summary { cursor: pointer; color: var(--gold-soft); font-weight: 700; }
 @media (max-width: 760px) {
   .calc-page table.imp-tabela input { width: 82px; font-size: 16px; }
 }
+#savesbox .hint a { color: var(--gold-soft); text-underline-offset: 3px; }

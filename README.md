@@ -37,7 +37,8 @@ Testes: `npm test`.
 
 | Arquivo | Responsabilidade |
 | --- | --- |
-| `public/index.html`, `public/home.css` | Página inicial (resumo do jogo e escolha da ferramenta) |
+| `public/index.html`, `public/home.css` | Página inicial (resumo do jogo, escolha da ferramenta e backup dos dados) |
+| `public/backup-core.js`, `public/backup.js` | Backup dos dados salvos: o que entra no arquivo, a conferência, aplicar e desfazer (núcleo sem DOM, coberto por teste) e a tela |
 | `public/styles.css` | Tema e componentes compartilhados por todas as páginas |
 | `public/watch/index.html` | Página do Boss Watch |
 | `public/app.js` | Ciclos, sincronização do horário e renderização do Boss Watch |
@@ -79,6 +80,7 @@ Testes: `npm test`.
 | `cycle.test.mjs`, `alerts.test.mjs`, `push.test.mjs` | Testes do ciclo dos bosses, dos alertas e do envio push |
 | `calc.test.mjs`, `boss.test.mjs` | Testes da calculadora e da comida para world boss |
 | `importar.test.mjs` | Testes da importação por texto colado, só com personagens inventados |
+| `backup.test.mjs` | Testes do backup, só com dados inventados |
 | `seo.test.mjs` | Confere as tags de compartilhamento de cada página, a `og.png`, o sitemap e o `robots.txt` |
 | `pets.test.mjs`, `forja.test.mjs`, `pontos.test.mjs` | Testes de pets, forja e dicas de pontos |
 
@@ -142,7 +144,16 @@ Corrija somente com uma nova referência real, observada no jogo.
 
 Comparar pets e Dicas de pontos usam o personagem salvo na calculadora.
 
-## 5. Publicação
+## 5. Backup dos dados
+
+Tudo o que o jogador salva fica no `localStorage` do navegador. Em "Backup dos seus dados", na página inicial, ele exporta um arquivo `veldrass-backup-AAAA-MM-DD-HHMM.json` e importa em outro aparelho. Nada passa por servidor.
+
+- Vão no arquivo: o personagem da calculadora, os builds salvos, os pets comparados, a forja, os alertas de boss e o contador do Boss Watch.
+- A inscrição de notificações é do aparelho: o arquivo não a leva, e importar não inscreve nem cancela.
+- O arquivo é conferido inteiro antes de gravar. O que ele traz substitui o que há no aparelho; o que não traz fica como está. Há um desfazer de um nível.
+- **Ao criar uma chave nova no `localStorage`**, registre-a em `public/backup-core.js`: em `BK_CHAVES` (entra no backup, e `BK_VERSAO` aumenta) ou em `BK_FORA` (fica no aparelho). O teste falha se ela ficar fora das duas.
+
+## 6. Publicação
 
 ### Site (Vercel)
 
@@ -159,6 +170,6 @@ O Worker lê os horários do `bosses.js` do site publicado, então corrigir um h
 
 Para instalar como app (PWA) é preciso HTTPS, como na Vercel. O cache offline guarda os arquivos, mas **não** mantém o JavaScript rodando em segundo plano: navegadores e celulares podem suspender abas e atrasar temporizadores. Para receber avisos com o site fechado, use a opção de Web Push dos alertas.
 
-## 6. Créditos e aviso
+## 7. Créditos e aviso
 
 Veldrass é de seus criadores; o uso do nome foi autorizado pelo dono do jogo, com link para o jogo no rodapé de todas as páginas.
