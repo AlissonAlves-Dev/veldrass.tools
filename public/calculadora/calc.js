@@ -453,8 +453,3 @@ function renderBoss(){
 })();
 // Colar um link na mesma aba só troca o #: recarrega para passar pelo mesmo cuidado.
 window.addEventListener('hashchange',()=>location.reload());
-
-// Cache offline compartilhado com o Boss Watch.
-if ('serviceWorker' in navigator) {
-  window.addEventListener('load', () => { navigator.serviceWorker.register('/sw.js').catch(() => {}); });
-}

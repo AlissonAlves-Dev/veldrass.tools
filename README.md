@@ -75,6 +75,7 @@ O gerador é `ferramentas/gerar-paginas.mjs`, sem dependências. Criar ou renome
 | `public/pontos/index.html`, `public/pontos/pontos.css`, `public/pontos/pontos.js` | Página, estilo e interface de Dicas de pontos |
 | `public/pontos/pontos-core.js` | Busca da melhor distribuição de atributos e marcas, usando o núcleo da calculadora |
 | `public/manifest.webmanifest`, `public/sw.js`, `public/icons/` | PWA: instalação, cache offline e recebimento das notificações |
+| `public/registrar-sw.js` | Liga o service worker; vai em todas as páginas |
 | `public/og.png` | Imagem do cartão que aparece ao colar um link do site (1200x630) |
 | `ferramentas/og.html` | Origem da `og.png`. Para regenerar, com o Chrome instalado, rode no PowerShell, na pasta do projeto: `& "$env:ProgramFiles\Google\Chrome\Application\chrome.exe" --headless=new --disable-gpu --hide-scrollbars --force-device-scale-factor=1 --window-size=1200,630 --user-data-dir="$env:TEMP\og-chrome" --screenshot="$PWD\public\og.png" "$PWD\ferramentas\og.html"` |
 | `public/robots.txt`, `public/sitemap.xml` | Instruções para buscadores e a lista das páginas públicas |
@@ -96,7 +97,7 @@ O gerador é `ferramentas/gerar-paginas.mjs`, sem dependências. Criar ou renome
 | `calc.test.mjs`, `boss.test.mjs` | Testes da calculadora e da comida para world boss |
 | `importar.test.mjs` | Testes da importação por texto colado, só com personagens inventados |
 | `backup.test.mjs` | Testes do backup, só com dados inventados |
-| `paginas.test.mjs` | Confere se o HTML está em dia com `paginas/`, o menu, os links internos e a lista do service worker |
+| `paginas.test.mjs` | Confere se o HTML está em dia com `paginas/`, o menu, os links internos, a lista do service worker e o registro dele nas 6 páginas |
 | `seo.test.mjs` | Confere as tags de compartilhamento de cada página, a `og.png`, o sitemap e o `robots.txt` |
 | `pets.test.mjs`, `forja.test.mjs`, `pontos.test.mjs` | Testes de pets, forja e dicas de pontos |
 
@@ -184,7 +185,7 @@ O Worker lê os horários do `bosses.js` do site publicado, então corrigir um h
 
 ### App e offline
 
-Para instalar como app (PWA) é preciso HTTPS, como na Vercel. O cache offline guarda os arquivos, mas **não** mantém o JavaScript rodando em segundo plano: navegadores e celulares podem suspender abas e atrasar temporizadores. Para receber avisos com o site fechado, use a opção de Web Push dos alertas.
+Para instalar como app (PWA) é preciso HTTPS, como na Vercel. Qualquer página liga o cache offline, que guarda os arquivos do site todo, mas **não** mantém o JavaScript rodando em segundo plano: navegadores e celulares podem suspender abas e atrasar temporizadores. Para receber avisos com o site fechado, use a opção de Web Push dos alertas.
 
 ## 7. Créditos e aviso
 
