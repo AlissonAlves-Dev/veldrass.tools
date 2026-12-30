@@ -181,6 +181,8 @@ const teste = readFileSync(join(raiz, 'importar.test.mjs'), 'utf8');
 const [de, ate] = [teste.indexOf('const NOME = '), teste.indexOf('const ATUAL = ')];
 if (de < 0 || ate < 0) throw new Error('Não achei os textos de exemplo em importar.test.mjs.');
 const colagens = runInNewContext(teste.slice(de, ate) + ';[colarPoder(), colarAtributos()]');
+// Mascote morto: a conferência mostra um erro.
+const comErro = runInNewContext(teste.slice(de, ate) + ';const p = { ...BASE, pet: { ...BASE.pet, hp: 0 } };[colarPoder(p), colarAtributos(p)]');
 const colar = (texto) => `{ const a = document.getElementById('impTexto'); a.value = ${JSON.stringify(texto)}; a.dispatchEvent(new Event('change')); await espera(200); }`;
 
 const BACKUP = `
@@ -209,11 +211,15 @@ const CENARIOS = [
   { nome: 'calc-morre', url: '/calculadora/', dados: { 'veldrass-calc-v1': FRACO }, roteiro: ABRIR },
   { nome: 'calc-link', url: '/calculadora/#s=' + Buffer.from(JSON.stringify(FRACO)).toString('base64'), dados: dadosCalc },
   { nome: 'calc-importar', url: '/calculadora/', dados: dadosCalc, roteiro: `${ABRIR} ${colar(colagens[0])} ${colar(colagens[1])} await ate(() => document.querySelector('.imp-tabela'));` },
+  { nome: 'calc-importar-erro', url: '/calculadora/', dados: dadosCalc, roteiro: `${ABRIR} ${colar(comErro[0])} ${colar(comErro[1])} await ate(() => document.querySelector('.imp-erro'));` },
   { nome: 'calc-importar-meio', url: '/calculadora/', roteiro: `document.querySelector('#importbox details').open = true; ${colar(colagens[0])} ${colar('texto que não é do jogo, colado por engano')}` },
   { nome: 'calc-importado', url: '/calculadora/', dados: { ...dadosCalc, 'veldrass-calc-undo-v1': { quando: '29/12/2026, 12:00', data: FRACO } }, roteiro: ABRIR },
   { nome: 'pets-vazia', url: '/pets/' },
   { nome: 'pets-sem-status', url: '/pets/', dados: { 'veldrass-pets-v1': [{ rarity: 'Epic', level: 10, stars: 0, keys: [] }] } },
   { nome: 'pets-cheia', url: '/pets/', dados: { ...dadosCalc, 'veldrass-pets-v1': PETS_SALVOS }, roteiro: `await ate(() => document.querySelector('.advice')); ${ABRIR}` },
+  // Um pet só com os melhores status para o foco aparece como "ideal".
+  { nome: 'pets-ideal', url: '/pets/', dados: { ...dadosCalc, 'veldrass-pets-v1': PETS_SALVOS }, roteiro: `await ate(() => document.querySelector('.advice'));
+    pets[0].keys = ranking().slice(0, pets[0].keys.length).map((r) => r.k); buildPet(0); renderUpgrade(); await ate(() => document.querySelector('.grade.good'));` },
   { nome: 'forja', url: '/forja/' },
   { nome: 'forja-metodos', url: '/forja/', dados: { 'veldrass-forja-v1': { nivel: 30, falta: 500, alvo: 60, extra: 10, estrategia: 'fixo', fixoId: 'arco:iron' } },
     roteiro: `${ABRIR} document.getElementById('mais-metodos').click();` },

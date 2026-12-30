@@ -1,18 +1,10 @@
 /* Calculadora de farm — usa as variáveis do tema do Boss Watch (styles.css). */
 .calc-page {
-  /* Nomes usados pelo HTML gerado em calc.js, ligados às cores do tema. */
-  --panel: var(--surface);
-  --panel2: #0e151e;
-  --tx: var(--ink);
-  --mut: var(--muted);
-  --ok: var(--entry);
-  --bad: var(--battle);
-  --acc: var(--gold-soft);
+  --panel2: #0e151e; /* fundo dos campos */
 }
 
 .calc-hero { margin-bottom: 18px; }
 .calc-hero .command-actions { grid-column: 1 / -1; }
-.calc-hero .calc-hero-note { grid-column: 1 / -1; margin: 0; }
 .calc-hero h1 { font-size: clamp(1.9rem, 4.4vw, 3rem); }
 .calc-hero .next-meta { max-width: 720px; }
 
@@ -35,6 +27,7 @@
 }
 
 .calc-grid > section.wide { grid-column: 1 / -1; }
+#setup a { color: var(--gold-soft); }
 
 /* Títulos de bloco no estilo "eyebrow" do watch. */
 .calc-grid h2 {
@@ -61,6 +54,7 @@
   margin: 2px 0;
   padding: 0 0 0 10px; /* sem folga vertical nem à direita: a linha tem a altura do campo e termina nele */
   border-radius: 10px;
+  min-height: 38px; /* número, lista e caixa de seleção ficam na mesma altura */
 }
 /* Linhas alternadas (classe .alt posta por stripe() em calc.js) para o olho não se perder entre nome e campo. */
 .row.alt { background: rgba(255, 255, 255, 0.055); }
@@ -81,6 +75,8 @@
   font-size: 0.9rem;
 }
 
+.calc-page .row input:not([type="checkbox"]),
+.calc-page .row select { height: 36px; }
 .calc-page input[type="number"] { text-align: right; font-variant-numeric: tabular-nums; }
 .calc-page input[type="checkbox"] { width: auto; min-height: 0; accent-color: var(--gold); }
 .calc-page input:focus-visible,
@@ -106,11 +102,8 @@
 .partlabel { cursor: pointer; text-decoration: underline dotted; text-underline-offset: 3px; }
 .partlabel:hover { color: var(--gold-soft); }
 .parts { margin: -2px 0 10px 4px; padding: 4px 0 4px 12px; border-left: 2px solid var(--line); border-radius: 0 10px 10px 0; background: rgba(214, 170, 90, 0.035); }
-.parts[hidden] { display: none; }
 .parts .row label { font-size: 0.84rem; }
 input[readonly] { opacity: 0.8; }
-.pet-sep { display: flex; align-items: center; gap: 10px; margin: 18px 0 10px; padding-top: 14px; border-top: 1px solid var(--line); }
-.pet-sep span { color: var(--gold); font-size: 0.75rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; }
 .big { margin: 4px 0; font-size: 1.6rem; font-weight: 800; color: var(--entry); }
 .calc-grid tr.sel td { background: rgba(255, 255, 255, 0.06); font-weight: 700; }
 .hint { margin: 8px 0 0; color: #7f8e9c; font-size: 0.8rem; }
@@ -125,8 +118,6 @@ input[readonly] { opacity: 0.8; }
 }
 .calc-grid th:first-child, .calc-grid td:first-child { text-align: left; }
 .calc-grid th { color: var(--muted); font-size: 0.74rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
-.calc-grid td.d.pos { color: var(--entry); font-weight: 700; }
-.calc-grid td.d.neg { color: var(--battle); font-weight: 700; }
 
 .tag {
   display: inline-block;
@@ -147,6 +138,8 @@ input[readonly] { opacity: 0.8; }
 
 .mark td { padding: 4px 4px; }
 .mark select { min-height: 32px; padding: 3px 4px; font-size: 0.8rem; }
+/* Percentuais das marcas no cabeçalho da coluna. */
+.mark .th-sub { display: block; margin-top: 2px; color: var(--muted); font-size: 0.68rem; font-weight: 600; }
 
 /* Card da classe (modificadores fixos com cadeado). */
 .ccard {
@@ -166,47 +159,6 @@ input[readonly] { opacity: 0.8; }
 details summary { cursor: pointer; color: var(--gold-soft); font-weight: 700; }
 .rules td { padding: 5px 10px; font-size: 0.86rem; }
 
-@media (max-width: 760px) {
-  .calc-grid { grid-template-columns: minmax(0, 1fr); }
-  .calc-grid > section { padding: 18px 16px; border-radius: 14px; }
-  .row { grid-template-columns: 1fr 88px; }
-  .calc-grid th, .calc-grid td { padding: 7px 6px; font-size: 0.84rem; }
-}
-
-/* Todas as linhas de campo com a mesma altura (número, lista e caixa de seleção). */
-.row { min-height: 38px; box-sizing: border-box; }
-.calc-page .row input:not([type="checkbox"]),
-.calc-page .row select { height: 36px; box-sizing: border-box; }
-
-/* Percentuais das marcas no cabeçalho da coluna. */
-.mark .th-sub { display: block; margin-top: 2px; color: var(--muted); font-size: 0.68rem; font-weight: 600; }
-
-/* ---------- Celular ---------- */
-@media (max-width: 760px) {
-  /* Menos margem lateral nos cartões: mais largura para tabelas e campos. */
-  .calc-grid > section { padding: 16px 12px; }
-
-  /* Linhas com lista de seleção: o nome em cima e a lista embaixo, na largura toda. */
-  .calc-page .row:has(select) { grid-template-columns: minmax(0, 1fr) !important; padding: 6px 10px 8px; gap: 4px; }
-
-  /* Alvos de toque de 40 px e fonte de 16 px (abaixo disso o iPhone dá zoom ao tocar no campo). */
-  .calc-page .row input:not([type="checkbox"]),
-  .calc-page .row select,
-  .mark select { height: 40px; min-height: 40px; font-size: 16px; }
-  .calc-page input[type="checkbox"] { width: 22px; height: 22px; }
-  .sc-activate { min-height: 40px; }
-
-  /* Marcas do Bestiário: cada monstro vira um cartão, com o nome do campo ao lado da lista. */
-  .mark, .mark tbody, .mark tr, .mark td { display: block; width: 100%; }
-  .mark tr:first-child { display: none; }
-  .mark tr { margin: 0 0 12px; padding: 6px 10px 8px; border: 1px solid var(--line); border-radius: 12px; background: rgba(255, 255, 255, 0.03); }
-  .mark td { padding: 0; }
-  .mark .mark-name { padding: 6px 0 8px; font-family: Georgia, "Times New Roman", serif; font-size: 1rem; font-weight: 700; color: var(--gold-soft); text-align: left; }
-  .mark td[data-label] { display: grid; grid-template-columns: minmax(0, 1fr) 120px; align-items: center; gap: 8px; padding: 3px 0; text-align: left; }
-  .mark td[data-label]::before { content: attr(data-label); color: var(--muted); font-size: 0.84rem; }
-  .mark td[data-label] select { width: 100%; }
-}
-
 /* ---------- Blocos "Avançado" (campos opcionais recolhidos) ---------- */
 .adv { margin: 12px 0 6px; border: 1px solid var(--line); border-radius: 12px; background: rgba(255, 255, 255, 0.025); }
 .adv > summary { padding: 11px 14px; cursor: pointer; color: var(--gold-soft); font-weight: 700; font-size: 0.9rem; list-style: none; }
@@ -221,7 +173,7 @@ details summary { cursor: pointer; color: var(--gold-soft); font-weight: 700; }
 .adv-section > .adv-body { padding: 10px 0 0; }
 
 /* Bônus do pet: um tipo por linha, com o valor calculado ao lado da caixa de seleção. */
-.pet-check { grid-template-columns: minmax(0, 1fr) auto 26px; cursor: pointer; }
+.row.pet-check { grid-template-columns: minmax(0, 1fr) auto 26px; cursor: pointer; }
 .pet-check .pet-val { color: var(--gold-soft); font-variant-numeric: tabular-nums; font-size: 0.88rem; }
 .pet-check input[type="checkbox"] { justify-self: end; }
 .pet-check input:disabled { opacity: 0.4; cursor: not-allowed; }
@@ -229,7 +181,6 @@ details summary { cursor: pointer; color: var(--gold-soft); font-weight: 700; }
 
 /* Aviso de link recebido e builds salvos. */
 .link-banner { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 14px; padding: 14px 18px; border: 1px solid var(--gold); border-radius: 14px; background: rgba(214, 170, 85, 0.1); }
-.link-banner[hidden] { display: none; }
 .link-banner p { flex: 1 1 100%; margin: 0; }
 .link-banner .button, .save-form .button, .save-row .button { flex: 0 0 auto; min-height: 40px; }
 .save-form, .save-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
@@ -245,7 +196,6 @@ details summary { cursor: pointer; color: var(--gold-soft); font-weight: 700; }
 .pts-nota { margin: 12px 0 8px; padding-left: 18px; display: grid; gap: 8px; line-height: 1.5; }
 
 /* Importar do jogo (importar.js). */
-.calc-grid > section[hidden] { display: none; }
 #importbox { scroll-margin-top: 12px; }
 #importbox summary { min-height: 44px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
 .imp-quando { color: var(--muted); font-size: 0.78rem; font-weight: 400; }
@@ -270,7 +220,7 @@ details summary { cursor: pointer; color: var(--gold-soft); font-weight: 700; }
 .imp-aviso:empty, .imp-alerta:empty { margin: 0; }
 .imp-caixa { display: block; margin: 8px 0; }
 .imp-caixa span { display: block; margin-bottom: 4px; color: var(--muted); font-size: 0.9rem; }
-.calc-page .imp-caixa textarea { width: 100%; box-sizing: border-box; padding: 8px 9px; border: 1px solid var(--line); border-radius: 8px; color: var(--ink); background: var(--panel2); font: inherit; resize: vertical; }
+.calc-page .imp-caixa textarea { width: 100%; padding: 8px 9px; border: 1px solid var(--line); border-radius: 8px; color: var(--ink); background: var(--panel2); font: inherit; resize: vertical; }
 .imp-acoes { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
 .imp-acoes .button { flex: 0 0 auto; min-height: 44px; }
 .calc-grid h3[tabindex] { scroll-margin-top: 12px; }
@@ -282,10 +232,36 @@ details summary { cursor: pointer; color: var(--gold-soft); font-weight: 700; }
 .calc-page table.imp-tabela input { width: 96px; min-height: 44px; }
 .imp-erro { font-weight: 700; }
 .imp-aprox { display: flex; align-items: center; gap: 8px; min-height: 44px; margin: 8px 0; font-size: 0.86rem; }
-.imp-aprox[hidden] { display: none; }
-.calc-page .imp-aprox input { width: auto; min-height: 0; }
+.calc-page .imp-aprox input[type="checkbox"] { width: auto; min-height: 0; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-@media (max-width: 760px) {
-  .calc-page table.imp-tabela input { width: 82px; font-size: 16px; }
-}
 #savesbox .hint a { color: var(--gold-soft); text-underline-offset: 3px; }
+
+/* ---------- Telas menores ---------- */
+@media (max-width: 760px) {
+  .calc-grid { grid-template-columns: minmax(0, 1fr); }
+  /* Menos margem lateral nos cartões: mais largura para tabelas e campos. */
+  .calc-grid > section { padding: 16px 12px; border-radius: 14px; }
+  .row { grid-template-columns: 1fr 88px; }
+  .calc-grid th, .calc-grid td { padding: 7px 6px; font-size: 0.84rem; }
+
+  /* Linhas com lista de seleção: o nome em cima e a lista embaixo, na largura toda. */
+  .calc-page .row:has(select) { grid-template-columns: minmax(0, 1fr) !important; padding: 6px 10px 8px; gap: 4px; }
+
+  /* Alvos de toque de 40 px e fonte de 16 px (abaixo disso o iPhone dá zoom ao tocar no campo). */
+  .calc-page .row input:not([type="checkbox"]),
+  .calc-page .row select,
+  .mark select { height: 40px; min-height: 40px; font-size: 16px; }
+  .calc-page input[type="checkbox"] { width: 22px; height: 22px; }
+  .calc-page table.imp-tabela input { width: 82px; font-size: 16px; }
+  .sc-activate { min-height: 40px; }
+
+  /* Marcas do Bestiário: cada monstro vira um cartão, com o nome do campo ao lado da lista. */
+  .mark, .mark tbody, .mark tr, .mark td { display: block; width: 100%; }
+  .mark tr:first-child { display: none; }
+  .mark tr { margin: 0 0 12px; padding: 6px 10px 8px; border: 1px solid var(--line); border-radius: 12px; background: rgba(255, 255, 255, 0.03); }
+  .mark td { padding: 0; }
+  .mark .mark-name { padding: 6px 0 8px; font-family: Georgia, "Times New Roman", serif; font-size: 1rem; font-weight: 700; color: var(--gold-soft); text-align: left; }
+  .mark td[data-label] { display: grid; grid-template-columns: minmax(0, 1fr) 120px; align-items: center; gap: 8px; padding: 3px 0; text-align: left; }
+  .mark td[data-label]::before { content: attr(data-label); color: var(--muted); font-size: 0.84rem; }
+  .mark td[data-label] select { width: 100%; }
+}
