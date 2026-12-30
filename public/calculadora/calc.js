@@ -418,7 +418,7 @@ function buildSaves(){
       button('Excluir','button-muted',()=>{ if(confirm('Excluir "'+item.name+'"?')&&writeSaves(readSaves().filter(x=>x.name!==item.name))) buildSaves(); }));
     box.appendChild(r);
   });
-  box.insertAdjacentHTML('beforeend','<p class="hint">Os builds ficam só neste navegador. Para levar a outro aparelho, use "Copiar link com meus valores".</p>');
+  box.insertAdjacentHTML('beforeend','<p class="hint">Os builds ficam só neste navegador. Para levar tudo a outro aparelho, faça um <a href="/#backup">backup na página inicial</a>.</p>');
 }
 
 // ---------- comida para world boss ----------
