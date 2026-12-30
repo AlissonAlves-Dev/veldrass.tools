@@ -1,0 +1,105 @@
+      <section class="command-panel home-hero" aria-labelledby="home-title">
+        <div class="command-copy">
+          <p class="eyebrow">SOBRE O JOGO</p>
+          <h1 id="home-title">Bem-vindo ao Veldrass Tools</h1>
+          <p class="next-meta">
+            <a href="https://veldrass.com" target="_blank" rel="noopener noreferrer">Veldrass</a> é um RPG online em que você escolhe
+            uma classe, distribui atributos, caça monstros para ganhar experiência e ouro, evolui as marcas do Bestiário e enfrenta
+            world bosses que surgem em horários fixos. Este site reúne cinco ferramentas de fã para planejar o seu jogo.
+          </p>
+        </div>
+      </section>
+
+      <section class="tool-grid" aria-label="Ferramentas">
+        <article class="tool-card" aria-labelledby="watch-title">
+          <h2 id="watch-title">Boss Watch</h2>
+          <p>
+            Acompanhe os world bosses de Darius a Azrakar. Veja quem é o próximo a surgir, quanto falta para a entrada abrir
+            e em que fase cada boss está: entrada, batalha ou espera. Tudo no horário de Brasília, com o relógio sincronizado
+            com o servidor.
+          </p>
+          <ul>
+            <li>Contagem regressiva ao vivo para cada boss</li>
+            <li>Ciclo de 10 min de entrada, 10 min de batalha e 7h50 de espera</li>
+            <li>Pode ser instalado como app</li>
+          </ul>
+          <a class="button button-primary" href="/watch/">Abrir Boss Watch</a>
+        </article>
+
+        <article class="tool-card" aria-labelledby="calc-title">
+          <h2 id="calc-title">Calculadora de farm</h2>
+          <p>
+            Compare dois builds lado a lado. Escolha a classe, a caçada, os pontos de atributo e as marcas do Bestiário e veja
+            na hora o XP por hora, o ouro por hora e as horas necessárias para cada item.
+          </p>
+          <ul>
+            <li>Cenários A e B para decidir qual build rende mais</li>
+            <li>Golpes necessários para matar cada monstro</li>
+            <li>Link para compartilhar o seu cenário</li>
+          </ul>
+          <a class="button button-primary" href="/calculadora/">Abrir calculadora</a>
+        </article>
+
+        <article class="tool-card" aria-labelledby="pets-title">
+          <h2 id="pets-title">Comparar pets</h2>
+          <p>
+            Coloque dois pets lado a lado, escolha a raridade e os status de cada um e descubra qual é melhor
+            na caçada (PvE) e na Grand Arena (PvP).
+          </p>
+          <ul>
+            <li>Usa o personagem salvo na calculadora</li>
+            <li>XP por hora e consumo de comida na caçada</li>
+            <li>Qual pet se sai melhor na arena</li>
+          </ul>
+          <a class="button button-primary" href="/pets/">Comparar pets</a>
+        </article>
+
+        <article class="tool-card" aria-labelledby="forja-title">
+          <h2 id="forja-title">Evoluir a forja</h2>
+          <p>
+            Diga o seu nível de forja e até onde quer chegar: veja o XP que falta, os materiais, o tempo e o melhor método
+            para subir, com a lista de XP de todos os níveis.
+          </p>
+          <ul>
+            <li>Roteiro nível a nível com o melhor método</li>
+            <li>Arco ou cajado contra espada, barra de ouro e mais</li>
+            <li>Materiais e tempo totais da evolução</li>
+          </ul>
+          <a class="button button-primary" href="/forja/">Evoluir a forja</a>
+        </article>
+
+        <article class="tool-card" aria-labelledby="pontos-card-title">
+          <h2 id="pontos-card-title">Dicas de pontos</h2>
+          <p>
+            Descubra como distribuir os pontos de atributo do seu personagem para a caçada (PvE) e para a arena (PvP),
+            com e sem as marcas do Bestiário.
+          </p>
+          <ul>
+            <li>Quantos pontos em ataque e quantos em defesa</li>
+            <li>Quais marcas do Bestiário valem mais a pena</li>
+            <li>Melhor distribuição para a Grand Arena</li>
+          </ul>
+          <a class="button button-primary" href="/pontos/">Ver dicas de pontos</a>
+        </article>
+      </section>
+
+      <section class="backup" id="backup" aria-labelledby="backup-title">
+        <details>
+          <summary><h2 id="backup-title">Backup dos seus dados</h2></summary>
+          <p>
+            O que você salva no site fica só neste navegador. Exporte um arquivo para guardar uma cópia ou levar o personagem,
+            os builds, os alertas e as preferências para outro aparelho. Nada é enviado: o arquivo é criado e lido aqui mesmo.
+          </p>
+          <p class="backup-pessoal">
+            O arquivo guarda os seus dados de jogador. Trate como um documento pessoal: guarde bem e só envie para quem você confia.
+          </p>
+          <div class="backup-acoes">
+            <button type="button" id="backup-exportar" class="button button-primary">Exportar backup</button>
+            <button type="button" id="backup-importar" class="button button-muted">Importar backup</button>
+            <input type="file" id="backup-arquivo" hidden />
+          </div>
+          <div id="backup-status" role="status"></div>
+          <div id="backup-revisao"></div>
+          <div id="backup-desfazer"></div>
+        </details>
+      </section>

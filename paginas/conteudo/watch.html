@@ -1,0 +1,67 @@
+      <p id="clock-notice" class="clock-notice" role="status" hidden>
+        Sem conexão com o servidor: os horários usam o relógio do seu aparelho e podem estar errados.
+      </p>
+
+      <section id="top" class="command-panel" aria-labelledby="next-title">
+        <div class="command-copy">
+          <p class="eyebrow">PRÓXIMO EVENTO</p>
+          <h1 id="next-title">Calculando patrulha…</h1>
+          <p id="next-meta" class="next-meta"></p>
+        </div>
+        <div class="hero-countdown">
+          <span id="hero-countdown">--:--:--</span>
+          <small id="hero-countdown-label">até surgir</small>
+        </div>
+        <div class="command-actions">
+          <button id="install-button" class="button button-muted" type="button" hidden>
+          <svg aria-hidden="true" viewBox="0 0 24 24">
+            <path d="M12 3v12m0 0 5-5m-5 5-5-5M5 21h14" />
+          </svg>
+          <span>Instalar app</span>
+          </button>
+        </div>
+      </section>
+
+      <div id="alert-banner" class="alert-banner" role="alert" hidden>
+        <ul></ul>
+        <button id="alert-dismiss" class="button button-muted" type="button">Dispensar</button>
+      </div>
+
+      <details class="alerts">
+        <summary>🔔 Alertas de boss <span id="alert-summary">desligados</span></summary>
+        <div id="alert-switches" class="alert-options"></div>
+        <p class="alert-note">Escolha os bosses marcando "🔔 Avisar" no card de cada um, logo abaixo.</p>
+        <fieldset><legend>Quando avisar</legend><div id="alert-leads" class="alert-options"></div></fieldset>
+        <button id="alert-test" class="button button-muted" type="button">Testar alerta</button>
+        <p id="push-status" class="alert-note" role="status"></p>
+        <p id="push-note" class="alert-note" hidden>"Avisar com o site fechado" guarda num servidor o endereço de notificação deste navegador e a sua escolha de bosses. Desmarcar apaga.</p>
+        <p id="alert-status" class="alert-note" role="status"></p>
+        <p class="alert-note">Sem essa opção, os alertas funcionam enquanto o Boss Watch está aberto. No computador a aba pode ficar em segundo plano. No celular, o aviso só é garantido com o site na tela.</p>
+      </details>
+
+      <details class="alerts">
+        <summary>⚙️ Configurar cronômetro</summary>
+        <fieldset>
+          <legend>O que o cronômetro conta</legend>
+          <div class="alert-options">
+            <label><input type="radio" name="timer-mode" value="entry" checked> Até a entrada abrir</label>
+            <label><input type="radio" name="timer-mode" value="battle"> Até a batalha começar (como no jogo)</label>
+          </div>
+        </fieldset>
+        <p class="alert-note">A batalha começa 10 minutos depois de a entrada abrir. Os alertas continuam avisando em relação à entrada.</p>
+      </details>
+
+      <section class="roster" aria-labelledby="roster-title">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">PATRULHA DA CIDADE</p>
+            <h2 id="roster-title">Ciclos dos bosses</h2>
+          </div>
+          <div class="legend" aria-label="Legenda dos estados">
+            <span><i class="legend-entry"></i> Entrada</span>
+            <span><i class="legend-battle"></i> Batalha</span>
+            <span><i class="legend-wait"></i> Aguardando</span>
+          </div>
+        </div>
+        <div id="boss-grid" class="boss-grid"></div>
+      </section>

@@ -22,7 +22,7 @@ Feito em HTML, CSS e JavaScript puros, sem dependências. Pode ser instalado com
 1. Instale uma versão LTS do [Node.js](https://nodejs.org/) e abra a pasta do projeto no terminal (a que contém `package.json`).
 2. Execute `npm start`.
 3. Abra http://127.0.0.1:3000 no navegador.
-4. Salve suas edições e recarregue a página. Ctrl+C encerra o servidor.
+4. Salve suas edições e recarregue a página. Ctrl+C encerra o servidor. Para mudar o HTML de uma página, veja [Editar as páginas](#editar-as-páginas).
 
 Não precisa de `npm install`. Não abra os arquivos com duplo clique: use o endereço servido acima.
 O servidor serve a pasta `public/` e imita a rota `/api/time` da Vercel, então a sincronização de horário funciona localmente.
@@ -32,6 +32,19 @@ O servidor é só para desenvolvimento e escuta apenas no próprio computador.
 Testes: `npm test`.
 
 ## 2. Arquivos
+
+### Editar as páginas
+
+Os seis `public/**/index.html` são **gerados**: não os edite à mão. Mude a fonte em `paginas/` e rode `npm run paginas`. Faça commit da fonte e do HTML juntos; a Vercel publica o HTML como está no repositório, sem passo de build. O `npm test` falha se os dois não baterem.
+
+| Para mudar | Edite |
+| --- | --- |
+| Um link ou nome do menu; título, descrição, CSS e scripts de uma página | `paginas/site.mjs` |
+| O `<head>`, o topo ou a estrutura comum | `paginas/modelo.html` |
+| O rodapé (a home ainda tem o dela, em `paginas/conteudo/home.rodape.html`) | `paginas/rodape.html` |
+| O conteúdo de uma página | `paginas/conteudo/<página>.html` |
+
+O gerador é `ferramentas/gerar-paginas.mjs`, sem dependências. Criar ou renomear uma página ainda pede ajuste à mão em `public/sw.js`, `vercel.json`, `public/sitemap.xml` e nos cartões da home.
 
 ### Site (`public/`)
 
@@ -74,7 +87,7 @@ Testes: `npm test`.
 | `server.mjs` | Servidor local de desenvolvimento |
 | `ferramentas/comparar-visual.mjs` | Prova que uma mudança de CSS não alterou o visual: compara `main` com a pasta atual (estilo calculado e captura das 6 páginas em 5 larguras). Precisa do Chrome; rode `node ferramentas/comparar-visual.mjs` e abra o relatório indicado no fim |
 | `vercel.json` | Rotas das ferramentas e cabeçalhos de segurança |
-| `package.json` | Comandos `npm start` e `npm test` |
+| `package.json` | Comandos `npm start`, `npm test` e `npm run paginas` |
 | `.github/workflows/ci.yml` | Roda `npm test` no GitHub Actions em cada PR e push na `main`, ou manualmente pela aba Actions |
 | `push/worker.js`, `push/webpush.js` | Cloudflare Worker que envia os alertas com o site fechado |
 | `push/schema.sql`, `push/wrangler.toml`, `push/gerar-chave.mjs` | Banco, configuração e geração de chave do Worker |
@@ -83,6 +96,7 @@ Testes: `npm test`.
 | `calc.test.mjs`, `boss.test.mjs` | Testes da calculadora e da comida para world boss |
 | `importar.test.mjs` | Testes da importação por texto colado, só com personagens inventados |
 | `backup.test.mjs` | Testes do backup, só com dados inventados |
+| `paginas.test.mjs` | Confere se o HTML está em dia com `paginas/`, o menu, os links internos e a lista do service worker |
 | `seo.test.mjs` | Confere as tags de compartilhamento de cada página, a `og.png`, o sitemap e o `robots.txt` |
 | `pets.test.mjs`, `forja.test.mjs`, `pontos.test.mjs` | Testes de pets, forja e dicas de pontos |
 
