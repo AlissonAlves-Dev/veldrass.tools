@@ -41,7 +41,7 @@ Os seis `public/**/index.html` são **gerados**: não os edite à mão. Mude a f
 | --- | --- |
 | Um link ou nome do menu; título, descrição, CSS e scripts de uma página | `paginas/site.mjs` |
 | O `<head>`, o topo ou a estrutura comum | `paginas/modelo.html` |
-| O rodapé (a home ainda tem o dela, em `paginas/conteudo/home.rodape.html`) | `paginas/rodape.html` |
+| O rodapé | `paginas/rodape.html` |
 | O conteúdo de uma página | `paginas/conteudo/<página>.html` |
 
 O gerador é `ferramentas/gerar-paginas.mjs`, sem dependências. Criar ou renomear uma página ainda pede ajuste à mão em `public/sw.js`, `vercel.json`, `public/sitemap.xml` e nos cartões da home.
