@@ -349,6 +349,9 @@ footer .footer-row {
   transition: color 160ms ease, border-color 160ms ease, background 160ms ease;
 }
 
+/* Ícone e nome curto de cada link são da barra do celular, que ainda não existe: ficam escondidos. */
+.site-nav svg, .site-nav .curto { display: none; }
+
 .site-nav a:hover { color: var(--ink); border-color: var(--line); }
 
 .site-nav a[aria-current="page"] {
