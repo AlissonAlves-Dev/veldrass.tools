@@ -373,7 +373,7 @@ function renderRules(){
    +mk('Marcas do Bestiário — dano / XP / crítico / dano crítico','dano '+MARK.dmg.slice(1).join('/')+'% · XP '+MARK.xp.slice(1).join('/')+'% · crítico '+MARK.cc.slice(1).join('/')+'% · dano crít. '+MARK.cd.slice(1).join('/')+'%')
    +mk('Custo das marcas (nível 1/2/3)',COST.slice(1).join(' / ')+' pontos')+mk('Máximo de marcas por monstro',RULES.maxMarksPerMonster+' (remover de monstro Elite custa '+fmt(RULES.removeEliteGold)+' de ouro)')
    +mk('Bônus de XP por etapa do Bestiário (1 a 5)',STAGEXP.slice(1).join('% / ')+'%')+cls
-   +'</table><p class="hint">Monstros e caçadas: lidos do config/game.php do repositório (valores de 2026-11-20). Se o jogo for rebalanceado, estes dados ficam desatualizados.</p></details>';
+   +'</table><p class="hint">Monstros e caçadas: lidos do config/game.php do repositório (valores de 23/11/2026). Se o jogo for rebalanceado, estes dados ficam desatualizados.</p></details>';
 }
 
 // ---------- meus dados: aviso de link recebido e builds salvos ----------
