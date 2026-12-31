@@ -431,7 +431,7 @@ function selRow(parent,label,key,opts,onChange){
 // ---------- comida para World Boss ----------
 function buildBoss(){
   const el=document.getElementById('bossbox'); if(!el) return; el.innerHTML='';
-  selRow(el,'Boss','bossKey',Object.entries(BOSSES).map(([k,b])=>[k,b.name+' (nível '+b.level+')']));
+  selRow(el,'Boss','bossKey',Object.entries(BOSSES).map(([k,b])=>[k,b.level+' · '+b.name]));
   numRow(el,'Participantes no evento','bossN',1,1);
   const out=document.createElement('div'); out.id='bossout'; el.appendChild(out); stripe(el);
 }

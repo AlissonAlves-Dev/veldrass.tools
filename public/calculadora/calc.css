@@ -124,7 +124,7 @@ input[readonly] { opacity: 0.8; }
   .ccard th, .ccard td, .rules td { padding: 7px 6px; font-size: 0.84rem; }
 
   .calc-page table.imp-tabela input { width: 82px; font-size: 16px; }
-  .sc-activate { min-height: 40px; }
+  .sc-activate { flex: 0 0 auto; min-height: 40px; } /* sem isto o .button cresce e espreme o nome do build */
 
   /* Marcas do Bestiário: cada monstro vira um cartão, com o nome do campo ao lado da lista. */
   .mark, .mark tbody, .mark tr, .mark td { display: block; width: 100%; }
@@ -135,4 +135,11 @@ input[readonly] { opacity: 0.8; }
   .mark td[data-label] { display: grid; grid-template-columns: minmax(0, 1fr) 120px; align-items: center; gap: 8px; padding: 3px 0; text-align: left; }
   .mark td[data-label]::before { content: attr(data-label); color: var(--muted); font-size: 0.84rem; }
   .mark td[data-label] select { width: 100%; }
+}
+
+/* Celular estreito: as listas da caçada e do boss usam a largura toda da linha, para o nome inteiro caber; o rótulo não sai do lugar. */
+@media (max-width: 430px) {
+  #huntbox .row:has(select), #bossbox .row:has(select) { padding-right: 0; padding-left: 0; }
+  #huntbox .row:has(select) label, #bossbox .row:has(select) label { padding-left: 10px; }
+  #huntbox .row select, #bossbox .row select { padding-right: 4px; padding-left: 6px; }
 }
