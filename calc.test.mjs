@@ -7,7 +7,7 @@ import { runInNewContext } from 'node:vm';
 const read = (file) => readFileSync(new URL('./public/calculadora/' + file, import.meta.url), 'utf8');
 const c = runInNewContext(
   read('data.js') + read('calc-core.js') +
-  ';({ S, CLASSES, RULES, DATA, MARK, derive, simulate, metrics, earned, marksCost, marksWarnings, dmgAfterDef, countFoods, petFoodsOver, PETS, PET_BONUS, petBonusValues, petEffLevel, applyPet, petReducedDamage, buildVerdict, barHighlights });'
+  ';({ S, CLASSES, RULES, DATA, MARK, derive, simulate, metrics, earned, marksCost, marksWarnings, dmgAfterDef, countFoods, petFoodsOver, PETS, PET_BONUS, petBonusValues, petEffLevel, applyPet, petReducedDamage, buildVerdict, barHighlights, stripText, keyboardTop });'
 );
 
 // Mesma calibração da interface: ajusta a espera extra para o cenário A bater com os abates/h do painel.
@@ -287,4 +287,32 @@ test('página: o resumo vem logo depois dos builds, antes da nota dos pontos', (
   const pagina = readFileSync(new URL('./public/calculadora/index.html', import.meta.url), 'utf8');
   const posicao = (id) => pagina.indexOf('id="' + id + '"');
   assert.ok(posicao('scB') < posicao('summary') && posicao('summary') < posicao('ptsnota'));
+});
+
+const faixa = (ativo, outro, fAtivo = mortes(), fOutro = mortes()) => {
+  const t = c.stripText('Hoje', 'Teste', xp(ativo), xp(outro), fAtivo, fOutro);
+  const junta = (linha) => linha.map((p) => (typeof p === 'string' ? p : p.n)).join('');
+  return [junta(t.first), junta(t.second), t.tone];
+};
+
+test('faixa: diz o mesmo que o veredito, com o XP dos dois embaixo', () => {
+  assert.deepEqual(faixa(71061, 72534), ['▲ Teste rende 2,1% mais XP', 'Teste 72.534 · Hoje 71.061 XP/h', 'vence']);
+  assert.deepEqual(faixa(1000, 963), ['Fique com Hoje: Teste rende 3,7% menos', 'Teste 963 · Hoje 1.000 XP/h', 'vence']);
+  assert.deepEqual(faixa(1000, 1004), ['Dá quase no mesmo', 'Teste 1.004 · Hoje 1.000 XP/h', 'empate']);
+});
+
+test('faixa: avisa quando o outro morre mais, quando os dois morrem e quando só o ativo morre mais', () => {
+  assert.deepEqual(faixa(1000, 1100, mortes(0), mortes(1)), ['Fique com Hoje: Teste morre mais', 'Teste 1.100 · Hoje 1.000 XP/h', 'risco']);
+  assert.deepEqual(faixa(1000, 1100, mortes(0.2), mortes(1)), ['Fique com Hoje: Teste morre mais', '⚠︎ os dois morrem nesta caçada', 'risco']);
+  assert.deepEqual(faixa(1000, 963, mortes(1), mortes(0)), ['Fique com Hoje: Teste rende 3,7% menos', '⚠︎ Hoje morre mais', 'risco']);
+});
+
+test('faixa: com o teclado aberto, encosta nele; sem saber onde ele está, se esconde', () => {
+  const area = { full: 700, height: 380, top: 0, scale: 1, strip: 40 };
+  assert.equal(c.keyboardTop(area), 340);
+  assert.equal(c.keyboardTop({ ...area, top: 120 }), 460); // iPhone: a área visível desce dentro da página
+  assert.equal(c.keyboardTop({ ...area, height: 700 }), null); // o teclado não encolheu a área visível
+  assert.equal(c.keyboardTop({ ...area, height: 620 }), null); // só a barra de endereço mudou
+  assert.equal(c.keyboardTop({ ...area, full: null }), null);
+  assert.equal(c.keyboardTop({ ...area, scale: 2 }), null); // com zoom de dedos
 });

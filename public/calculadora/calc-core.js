@@ -225,3 +225,26 @@ function barHighlights(act, v, xp, food, f){
   const low = food.A<food.B ? 'A' : food.B<food.A ? 'B' : null;
   return { xp: win && xp[win]>=xp[other(win)] ? win : null, food: low && !diesMore(f[low], f[other(low)]) ? low : null };
 }
+
+// ---------- faixa do celular ----------
+// O que a faixa diz. `act` e `oth` são os nomes do build ativo e do outro. Cada linha é uma lista de pedaços;
+// os nomes vêm como {n}, para a tela encurtar só eles quando não cabe.
+function stripText(act, oth, now, test, fNow, fTest){
+  const v=buildVerdict(now,test,fNow,fTest), a={n:act}, o={n:oth};
+  const both=fNow.deaths>0&&fTest.deaths>0, nowDies=diesMore(fNow,fTest);
+  const first = v.dies ? ['Fique com ',a,': ',o,' morre mais']
+    : v.winner==='test' ? ['▲ ',o,' rende '+fmt(v.diff,1)+'% mais XP']
+    : v.winner==='now' ? ['Fique com ',a,': ',o,' rende '+fmt(-v.diff,1)+'% menos']
+    : ['Dá quase no mesmo'];
+  // Se o build que o veredito manda manter é o que morre mais, a faixa avisa: é o que o resumo já marca.
+  const second = both ? ['⚠︎ os dois morrem nesta caçada']
+    : nowDies ? ['⚠︎ ',a,' morre mais']
+    : [o,' '+fmt(test.xpH)+' · ',a,' '+fmt(now.xpH)+' XP/h'];
+  return {first, second, tone: v.dies||both||nowDies ? 'risco' : v.winner ? 'vence' : 'empate'};
+}
+// Enquanto se digita num aparelho de toque: a que altura fica o topo da faixa para ela encostar no teclado, ou null
+// se não dá para saber onde ele está. `full` é a altura visível sem teclado; `height` e `top`, a área visível agora.
+function keyboardTop({full, height, top, scale, strip}){
+  if(!full || scale>1.01 || full-height<120) return null;
+  return Math.max(0, Math.round(top+height-strip));
+}

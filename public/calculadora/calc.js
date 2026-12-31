@@ -266,6 +266,80 @@ function renderSummary(act,oth,now,test,fNow,fTest,petOn){
   el.innerHTML=h;
 }
 
+// ---------- faixa do celular ----------
+// O resultado preso no pé da tela estreita (o CSS a esconde no computador). Some com o veredito e a barra de XP à vista.
+// Digitando, encosta no teclado; se não der para saber onde o teclado está, se esconde. Sem aria-live: o resumo já anuncia.
+function renderStrip(act,oth,now,test,fNow,fTest){
+  const el=document.getElementById('faixa'); if(!el) return;
+  const t=stripText(scName(act),scName(oth),now,test,fNow,fTest);
+  const pedaco=p=>{ const s=document.createElement('span');
+    if(typeof p!=='string'){ s.className='faixa-nome'; s.textContent=p.n; }
+    else if(p.startsWith('▲ ')){ const seta=document.createElement('span'); seta.setAttribute('aria-hidden','true'); seta.textContent='▲ '; s.append(seta,p.slice(2)); }
+    else s.textContent=p;
+    return s; };
+  const linha=(classe,pedacos)=>{ const d=document.createElement('span'); d.className=classe; d.append(...pedacos.map(pedaco)); return d; };
+  const ver=document.createElement('span'); ver.className='faixa-ver'; ver.innerHTML='Ver <span aria-hidden="true">↓</span>';
+  el.dataset.tom=t.tone;
+  el.replaceChildren(linha('faixa-1',t.first),linha('faixa-2',t.second),ver);
+  placeStrip();
+}
+// O campo que abre teclado, o mesmo critério com que o CSS tira a barra de ferramentas da frente.
+function typingField(){
+  const a=document.activeElement;
+  return a&&a.matches('textarea, input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [readonly])')?a:null;
+}
+let fullView=null, sawKeyboard=false, revealed=null, stripQueued=false;
+function placeStrip(){
+  const el=document.getElementById('faixa'); if(!el||!el.firstChild) return;
+  const vv=window.visualViewport, campo=typingField(), toque=matchMedia('(pointer: coarse)').matches;
+  const largura=Math.round(vv?vv.width:innerWidth), altura=vv?vv.height:innerHeight, topo=vv?vv.offsetTop:0, escala=vv?vv.scale:1;
+  if(!campo){ sawKeyboard=false; revealed=null; if(escala<=1.01) fullView={w:largura,h:altura}; }
+  el.classList.toggle('digitando',!!campo); el.classList.remove('teclado'); el.style.top=el.style.bottom=''; el.hidden=false;
+  if(!el.offsetHeight){ el.hidden=true; return; } // computador: o CSS não a mostra
+  let mostrar=true, teclado=false;
+  if(campo&&toque){
+    const full=vv&&fullView&&fullView.w===largura?fullView.h:null;
+    el.classList.add('teclado');
+    const y=keyboardTop({full,height:altura,top:topo,scale:escala,strip:el.offsetHeight});
+    if(y!==null){
+      sawKeyboard=teclado=true; el.style.top=y+'px'; el.style.bottom='auto';
+      // Confere onde ela ficou de fato: fora da área visível, melhor não aparecer.
+      const r=el.getBoundingClientRect(); mostrar=r.top>=topo-1&&r.bottom<=topo+altura+1;
+    } else {
+      el.classList.remove('teclado');
+      // Teclado fechado pelo "voltar" com o campo ainda em foco: a faixa volta para o pé. Se ele nunca apareceu, não.
+      mostrar=sawKeyboard&&full!==null&&escala<=1.01&&full-altura<120;
+    }
+  }
+  if(mostrar){
+    const titulo=document.querySelector('#summary .big'), barraXp=document.querySelector('#summary .duelo');
+    const nav=document.querySelector('.site-nav'), pe=topo+altura-(!teclado&&nav?nav.offsetHeight:0);
+    if(titulo&&barraXp&&titulo.getBoundingClientRect().top>=topo&&barraXp.getBoundingClientRect().bottom<=pe) mostrar=false;
+  }
+  el.hidden=!mostrar;
+  // Uma vez por campo: se a faixa caiu em cima do que se está digitando, a página sobe o bastante.
+  if(mostrar&&teclado&&revealed!==campo){
+    revealed=campo;
+    const sobra=campo.getBoundingClientRect().bottom+8-el.getBoundingClientRect().top;
+    if(sobra>0) scrollBy({top:sobra,behavior:'instant'});
+  }
+}
+function queueStrip(){ if(stripQueued) return; stripQueued=true; requestAnimationFrame(()=>{ stripQueued=false; placeStrip(); }); }
+function buildStrip(){
+  // Criada aqui, no fim do body: fora do calculadora.html, ela não muda a posição de nada na página do computador.
+  const el=document.createElement('button'); el.type='button'; el.className='faixa'; el.id='faixa'; el.hidden=true; document.body.appendChild(el);
+  // Sem isto o toque tira o foco do campo, o teclado fecha e a faixa sai de baixo do dedo antes do clique.
+  el.addEventListener('mousedown',e=>e.preventDefault());
+  // Rola até o resumo sem pôr "#summary" no endereço: o # é do link compartilhado e recarregaria a página.
+  el.addEventListener('click',()=>{
+    const resumo=document.getElementById('summary'); if(document.activeElement) document.activeElement.blur();
+    resumo.tabIndex=-1; resumo.focus({preventScroll:true}); resumo.scrollIntoView({block:'start'});
+  });
+  ['scroll','resize'].forEach(t=>addEventListener(t,queueStrip,{passive:true}));
+  if(window.visualViewport) ['scroll','resize'].forEach(t=>visualViewport.addEventListener(t,queueStrip,{passive:true}));
+  ['focusin','focusout','toggle'].forEach(t=>document.addEventListener(t,queueStrip,true));
+}
+
 // ---------- resultado ----------
 let timer=null; function schedule(){ clearTimeout(timer); timer=setTimeout(render,60); }
 function render(){
@@ -288,6 +362,7 @@ function render(){
   h+='</table>';
   document.querySelector('#results').innerHTML=h;
   renderSummary(act,oth,M[act],M[oth],act==='A'?fA:fB,act==='A'?fB:fA,petOn);
+  renderStrip(act,oth,M[act],M[oth],act==='A'?fA:fB,act==='A'?fB:fA);
   // golpes para matar
   const gHead=id=>'<th>'+scHtml(id)+': golpes<small class="th-sub">'+(id===act?'ativo':'inativo')+'</small></th><th>falta p/ −1 golpe</th>';
   let g='<p class="hint">Mostra quantos golpes cada conjunto de pontos precisa para derrubar cada monstro. Menos golpes significa matar mais rápido e ganhar mais XP por hora.</p>'
@@ -470,7 +545,7 @@ function renderBoss(){
 }
 (async()=>{
   let linked=null; try{ linked=await readLink(); }catch(e){} // link quebrado: abre os dados do próprio usuário
-  initState(linked); buildChar(); buildBoss(); buildHunt(); buildScenarios(); renderRules(); wireButtons(); buildLinkBanner(); buildSaves(); if(typeof buildImport==='function') buildImport(); render();
+  initState(linked); buildChar(); buildBoss(); buildHunt(); buildScenarios(); renderRules(); wireButtons(); buildLinkBanner(); buildSaves(); if(typeof buildImport==='function') buildImport(); buildStrip(); render();
 })();
 // Colar um link na mesma aba só troca o #: recarrega para passar pelo mesmo cuidado.
 window.addEventListener('hashchange',()=>location.reload());
