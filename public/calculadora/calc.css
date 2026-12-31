@@ -102,6 +102,39 @@ input[readonly] { opacity: 0.8; }
 .miudos dd b { color: var(--ink); font-variant-numeric: tabular-nums; }
 .miudos + table { margin-top: 14px; }
 
+/* Faixa do celular com o resultado, logo acima da barra de ferramentas (calc.js decide quando aparece). */
+.faixa { display: none; }
+@media (max-width: 760px), (pointer: coarse) and (max-height: 500px) {
+  /* A página abre espaço para ela, para não cobrir campo nem rodapé. */
+  #summary { scroll-margin-top: 8px; }
+  #summary:focus { outline: none; } /* o foco vem do toque na faixa: é o destino da rolagem, não um controle */
+  :root:has(.faixa) { --faixa: 54px; scroll-padding-bottom: calc(var(--folga-barra) + var(--faixa) + 8px); }
+  :root:has(.faixa) .app-shell { padding-bottom: calc(var(--folga-barra) + var(--faixa) + 16px); }
+  :root:has(.faixa) .toast { bottom: calc(var(--folga-barra) + var(--faixa) + 12px); }
+
+  .faixa:not([hidden]) { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-content: center; align-items: center; column-gap: 10px; position: fixed; right: 0; bottom: var(--folga-barra); left: 0; z-index: 8; width: 100%; min-height: var(--faixa); margin: 0; padding: 6px max(14px, env(safe-area-inset-right)) 6px max(14px, env(safe-area-inset-left)); border: 0; border-top: 2px solid var(--entry); border-radius: 0; background: #1b2836; color: var(--ink); font: inherit; line-height: 1.3; text-align: left; cursor: pointer; }
+  .faixa[data-tom="risco"] { border-top-color: var(--battle); }
+  .faixa[data-tom="empate"] { border-top-color: var(--muted); }
+  .faixa:focus-visible { outline-offset: -3px; }
+  .faixa-1, .faixa-2 { grid-column: 1; display: flex; min-width: 0; white-space: pre; }
+  .faixa-1 { font-size: 0.95rem; font-weight: 700; }
+  .faixa-2 { color: var(--muted); font-size: 0.78rem; font-variant-numeric: tabular-nums; }
+  .faixa-1 > span, .faixa-2 > span { flex: none; }
+  .faixa-1 > .faixa-nome, .faixa-2 > .faixa-nome { flex: 0 1 auto; min-width: 2ch; overflow: hidden; text-overflow: ellipsis; }
+  .faixa-ver { grid-column: 2; grid-row: 1 / span 2; color: var(--gold-soft); font-size: 0.8rem; font-weight: 700; white-space: nowrap; }
+
+  /* Digitando, a barra de ferramentas sai e a faixa fica em uma linha; com o teclado aberto, o calc.js põe o topo dela. */
+  .faixa.digitando:not([hidden]) { bottom: 0; min-height: 40px; padding-bottom: calc(6px + env(safe-area-inset-bottom)); }
+  .faixa.teclado:not([hidden]) { padding-bottom: 6px; }
+  .faixa.digitando .faixa-2 { display: none; }
+  .faixa.digitando .faixa-ver { grid-row: 1; }
+}
+@media (pointer: coarse) and (max-height: 500px) {
+  :root:has(.faixa) { --faixa: 40px; }
+  .faixa:not([hidden]) .faixa-2 { display: none; }
+  .faixa:not([hidden]) .faixa-ver { grid-row: 1; }
+}
+
 /* Importar do jogo (importar.js). */
 #importbox { scroll-margin-top: 12px; }
 #importbox summary { min-height: 44px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
