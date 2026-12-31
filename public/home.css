@@ -34,54 +34,59 @@
   .agora .agora-vivo { display: none; }
 }
 
-.home-hero { grid-template-columns: 1fr; margin-bottom: 22px; }
-.home-hero h1 { max-width: none; }
-.home-hero .next-meta { max-width: none; line-height: 1.6; }
-.home-hero .next-meta a { color: var(--gold-soft); text-underline-offset: 3px; }
-
-.tool-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 18px;
-}
-
-.tool-grid > :last-child:nth-child(odd) { grid-column: 1 / -1; }
+/* Os cinco cartões: seis colunas, dois em cima (três cada) e três embaixo (dois cada). */
+.tool-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 14px; }
 
 .tool-card {
+  position: relative;
   display: flex;
   flex-direction: column;
-  padding: clamp(22px, 3vw, 32px);
+  gap: 12px;
+  grid-column: span 2;
+  padding: 22px;
   border: 1px solid var(--line);
-  border-radius: 20px;
+  border-radius: 16px;
   background: rgba(16, 24, 34, 0.92);
-  box-shadow: var(--shadow);
+  transition: border-color 160ms ease;
+}
+.tool-card:nth-child(-n + 2) { grid-column: span 3; }
+.tool-card:hover { border-color: rgba(214, 170, 85, 0.45); }
+.tool-icon { flex: none; width: 30px; height: 30px; fill: none; stroke: var(--gold); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.tool-card h2 { font-size: 1.3rem; }
+.tool-link { color: var(--ink); text-decoration: none; }
+.tool-card p { margin: 4px 0 0; color: var(--muted); font-size: 0.92rem; }
+/* O cartão inteiro é o alvo do link, e o foco do teclado contorna o cartão. */
+.tool-link::after { content: ""; position: absolute; inset: 0; border-radius: 16px; }
+.tool-link:focus-visible { outline: none; }
+.tool-link:focus-visible::after { outline: 3px solid var(--gold-soft); outline-offset: 3px; }
+
+/* Sobre o jogo, abaixo do backup. */
+.sobre { max-width: 75ch; margin: 22px auto 0; color: var(--muted); font-size: 0.86rem; line-height: 1.6; text-align: center; }
+.sobre a { color: var(--gold-soft); text-underline-offset: 3px; }
+
+/* Título da página só para leitor de tela e busca. */
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+@media (max-width: 960px) {
+  .tool-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .tool-card, .tool-card:nth-child(-n + 2) { grid-column: span 1; }
+  .tool-card:last-child { grid-column: 1 / -1; }
 }
 
-.tool-card p { margin: 12px 0 0; color: var(--muted); line-height: 1.6; }
-
-.tool-card ul {
-  margin: 16px 0 24px;
-  padding-left: 18px;
-  color: var(--ink);
-  line-height: 1.7;
+@media (max-width: 760px) {
+  /* Na home os cartões já são o menu. */
+  .site-nav { display: none; }
 }
 
-.tool-card .button {
-  flex: 0 0 auto; /* o .button do styles.css usa flex-basis 180px no mobile, que viraria altura aqui */
-  margin-top: auto;
-  align-self: flex-start;
-  text-decoration: none;
-}
-
+/* Painel em uma coluna e cartões em lista, com o ícone à esquerda. */
 @media (max-width: 560px) {
   .agora { grid-template-columns: minmax(0, 1fr); padding: 18px; border-radius: 18px; }
   .agora-tempo { margin-top: 8px; text-align: left; }
   .agora-rodape .button { flex: 1 1 100%; }
-}
-
-@media (max-width: 960px) {
-  .tool-grid { grid-template-columns: 1fr; }
-  .tool-card .button { align-self: stretch; text-align: center; justify-content: center; }
+  .tool-grid { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .tool-card, .tool-card:nth-child(-n + 2), .tool-card:last-child { grid-column: 1; flex-direction: row; align-items: center; gap: 14px; padding: 14px 16px; }
+  .tool-card h2 { font-size: 1.1rem; }
+  .tool-card p { margin-top: 2px; font-size: 0.85rem; }
 }
 
 /* Backup dos dados (backup.js) */

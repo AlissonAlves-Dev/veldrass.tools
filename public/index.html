@@ -53,6 +53,8 @@
         </nav>
       </header>
 
+      <h1 class="sr-only">Veldrass Tools: ferramentas para o Veldrass</h1>
+
       <section id="agora" class="agora" data-phase="wait" aria-labelledby="agora-nome">
         <p id="agora-estado" class="agora-estado agora-vivo">Próximo boss</p>
         <div class="agora-quem agora-vivo">
@@ -73,88 +75,45 @@
         </div>
       </section>
 
-      <section class="command-panel home-hero" aria-labelledby="home-title">
-        <div class="command-copy">
-          <p class="eyebrow">SOBRE O JOGO</p>
-          <h1 id="home-title">Bem-vindo ao Veldrass Tools</h1>
-          <p class="next-meta">
-            <a href="https://veldrass.com" target="_blank" rel="noopener noreferrer">Veldrass</a> é um RPG online em que você escolhe
-            uma classe, distribui atributos, caça monstros para ganhar experiência e ouro, evolui as marcas do Bestiário e enfrenta
-            world bosses que surgem em horários fixos. Este site reúne cinco ferramentas de fã para planejar o seu jogo.
-          </p>
-        </div>
-      </section>
-
       <section class="tool-grid" aria-label="Ferramentas">
-        <article class="tool-card" aria-labelledby="watch-title">
-          <h2 id="watch-title">Boss Watch</h2>
-          <p>
-            Acompanhe os world bosses de Darius a Azrakar. Veja quem é o próximo a surgir, quanto falta para a entrada abrir
-            e em que fase cada boss está: entrada, batalha ou espera. Tudo no horário de Brasília, com o relógio sincronizado
-            com o servidor.
-          </p>
-          <ul>
-            <li>Contagem regressiva ao vivo para cada boss</li>
-            <li>Ciclo de 10 min de entrada, 10 min de batalha e 7h50 de espera</li>
-            <li>Pode ser instalado como app</li>
-          </ul>
-          <a class="button button-primary" href="/watch/">Abrir Boss Watch</a>
+        <article class="tool-card">
+          <svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12M6 21h12M7 3v3a5 5 0 0 0 10 0V3M7 21v-3a5 5 0 0 1 10 0v3" /></svg>
+          <div>
+            <h2><a class="tool-link" href="/watch/">Boss Watch</a></h2>
+            <p>Todos os world bosses, com aviso antes da entrada.</p>
+          </div>
         </article>
 
-        <article class="tool-card" aria-labelledby="calc-title">
-          <h2 id="calc-title">Calculadora de farm</h2>
-          <p>
-            Compare dois builds lado a lado. Escolha a classe, a caçada, os pontos de atributo e as marcas do Bestiário e veja
-            na hora o XP por hora, o ouro por hora e as horas necessárias para cada item.
-          </p>
-          <ul>
-            <li>Cenários A e B para decidir qual build rende mais</li>
-            <li>Golpes necessários para matar cada monstro</li>
-            <li>Link para compartilhar o seu cenário</li>
-          </ul>
-          <a class="button button-primary" href="/calculadora/">Abrir calculadora</a>
+        <article class="tool-card">
+          <svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v16h16M8 16v-4M12 16V8M16 16V9" /></svg>
+          <div>
+            <h2><a class="tool-link" href="/calculadora/">Calculadora de farm</a></h2>
+            <p>XP, ouro e horas por item de dois builds.</p>
+          </div>
         </article>
 
-        <article class="tool-card" aria-labelledby="pets-title">
-          <h2 id="pets-title">Comparar pets</h2>
-          <p>
-            Coloque dois pets lado a lado, escolha a raridade e os status de cada um e descubra qual é melhor
-            na caçada (PvE) e na Grand Arena (PvP).
-          </p>
-          <ul>
-            <li>Usa o personagem salvo na calculadora</li>
-            <li>XP por hora e consumo de comida na caçada</li>
-            <li>Qual pet se sai melhor na arena</li>
-          </ul>
-          <a class="button button-primary" href="/pets/">Comparar pets</a>
+        <article class="tool-card">
+          <svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5.5" cy="11" r="1.8" /><circle cx="9" cy="6" r="1.8" /><circle cx="15" cy="6" r="1.8" /><circle cx="18.5" cy="11" r="1.8" /><path d="M12 11c-2.5 0-5 3.5-5 6 0 3 3 2 5 1.5 2 .5 5 1.5 5-1.5 0-2.5-2.5-6-5-6Z" /></svg>
+          <div>
+            <h2><a class="tool-link" href="/pets/">Comparar pets</a></h2>
+            <p>Qual de dois pets rende mais na caçada e na arena.</p>
+          </div>
         </article>
 
-        <article class="tool-card" aria-labelledby="forja-title">
-          <h2 id="forja-title">Evoluir a forja</h2>
-          <p>
-            Diga o seu nível de forja e até onde quer chegar: veja o XP que falta, os materiais, o tempo e o melhor método
-            para subir, com a lista de XP de todos os níveis.
-          </p>
-          <ul>
-            <li>Roteiro nível a nível com o melhor método</li>
-            <li>Arco ou cajado contra espada, barra de ouro e mais</li>
-            <li>Materiais e tempo totais da evolução</li>
-          </ul>
-          <a class="button button-primary" href="/forja/">Evoluir a forja</a>
+        <article class="tool-card">
+          <svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13v2c0 2-3 3.5-6 3.5V16h2v3H8v-3h2v-4.5C6.5 11.5 4 9.5 3 7h5Z" /></svg>
+          <div>
+            <h2><a class="tool-link" href="/forja/">Evoluir a forja</a></h2>
+            <p>XP que falta, materiais, tempo e melhor método.</p>
+          </div>
         </article>
 
-        <article class="tool-card" aria-labelledby="pontos-card-title">
-          <h2 id="pontos-card-title">Dicas de pontos</h2>
-          <p>
-            Descubra como distribuir os pontos de atributo do seu personagem para a caçada (PvE) e para a arena (PvP),
-            com e sem as marcas do Bestiário.
-          </p>
-          <ul>
-            <li>Quantos pontos em ataque e quantos em defesa</li>
-            <li>Quais marcas do Bestiário valem mais a pena</li>
-            <li>Melhor distribuição para a Grand Arena</li>
-          </ul>
-          <a class="button button-primary" href="/pontos/">Ver dicas de pontos</a>
+        <article class="tool-card">
+          <svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" /><circle cx="12" cy="12" r="4.5" /><circle cx="12" cy="12" r="0.8" /></svg>
+          <div>
+            <h2><a class="tool-link" href="/pontos/">Dicas de pontos</a></h2>
+            <p>Como distribuir atributos para caçada e arena.</p>
+          </div>
         </article>
       </section>
 
@@ -178,6 +137,11 @@
           <div id="backup-desfazer"></div>
         </details>
       </section>
+
+      <p class="sobre">
+        <a href="https://veldrass.com" target="_blank" rel="noopener noreferrer">Veldrass</a> é um RPG online de classes, atributos,
+        caçadas, marcas do Bestiário e world bosses em horários fixos. Este site reúne cinco ferramentas de fã para planejar o seu jogo.
+      </p>
 
       <footer>
         <div class="footer-row">

@@ -45,7 +45,7 @@ Os seis `public/**/index.html` são **gerados**: não os edite à mão. Mude a f
 | Quais páginas mostram a data dos dados do jogo | `dadosDoJogo` em `paginas/site.mjs` |
 | O conteúdo de uma página | `paginas/conteudo/<página>.html` |
 
-O gerador é `ferramentas/gerar-paginas.mjs`, sem dependências. Criar ou renomear uma página ainda pede ajuste à mão em `vercel.json`, `public/sitemap.xml` e nos cartões da home.
+O gerador é `ferramentas/gerar-paginas.mjs`, sem dependências. Criar ou renomear uma página ainda pede ajuste à mão em `vercel.json`, `public/sitemap.xml` e nos cartões da home (`paginas/conteudo/home.html`, cada um com o seu ícone em SVG).
 
 ### Cache offline
 
@@ -94,7 +94,7 @@ Depois rode `npm run paginas` e `npm test`. Para só saber se o jogo mudou, sem 
 
 | Arquivo | Responsabilidade |
 | --- | --- |
-| `public/index.html`, `public/home.css` | Página inicial (próximo boss, resumo do jogo, escolha da ferramenta e backup dos dados) |
+| `public/index.html`, `public/home.css` | Página inicial (próximo boss, um cartão por ferramenta, backup dos dados e texto sobre o jogo); o menu some até 760 px, porque os cartões fazem o papel dele |
 | `public/home.js` | Painel do próximo boss na página inicial |
 | `public/backup-core.js`, `public/backup.js` | Backup dos dados salvos: o que entra no arquivo, a conferência, aplicar e desfazer (núcleo sem DOM, coberto por teste) e a tela |
 | `public/styles.css` | Tema e componentes compartilhados por todas as páginas |
