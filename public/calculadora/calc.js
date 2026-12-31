@@ -364,6 +364,7 @@ function wireButtons(){
 function renderRules(){
   const el=document.getElementById('rulesbox'); if(!el) return;
   const mk=(t,v)=>'<tr><td>'+t+'</td><td>'+v+'</td></tr>';
+  const data=document.querySelector('.footer-note time')?.textContent; // a data que o npm run paginas gravou no rodapé
   const cls=Object.values(CLASSES).map(c=>mk(c.nome+' — eficiência / dano recebido / HP / passiva','× '+fmt(c.eff,2)+' / × '+fmt(c.taken,2)+' / '+c.hpBase+' + '+c.hpLvl+' por nível / '+c.passiva.nome+' '+c.passiva.chance+'%')).join('');
   el.innerHTML='<details><summary>🔒 Regras fixas do jogo usadas nos cálculos (somente leitura)</summary><table class="rules">'
    +mk('Chance de acerto',fmt(RULES.hit*100)+'%')+mk('Duração base da ação',fmt(RULES.actionBaseMs/1000,1)+' s (mínimo '+fmt(RULES.actionMinMs/1000,1)+' s)')
@@ -373,7 +374,7 @@ function renderRules(){
    +mk('Marcas do Bestiário — dano / XP / crítico / dano crítico','dano '+MARK.dmg.slice(1).join('/')+'% · XP '+MARK.xp.slice(1).join('/')+'% · crítico '+MARK.cc.slice(1).join('/')+'% · dano crít. '+MARK.cd.slice(1).join('/')+'%')
    +mk('Custo das marcas (nível 1/2/3)',COST.slice(1).join(' / ')+' pontos')+mk('Máximo de marcas por monstro',RULES.maxMarksPerMonster+' (remover de monstro Elite custa '+fmt(RULES.removeEliteGold)+' de ouro)')
    +mk('Bônus de XP por etapa do Bestiário (1 a 5)',STAGEXP.slice(1).join('% / ')+'%')+cls
-   +'</table><p class="hint">Monstros e caçadas: lidos do config/game.php do repositório (valores de 23/11/2026). Se o jogo for rebalanceado, estes dados ficam desatualizados.</p></details>';
+   +'</table><p class="hint">Monstros e caçadas: lidos do config/game.php do repositório'+(data?' (valores de '+data+')':'')+'. Se o jogo for rebalanceado, estes dados ficam desatualizados.</p></details>';
 }
 
 // ---------- meus dados: aviso de link recebido e builds salvos ----------

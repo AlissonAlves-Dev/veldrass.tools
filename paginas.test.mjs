@@ -91,6 +91,34 @@ test('páginas: só o registrar-sw.js registra o service worker', () => {
   assert.deepEqual(registram, ['registrar-sw.js']);
 });
 
+// As que usam os dados gerados do jogo. Lê o HTML publicado, sem passar pelo gerador.
+const COM_DADOS = ['public/calculadora/index.html', 'public/pets/index.html', 'public/forja/index.html', 'public/pontos/index.html'];
+
+test('páginas: as que usam dados do jogo mostram a data do dados-jogo.json, e só ela', () => {
+  const { data } = JSON.parse(lerTexto('paginas/dados-jogo.json'));
+  const esperada = `<time datetime="${data}">${data.split('-').reverse().join('/')}</time>`;
+  for (const arquivo of paginas.keys()) {
+    const html = lerTexto(arquivo);
+    const datas = [...html.matchAll(/Dados do jogo de (.*?)\./g)].map((match) => match[1]);
+    assert.deepEqual(datas, COM_DADOS.includes(arquivo) ? [esperada] : [],
+      `${arquivo}: a data do rodapé não é a do paginas/dados-jogo.json. Rode npm run paginas.`);
+    if (!COM_DADOS.includes(arquivo)) continue;
+    const nota = html.match(/<p class="footer-note">([\s\S]*?)<\/p>/)[1];
+    assert.doesNotMatch(nota, /\batualizad|\bconferid/i, `${arquivo}: a data diz de quando são os dados, não que foram atualizados ou conferidos`);
+  }
+});
+
+test('páginas: trocar a data dos dados troca nas quatro páginas', () => {
+  const comData = [...montar(SITE, '2031-05-09')].filter(([, html]) => html.includes('Dados do jogo de <time datetime="2031-05-09">09/05/2031</time>.'));
+  assert.deepEqual(comData.map(([arquivo]) => arquivo), COM_DADOS);
+  assert.throws(() => montar(SITE, '09/05/2031'), /data inválida/);
+});
+
+// A caixa de regras da calculadora lê a data do rodapé: nenhuma pode ficar escrita no código.
+test('páginas: o calc.js não tem data escrita à mão', () => {
+  assert.doesNotMatch(lerTexto('public/calculadora/calc.js'), /\b\d{2}\/\d{2}\/\d{4}\b|\b\d{4}-\d{2}-\d{2}\b/);
+});
+
 test('páginas: o service worker guarda as páginas e tudo o que elas usam', () => {
   const bloco = lerTexto('public/sw.js').match(/const APP_SHELL = \[([\s\S]*?)\n\];/)[1];
   const lista = new Set([...bloco.matchAll(/"\.(\/[^"]*)"/g)].map((match) => match[1]));
