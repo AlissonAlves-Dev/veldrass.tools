@@ -42,6 +42,7 @@ Os seis `public/**/index.html` são **gerados**: não os edite à mão. Mude a f
 | Um link ou nome do menu; título, descrição, CSS e scripts de uma página | `paginas/site.mjs` |
 | O `<head>`, o topo ou a estrutura comum | `paginas/modelo.html` |
 | O rodapé | `paginas/rodape.html` |
+| Quais páginas mostram a data dos dados do jogo | `dadosDoJogo` em `paginas/site.mjs` |
 | O conteúdo de uma página | `paginas/conteudo/<página>.html` |
 
 O gerador é `ferramentas/gerar-paginas.mjs`, sem dependências. Criar ou renomear uma página ainda pede ajuste à mão em `vercel.json`, `public/sitemap.xml` e nos cartões da home.
@@ -83,7 +84,7 @@ $env:VELDRASS_REPO="dono/nome"; npm run dados
 
 Depois rode `npm run paginas` e `npm test`. Para só saber se o jogo mudou, sem gravar, rode `node ferramentas/gerar-dados.mjs --conferir` (com `--jogo` ou a variável): ele lista as diferenças (também a redução de dano do pet, escrita à mão no `calc-core.js`) e sai com erro se houver alguma.
 
-**Data.** `paginas/dados-jogo.json`, escrito pelo gerador, guarda o commit do jogo, a data dele (o último que mexeu em `config/game.php` ou `config/pets.php`, no horário de Brasília) e o hash do que foi gerado. Ela diz de qual versão do código os dados saíram, não quando alguém conferiu. O rodapé e as regras da calculadora ainda trazem essa data escrita à mão.
+**Data.** `paginas/dados-jogo.json`, escrito pelo gerador, guarda o commit do jogo, a data dele (o último que mexeu em `config/game.php` ou `config/pets.php`, no horário de Brasília) e o hash do que foi gerado. Ela diz de qual versão do código os dados saíram, não quando alguém conferiu. O `npm run paginas` grava "Dados do jogo de DD/MM/AAAA" no rodapé da calculadora, de pets, da forja e de pontos, e a caixa de regras da calculadora lê a data de lá. Por isso, depois de gerar os dados, rode `npm run paginas`: o `npm test` falha se uma página ficar com outra data.
 
 **O que o gerador recusa**, sem gravar nada: drop ou material de item que não existe, número ausente ou negativo, chance fora de 0 a 1, monstro, boss ou comida sem nome em português, mecânica de boss que a calculadora não modela e contagem diferente de 8 caçadas, 24 monstros, 5 bosses e 12 comidas. Conteúdo novo no jogo pede ajuste em `ESPERADO` e os nomes à mão.
 
@@ -206,7 +207,7 @@ Corrija somente com uma nova referência real, observada no jogo.
 - "Importar do jogo" recebe o texto copiado do painel Poder (aba "Poder") e da tela de Atributos, em português ou inglês. Um passo a passo mostra onde achar cada tela e a leitura é automática ao colar. Nada sai do aparelho: o texto colado não é guardado, e o nome do personagem é ignorado. Só o que foi lido fica no navegador por até 30 minutos (para a primeira colagem sobreviver a um recarregamento), e é apagado ao aplicar, cancelar ou restaurar os padrões. Antes de gravar há uma revisão campo a campo, e depois dá para desfazer (um nível). Encantos de Dano % e de Defesa % não aparecem no texto.
 - A espera extra por ciclo (latência e preparo) é fixa em 1,6 s, medida num painel de Status real de um Mago nível 111 com 191 abates/h. A calculadora não pede os seus abates/h nem ajusta o resultado por eles.
 - As classes Guerreiro e Arqueiro não foram calibradas com dados reais.
-- Dados de monstros, caçadas, bosses e comidas são da versão de 2026-11-23 do código do jogo, conferidos sem diferenças em 2026-12-30. Se o jogo for rebalanceado, [regenere os dados](#dados-do-jogo).
+- Dados de monstros, caçadas, bosses e comidas vêm do código do jogo; a data dessa versão aparece no rodapé e está em `paginas/dados-jogo.json`. Se o jogo for rebalanceado, [regenere os dados](#dados-do-jogo).
 
 Comparar pets e Dicas de pontos usam o personagem salvo na calculadora.
 

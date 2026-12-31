@@ -20,8 +20,26 @@ function preencher(modelo, valores) {
   });
 }
 
-function montarPagina(site, pagina) {
-  const { nome, rota, titulo, descricao, classe, estilos = [], scripts, trechos = [], ferramenta = 'Ferramenta' } = pagina;
+// A data da versão do código do jogo, escrita pelo gerar-dados.mjs.
+const dataDosDados = () => JSON.parse(lerTexto('paginas/dados-jogo.json')).data;
+
+function fraseDosDados(data) {
+  const partes = /^(\d{4})-(\d{2})-(\d{2})$/.exec(data);
+  if (!partes) throw new Error(`paginas/dados-jogo.json: data inválida (${data})`);
+  const [, ano, mes, dia] = partes;
+  return `Dados do jogo de <time datetime="${data}">${dia}/${mes}/${ano}</time>.`;
+}
+
+// Página que usa os dados do jogo mostra a data no rodapé: onde a nota dela puser {{dadosDoJogo}}, ou numa nota só com a frase.
+function notaDoRodape(nome, nota, dadosDoJogo, data) {
+  if (!dadosDoJogo) return nota;
+  if (!nota) return `        <p class="footer-note">\n          <span>${fraseDosDados(data)}</span>\n        </p>\n`;
+  if (!nota.includes('{{dadosDoJogo}}')) throw new Error(`paginas/conteudo/${nome}.nota.html: falta a marca {{dadosDoJogo}}`);
+  return preencher(nota, { dadosDoJogo: fraseDosDados(data) });
+}
+
+function montarPagina(site, pagina, data) {
+  const { nome, rota, titulo, descricao, classe, estilos = [], scripts, trechos = [], ferramenta = 'Ferramenta', dadosDoJogo } = pagina;
   const marca = { ...site.marca, ...pagina.marca };
   const trecho = (tipo) => (trechos.includes(tipo) ? lerTexto(`paginas/conteudo/${nome}.${tipo}.html`) : '');
   // No topo, cada bloco opcional leva junto a linha em branco que o separa do anterior.
@@ -40,15 +58,15 @@ function montarPagina(site, pagina) {
     menu: separado(`        <nav class="site-nav" aria-label="Ferramentas">\n${links.join('')}        </nav>\n`),
     relogio: separado(trecho('relogio')),
     conteudo: lerTexto(`paginas/conteudo/${nome}.html`),
-    rodape: preencher(lerTexto('paginas/rodape.html'), { nota: trecho('nota'), ferramenta }),
+    rodape: preencher(lerTexto('paginas/rodape.html'), { nota: notaDoRodape(nome, trecho('nota'), dadosDoJogo, data), ferramenta }),
     aviso: trecho('aviso'),
     scripts: scripts.map((src) => `    <script src="${src}" defer></script>\n`).join('')
   });
 }
 
 // Caminho do arquivo (a partir da raiz do projeto) → HTML da página.
-export function montar(site = SITE) {
-  return new Map(site.paginas.map((pagina) => [`public${pagina.rota}index.html`, montarPagina(site, pagina)]));
+export function montar(site = SITE, data = dataDosDados()) {
+  return new Map(site.paginas.map((pagina) => [`public${pagina.rota}index.html`, montarPagina(site, pagina, data)]));
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

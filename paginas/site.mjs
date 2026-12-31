@@ -20,6 +20,7 @@ export const SITE = {
   // trechos: partes que só algumas páginas têm, em conteudo/<nome>.<trecho>.html
   // (relogio: no topo; nota: no rodapé; aviso: depois do conteúdo).
   // ferramenta: começo do rodapé; só a home, que fala do site todo, usa o plural.
+  // dadosDoJogo: a página usa os dados gerados do jogo e mostra no rodapé de quando eles são.
   paginas: [
     {
       nome: 'home',
@@ -41,6 +42,7 @@ export const SITE = {
     },
     {
       nome: 'calculadora',
+      dadosDoJogo: true,
       rota: '/calculadora/',
       titulo: 'Calculadora de farm · Veldrass',
       descricao: 'Calculadora de farm do Veldrass: compare builds por XP/h, ouro/h e horas por item, e calcule a comida para world boss.',
@@ -52,6 +54,7 @@ export const SITE = {
     },
     {
       nome: 'pets',
+      dadosDoJogo: true,
       rota: '/pets/',
       titulo: 'Comparar pets · Veldrass',
       descricao: 'Compare dois pets do Veldrass e veja qual é melhor na caçada (PvE) e na arena (PvP).',
@@ -62,6 +65,7 @@ export const SITE = {
     },
     {
       nome: 'forja',
+      dadosDoJogo: true,
       rota: '/forja/',
       titulo: 'Evoluir a forja · Veldrass',
       descricao: 'Planeje a evolução da forja do Veldrass: XP de cada nível, materiais, tempo e o melhor método para subir.',
@@ -71,6 +75,7 @@ export const SITE = {
     },
     {
       nome: 'pontos',
+      dadosDoJogo: true,
       rota: '/pontos/',
       titulo: 'Dicas de pontos · Veldrass',
       descricao: 'Descubra como distribuir os pontos de atributo do seu personagem no Veldrass: caçada (PvE), arena (PvP) e marcas do Bestiário.',
