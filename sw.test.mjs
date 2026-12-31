@@ -201,11 +201,20 @@ test('sw: não se mete em /api/time, no que não está na lista, nem no que não
   assert.equal(sw.pedir('/app.js', 'POST'), undefined);
 });
 
-// Defeito conhecido, registrado como está hoje. O conserto é um trabalho à parte, e troca este teste.
-test('sw: endereço com "#" ainda não é atendido pelo service worker', async () => {
+test('sw: endereço com "#" é atendido como o endereço sem ele', async () => {
   const sw = abrir();
   await sw.instalar();
-  for (const caminho of ['/calculadora/#z=abc', '/#backup']) assert.equal(sw.pedir(caminho), undefined, caminho);
+  const guardados = sw.itens(sw.nomes()[0]);
+  const antes = guardados.size;
+  for (const fora of [false, true]) {
+    sw.rede.fora = fora;
+    for (const [caminho, pagina] of [['/calculadora/#z=abc', '/calculadora/'], ['/#backup', '/'], ['/calculadora/#', '/calculadora/']]) {
+      assert.equal((await sw.pedir(caminho))?.corpo, 'rede:' + url(pagina), caminho);
+    }
+  }
+  assert.equal(guardados.size, antes, 'o "#" criou uma entrada nova no cache');
+  // Ignorar o "#" não alarga o resto: o que ficava de fora continua.
+  for (const caminho of ['/calculadora#z=abc', '/watch/?x=1#a', '/og.png#a']) assert.equal(sw.pedir(caminho), undefined, caminho);
 });
 
 // ---------- push ----------
