@@ -21,7 +21,7 @@ self.addEventListener("notificationclick", (event) => {
 });
 const PREFIX = "boss-watch-local-";
 // <gerado> por ferramentas/gerar-sw.mjs: não edite à mão; rode `npm run paginas`.
-const CACHE_NAME = PREFIX + "36f7768085e7";
+const CACHE_NAME = PREFIX + "d5c9e7359ef6";
 const APP_SHELL = [
   "./",
   "./alerts-tick.js",
@@ -50,6 +50,7 @@ const APP_SHELL = [
   "./forja/forja.js",
   "./forja/index.html",
   "./home.css",
+  "./home.js",
   "./icons/portal-192.png",
   "./icons/portal-512.png",
   "./icons/portal.svg",

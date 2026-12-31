@@ -94,7 +94,8 @@ Depois rode `npm run paginas` e `npm test`. Para só saber se o jogo mudou, sem 
 
 | Arquivo | Responsabilidade |
 | --- | --- |
-| `public/index.html`, `public/home.css` | Página inicial (resumo do jogo, escolha da ferramenta e backup dos dados) |
+| `public/index.html`, `public/home.css` | Página inicial (próximo boss, resumo do jogo, escolha da ferramenta e backup dos dados) |
+| `public/home.js` | Painel do próximo boss na página inicial |
 | `public/backup-core.js`, `public/backup.js` | Backup dos dados salvos: o que entra no arquivo, a conferência, aplicar e desfazer (núcleo sem DOM, coberto por teste) e a tela |
 | `public/styles.css` | Tema e componentes compartilhados por todas as páginas |
 | `public/ferramentas.css` | Estilo que calculadora, pets, forja e pontos dividem; o que é de uma só fica no CSS da pasta dela |

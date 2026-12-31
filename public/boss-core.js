@@ -16,6 +16,12 @@ const CYCLE_DURATION = ENTRY_DURATION + BATTLE_DURATION + WAIT_DURATION;
 // Respostas de /api/time mais lentas que isso não substituem uma referência já obtida.
 const MAX_ROUND_TRIP = 5000;
 
+// Opção "até a entrada abrir" ou "até a batalha começar", escolhida no Boss Watch e usada também na home.
+const TIMER_STORE = "veldrass-boss-timer-v1";
+function storedTimerMode() {
+  try { return localStorage.getItem(TIMER_STORE) === "battle" ? "battle" : "entry"; } catch { return "entry"; } // sem armazenamento
+}
+
 // O que fazer quando há o que redesenhar e quando a consulta do horário falha.
 const clockHandlers = {
   update() {},
