@@ -34,7 +34,8 @@ test('páginas: todo index.html de public/ sai do gerador', () => {
 test('páginas: trocar um link do menu na fonte troca nas 6 páginas', () => {
   const [primeiro, ...resto] = SITE.menu;
   const mudadas = montar({ ...SITE, menu: [{ ...primeiro, rota: '/outra/', rotulo: 'Outro nome' }, ...resto] });
-  const comLinkNovo = [...mudadas].filter(([, html]) => html.includes('<a href="/outra/">Outro nome</a>')).map(([arquivo]) => arquivo);
+  const novo = /<a href="\/outra\/" aria-label="Outro nome">.*<span class="longo">Outro nome<\/span>/;
+  const comLinkNovo = [...mudadas].filter(([, html]) => novo.test(html)).map(([arquivo]) => arquivo);
   assert.equal(comLinkNovo.length, 6);
   assert.deepEqual(comLinkNovo, [...paginas.keys()]);
   for (const arquivo of comLinkNovo) assert.ok(!mudadas.get(arquivo).includes(`<a href="${primeiro.rota}"`), `${arquivo}: sobrou o link antigo`);
@@ -42,10 +43,47 @@ test('páginas: trocar um link do menu na fonte troca nas 6 páginas', () => {
 
 test('páginas: o menu marca só a página atual', () => {
   for (const { nome, rota } of SITE.paginas) {
-    const marcados = [...paginas.get(`public${rota}index.html`).matchAll(/<a href="([^"]*)" aria-current="page">/g)].map((match) => match[1]);
+    const marcados = [...paginas.get(`public${rota}index.html`).matchAll(/<a href="([^"]*)" aria-current="page"/g)].map((match) => match[1]);
     // A home não é item do menu: nela nada fica marcado.
     assert.deepEqual(marcados, SITE.menu.some((item) => item.rota === rota) ? [rota] : [], nome);
   }
+});
+
+// Os links do menu de uma página, desmontados. Um link fora deste formato não entra na lista.
+const LINK_DO_MENU = /<a href="([^"]*)"(?: aria-current="page")? aria-label="([^"]*)"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">(.*?)<\/svg><span class="longo">([^<]*)<\/span><span class="curto">([^<]*)<\/span><\/a>/g;
+const menuDe = (html) => {
+  const navs = [...html.matchAll(/<nav class="site-nav" aria-label="Ferramentas">([\s\S]*?)<\/nav>/g)];
+  assert.equal(navs.length, 1, 'a página tem um menu, e só um');
+  assert.equal(navs[0][1].split('<a ').length - 1, SITE.menu.length, 'links no menu');
+  return [...navs[0][1].matchAll(LINK_DO_MENU)].map(([, rota, nome, icone, rotulo, curto]) => ({ rota, nome, icone, rotulo, curto }));
+};
+
+test('páginas: cada link do menu tem ícone, os dois nomes e o nome completo para o leitor de tela', () => {
+  const esperado = SITE.menu.map(({ rota, rotulo, curto, icone }) => ({ rota, nome: rotulo, icone, rotulo, curto }));
+  for (const [arquivo, html] of paginas) assert.deepEqual(menuDe(html), esperado, arquivo);
+});
+
+// Quem usa comando de voz diz o nome que está vendo: ele precisa estar dentro do nome que o navegador conhece.
+test('páginas: o nome curto de cada ferramenta está dentro do nome completo', () => {
+  for (const { rotulo, curto } of SITE.menu) {
+    assert.ok(curto && rotulo.toLowerCase().includes(curto.toLowerCase()), `"${curto}" não está em "${rotulo}"`);
+  }
+});
+
+// Cartões da home: para onde cada um leva e o que desenha.
+const cartoesDe = (html) => [...html.matchAll(/<svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true">(.*?)<\/svg>[\s\S]*?<a class="tool-link" href="([^"]*)">/g)]
+  .map(([, icone, rota]) => ({ rota, icone }));
+
+test('páginas: o cartão da home desenha o mesmo ícone do menu', () => {
+  assert.deepEqual(cartoesDe(lerTexto('public/index.html')), SITE.menu.map(({ rota, icone }) => ({ rota, icone })));
+});
+
+test('páginas: trocar um ícone na fonte troca no menu das 6 páginas e no cartão da home', () => {
+  const [primeiro, ...resto] = SITE.menu;
+  const icone = '<path d="M1 1h22" />';
+  const mudadas = montar({ ...SITE, menu: [{ ...primeiro, icone }, ...resto] });
+  for (const [arquivo, html] of mudadas) assert.equal(menuDe(html)[0].icone, icone, arquivo);
+  assert.equal(cartoesDe(mudadas.get('public/index.html'))[0].icone, icone);
 });
 
 test('páginas: os links internos apontam para algo que existe', () => {

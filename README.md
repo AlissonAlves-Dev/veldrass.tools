@@ -39,7 +39,7 @@ Os seis `public/**/index.html` são **gerados**: não os edite à mão. Mude a f
 
 | Para mudar | Edite |
 | --- | --- |
-| Um link ou nome do menu; título, descrição, CSS e scripts de uma página | `paginas/site.mjs` |
+| Um link, nome (o completo e o curto) ou ícone do menu, que os cartões da home também usam; título, descrição, CSS e scripts de uma página | `paginas/site.mjs` |
 | O `<head>`, o topo ou a estrutura comum | `paginas/modelo.html` |
 | O rodapé | `paginas/rodape.html` |
 | Quais páginas mostram a data dos dados do jogo | `dadosDoJogo` em `paginas/site.mjs` |
@@ -135,7 +135,7 @@ Depois rode `npm run paginas` e `npm test`. Para só saber se o jogo mudou, sem 
 | `ferramentas/gerar-sw.mjs` | Gera a lista e a versão do [cache offline](#cache-offline) no `public/sw.js` |
 | `ferramentas/gerar-dados.mjs`, `ferramentas/phpparse.mjs` | Geram os [dados do jogo](#dados-do-jogo); o segundo lê os arrays em PHP como texto |
 | `paginas/dados-jogo.json` | De qual versão do código do jogo os dados vieram (escrito pelo gerador) |
-| `ferramentas/comparar-visual.mjs` | Prova que uma mudança de CSS não alterou o visual: compara `main` com a pasta atual (estilo calculado e captura das 6 páginas em 5 larguras). Precisa do Chrome; rode `node ferramentas/comparar-visual.mjs` e abra o relatório indicado no fim |
+| `ferramentas/comparar-visual.mjs` | Prova que uma mudança de CSS não alterou o visual: compara `main` com a pasta atual (estilo calculado e captura das 6 páginas em 6 larguras). Precisa do Chrome; rode `node ferramentas/comparar-visual.mjs` e abra o relatório indicado no fim. Quando a mudança só acrescenta marcação escondida, `--ignorar "<seletor>"` tira esses elementos da leitura de estilo e do hover e foco forçados, e a captura continua valendo |
 | `vercel.json` | Rotas das ferramentas e cabeçalhos de segurança |
 | `package.json` | Comandos `npm start`, `npm test`, `npm run paginas` e `npm run dados` |
 | `.github/workflows/ci.yml` | Roda `npm test` no GitHub Actions em cada PR e push na `main`, ou manualmente pela aba Actions |

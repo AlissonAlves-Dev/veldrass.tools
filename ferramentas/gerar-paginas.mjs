@@ -44,8 +44,13 @@ function montarPagina(site, pagina, data) {
   const trecho = (tipo) => (trechos.includes(tipo) ? lerTexto(`paginas/conteudo/${nome}.${tipo}.html`) : '');
   // No topo, cada bloco opcional leva junto a linha em branco que o separa do anterior.
   const separado = (bloco) => (bloco ? '\n' + bloco : '');
+  // Cada link leva o ícone e os dois nomes; o CSS escolhe o que aparece em cada largura.
   const links = site.menu.map((item) =>
-    `          <a href="${item.rota}"${item.rota === rota ? ' aria-current="page"' : ''}>${escapar(item.rotulo)}</a>\n`);
+    `          <a href="${item.rota}"${item.rota === rota ? ' aria-current="page"' : ''} aria-label="${escapar(item.rotulo)}">` +
+    `<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">${item.icone}</svg>` +
+    `<span class="longo">${escapar(item.rotulo)}</span><span class="curto">${escapar(item.curto)}</span></a>\n`);
+  // O mesmo desenho vai para quem pedir {{icone_<nome>}} no miolo (os cartões da home).
+  const icones = Object.fromEntries(site.menu.map((item) => [`icone_${item.nome}`, item.icone]));
 
   return preencher(lerTexto('paginas/modelo.html'), {
     titulo: escapar(titulo),
@@ -57,7 +62,7 @@ function montarPagina(site, pagina, data) {
     marcaLema: escapar(marca.lema),
     menu: separado(`        <nav class="site-nav" aria-label="Ferramentas">\n${links.join('')}        </nav>\n`),
     relogio: separado(trecho('relogio')),
-    conteudo: lerTexto(`paginas/conteudo/${nome}.html`),
+    conteudo: preencher(lerTexto(`paginas/conteudo/${nome}.html`), icones),
     rodape: preencher(lerTexto('paginas/rodape.html'), { nota: notaDoRodape(nome, trecho('nota'), dadosDoJogo, data), ferramenta }),
     aviso: trecho('aviso'),
     scripts: scripts.map((src) => `    <script src="${src}" defer></script>\n`).join('')

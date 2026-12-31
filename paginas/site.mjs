@@ -5,12 +5,30 @@ export const SITE = {
   base: 'https://veldrass-tools.vercel.app',
 
   // Menu das ferramentas: um lugar só para todas as páginas.
+  // nome: a ferramenta; o cartão da home pede o desenho dela com {{icone_<nome>}}.
+  // curto: o nome na barra do celular; tem de estar dentro do rotulo, que é o que o leitor de tela fala.
+  // icone: o miolo de um SVG de 24x24, só com traço.
   menu: [
-    { rota: '/watch/', rotulo: 'Boss Watch' },
-    { rota: '/calculadora/', rotulo: 'Calculadora de farm' },
-    { rota: '/pets/', rotulo: 'Comparar pets' },
-    { rota: '/forja/', rotulo: 'Evoluir a forja' },
-    { rota: '/pontos/', rotulo: 'Dicas de pontos' }
+    {
+      nome: 'watch', rota: '/watch/', rotulo: 'Boss Watch', curto: 'Boss',
+      icone: '<path d="M6 3h12M6 21h12M7 3v3a5 5 0 0 0 10 0V3M7 21v-3a5 5 0 0 1 10 0v3" />'
+    },
+    {
+      nome: 'calculadora', rota: '/calculadora/', rotulo: 'Calculadora de farm', curto: 'Farm',
+      icone: '<path d="M4 4v16h16M8 16v-4M12 16V8M16 16V9" />'
+    },
+    {
+      nome: 'pets', rota: '/pets/', rotulo: 'Comparar pets', curto: 'Pets',
+      icone: '<circle cx="5.5" cy="11" r="1.8" /><circle cx="9" cy="6" r="1.8" /><circle cx="15" cy="6" r="1.8" /><circle cx="18.5" cy="11" r="1.8" /><path d="M12 11c-2.5 0-5 3.5-5 6 0 3 3 2 5 1.5 2 .5 5 1.5 5-1.5 0-2.5-2.5-6-5-6Z" />'
+    },
+    {
+      nome: 'forja', rota: '/forja/', rotulo: 'Evoluir a forja', curto: 'Forja',
+      icone: '<path d="M8 6h13v2c0 2-3 3.5-6 3.5V16h2v3H8v-3h2v-4.5C6.5 11.5 4 9.5 3 7h5Z" />'
+    },
+    {
+      nome: 'pontos', rota: '/pontos/', rotulo: 'Dicas de pontos', curto: 'Pontos',
+      icone: '<circle cx="12" cy="12" r="8.5" /><circle cx="12" cy="12" r="4.5" /><circle cx="12" cy="12" r="0.8" />'
+    }
   ],
 
   // Marca do topo; cada página pode trocar o que precisar.

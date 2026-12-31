@@ -1,7 +1,10 @@
 // Compara o visual de duas versões de public/: o estilo calculado de cada elemento e a captura da página inteira.
-// Uso: node ferramentas/comparar-visual.mjs [--antes main] [--depois public] [--saida pasta] [--so calc]
+// Uso: node ferramentas/comparar-visual.mjs [--antes main] [--depois public] [--saida pasta] [--so calc] [--ignorar seletor]
 // --antes e --depois aceitam uma pasta ou uma referência do git. Precisa do Chrome instalado (ou CHROME=caminho).
 // Sai com código 1 se houver diferença. O relatório com as capturas lado a lado fica em <saida>/comparacao.html.
+// --ignorar: para marcação nova que ainda não aparece. Os elementos do seletor, e o que há dentro deles, ficam fora
+// da leitura de estilo e do hover e foco forçados (um <span> não recebe foco, e forçado ele ganharia contorno);
+// a captura da página continua valendo, então o que aparecer na tela ainda é apontado.
 import { spawn, execFileSync } from 'node:child_process';
 import { createServer } from 'node:http';
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
@@ -14,7 +17,8 @@ const raiz = fileURLToPath(new URL('../', import.meta.url));
 const arg = (nome, padrao) => { const i = process.argv.indexOf('--' + nome); return i > 0 ? process.argv[i + 1] : padrao; };
 const temp = mkdtempSync(join(tmpdir(), 'visual-'));
 const saida = resolve(arg('saida', join(tmpdir(), 'veldrass-visual')));
-const LARGURAS = [1280, 900, 700, 500, 360];
+const LARGURAS = [1280, 900, 761, 700, 500, 360]; // 761 e 700 cercam o corte de 760 px do CSS
+const IGNORAR = arg('ignorar', '');
 const espera = (ms) => new Promise((r) => setTimeout(r, ms));
 
 // ---------- as duas versões ----------
@@ -121,6 +125,8 @@ const preparoFixo = (agora, dados) => `(() => {
 // ---------- estilo calculado de cada elemento ----------
 const ESTILOS = `(() => {
   const saida = [];
+  const ignorar = ${JSON.stringify(IGNORAR)};
+  let ignorados = 0;
   const nome = (e) => e.tagName.toLowerCase() + (e.id ? '#' + e.id : '') + [...e.classList].map((c) => '.' + c).join('');
   const ler = (e, pseudo) => {
     const s = getComputedStyle(e, pseudo);
@@ -129,6 +135,7 @@ const ESTILOS = `(() => {
     return t;
   };
   const andar = (e, caminho) => {
+    if (ignorar && e.matches(ignorar)) { ignorados++; return; }
     const r = e.getBoundingClientRect();
     let estilo = ler(e);
     // Posição na grade só tem efeito quando o pai é uma grade; fora dela não é diferença visual.
@@ -140,7 +147,7 @@ const ESTILOS = `(() => {
     [...e.children].forEach((f, i) => { if (!['SCRIPT', 'STYLE'].includes(f.tagName)) andar(f, caminho + ' > ' + nome(f) + ':' + i); });
   };
   andar(document.body, 'body');
-  return saida;
+  return { saida, ignorados };
 })()`;
 
 // Seletores das folhas de estilo que acharam algum elemento: o resto a comparação não cobre.
@@ -257,14 +264,14 @@ async function fotografar(pagina, largura) {
   await espera(120);
   // Transição pela metade daria diferença falsa: leva todas ao fim antes de ler.
   await pagina.rodar('document.getAnimations().forEach((a) => a.finish())');
-  const estilos = await pagina.rodar(ESTILOS);
+  const { saida: estilos, ignorados } = await pagina.rodar(ESTILOS);
   const { cssContentSize: t } = await pagina.enviar('Page.getLayoutMetrics');
   // Janela na altura da página, em vez de "capturar além da tela": assim o Chrome desenha também o cabeçalho fixo das tabelas.
   await pagina.enviar('Emulation.setDeviceMetricsOverride', { width: largura, height: Math.ceil(t.height), deviceScaleFactor: 1, mobile: largura <= 500 });
   await pagina.rodar('new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))');
   await pagina.rodar('document.getAnimations().forEach((a) => a.finish())');
   const { data } = await pagina.enviar('Page.captureScreenshot', { format: 'png' });
-  return { estilos, png: data };
+  return { estilos, ignorados, png: data };
 }
 
 async function percorrer(versao, cenario, cobertura) {
@@ -305,7 +312,7 @@ async function percorrer(versao, cenario, cobertura) {
   await pagina.enviar('DOM.enable');
   await pagina.enviar('CSS.enable');
   const { root } = await pagina.enviar('DOM.getDocument', { depth: -1 });
-  const { nodeIds } = await pagina.enviar('DOM.querySelectorAll', { nodeId: root.nodeId, selector: 'body *:not(script)' });
+  const { nodeIds } = await pagina.enviar('DOM.querySelectorAll', { nodeId: root.nodeId, selector: 'body *:not(script)' + (IGNORAR ? `:not(:is(${IGNORAR}), :is(${IGNORAR}) *)` : '') });
   await Promise.all(nodeIds.map((nodeId) => pagina.enviar('CSS.forcePseudoState', { nodeId, forcedPseudoClasses: ['hover', 'focus', 'focus-visible'] })));
   await todas('-hover-foco');
   await pagina.fechar();
@@ -357,7 +364,7 @@ try {
       const depois = await percorrer('depois', cenario, cobertura);
       const r = {};
       for (const chave of Object.keys(antes)) {
-        r[chave] = { antes, depois, estilos: diferencasDeEstilo(antes[chave].estilos, depois[chave].estilos), pixels: await pixelsDiferentes(antes[chave].png, depois[chave].png) };
+        r[chave] = { antes, depois, estilos: diferencasDeEstilo(antes[chave].estilos, depois[chave].estilos), ignorados: [antes[chave].ignorados, depois[chave].ignorados], pixels: await pixelsDiferentes(antes[chave].png, depois[chave].png) };
       }
       return r;
     };
@@ -369,10 +376,10 @@ try {
       const refeito = await comparar();
       for (const chave of soPixel()) if (refeito[chave].pixels === 0 && !refeito[chave].estilos.length) { feito[chave] = refeito[chave]; repetidas.push(`${cenario.nome}-${chave}`); }
     }
-    for (const [chave, { antes, depois, estilos, pixels }] of Object.entries(feito)) {
+    for (const [chave, { antes, depois, estilos, ignorados, pixels }] of Object.entries(feito)) {
       const nome = `${cenario.nome}-${chave}`;
       for (const [v, f] of [['antes', antes], ['depois', depois]]) writeFileSync(join(saida, `${nome}-${v}.png`), Buffer.from(f[chave].png, 'base64'));
-      resultados.push({ cenario: cenario.nome, pagina: new URL(cenario.url, origem).pathname, chave, nome, estilos, pixels, elementos: antes[chave].estilos.length });
+      resultados.push({ cenario: cenario.nome, pagina: new URL(cenario.url, origem).pathname, chave, nome, estilos, pixels, ignorados, elementos: antes[chave].estilos.length });
     }
     const ruins = resultados.filter((r) => r.cenario === cenario.nome && (r.pixels !== 0 || r.estilos.length));
     console.log(`${cenario.nome.padEnd(24)} ${ruins.length ? 'DIFERENTE em ' + ruins.map((r) => r.chave).join(', ') : 'igual'}`);
@@ -387,17 +394,20 @@ try {
 const ruins = resultados.filter((r) => r.pixels !== 0 || r.estilos.length);
 const semElemento = [...cobertura.tudo].filter((s) => !cobertura.achados.has(s));
 const esc = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+const somaIgnorados = (i) => resultados.reduce((n, r) => n + r.ignorados[i], 0);
+const fora = IGNORAR ? `Fora da leitura de estilo (--ignorar "${IGNORAR}"): ${somaIgnorados(0)} elementos no antes e ${somaIgnorados(1)} no depois.` : '';
 writeFileSync(join(saida, 'comparacao.html'), `<!doctype html><meta charset="utf-8"><title>Antes e depois</title>
 <style>body{font:14px system-ui;margin:20px;background:#222;color:#eee}a{color:#f1d18a}.par{display:flex;gap:12px;align-items:flex-start}.par figure{margin:0;flex:1;min-width:0}img{max-width:100%;border:1px solid #555}
 .sobre{display:grid}.sobre img{grid-area:1/1}.sobre img+img{mix-blend-mode:difference}summary{cursor:pointer;padding:4px 0}.ruim{color:#ef6a62}</style>
 <h1>${ruins.length ? ruins.length + ' comparações com diferença' : 'Nenhuma diferença'} em ${resultados.length}</h1>
-<p>Na terceira imagem, preto quer dizer igual.</p>
+<p>Na terceira imagem, preto quer dizer igual. ${esc(fora)}</p>
 ${resultados.map((r) => `<details${r.pixels !== 0 || r.estilos.length ? ' open' : ''}><summary class="${r.pixels !== 0 || r.estilos.length ? 'ruim' : ''}">${r.pagina} · ${r.cenario} · ${r.chave} · pixels diferentes: ${r.pixels} · estilos diferentes: ${r.estilos.length}</summary>
 <pre>${esc(r.estilos.slice(0, 20).join('\n'))}</pre><div class="par"><figure><figcaption>antes</figcaption><img loading="lazy" src="${r.nome}-antes.png"></figure><figure><figcaption>depois</figcaption><img loading="lazy" src="${r.nome}-depois.png"></figure>
 <figure><figcaption>diferença</figcaption><div class="sobre"><img loading="lazy" src="${r.nome}-antes.png"><img loading="lazy" src="${r.nome}-depois.png"></div></figure></div></details>`).join('\n')}`);
 
 console.log(`\n${resultados.length} comparações (${new Set(resultados.map((r) => r.pagina)).size} páginas, ${CENARIOS.length} estados, larguras ${LARGURAS.join('/')}), ${resultados.reduce((n, r) => n + r.elementos, 0)} estilos de elemento lidos.`);
 console.log(`Com diferença: ${ruins.length}.`);
+if (fora) console.log(fora);
 console.log(`Refeitas por falha de desenho (iguais na segunda vez): ${repetidas.length}${repetidas.length ? ' — ' + repetidas.join(', ') : ''}.`);
 for (const r of ruins.slice(0, 8)) console.log(`- ${r.nome}: pixels ${r.pixels}; ${r.estilos.length} estilos; ${r.estilos.slice(0, 2).join(' | ')}`);
 console.log(`Seletores sem nenhum elemento em nenhum estado (não cobertos): ${semElemento.length}${semElemento.length ? '\n  ' + semElemento.join('\n  ') : ''}`);
