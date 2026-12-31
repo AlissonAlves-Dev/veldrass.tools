@@ -3,13 +3,11 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
 
-// Extrai apenas funções puras, sem depender do navegador nem instalar bibliotecas.
-const source = readFileSync(new URL('./public/app.js', import.meta.url), 'utf8');
+// Carrega o núcleo, sem depender do navegador nem instalar bibliotecas.
+const core = readFileSync(new URL('./public/boss-core.js', import.meta.url), 'utf8');
 const data = readFileSync(new URL('./public/bosses.js', import.meta.url), 'utf8');
-const constants = source.slice(0, source.indexOf('const dateFormatter'));
-const logic = source.slice(source.indexOf('function positiveModulo'), source.indexOf('function locationIcon'));
 const { bosses, getBossState, pickFeatured, cycle, viewState } = runInNewContext(
-  data + constants + logic + ';({ bosses, getBossState, pickFeatured, cycle: CYCLE_DURATION, viewState });'
+  data + core + ';({ bosses, getBossState, pickFeatured, cycle: CYCLE_DURATION, viewState });'
 );
 const statesAt = (nowMs) => bosses.map((boss) => ({ boss, state: getBossState(boss, nowMs) }));
 

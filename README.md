@@ -99,7 +99,8 @@ Depois rode `npm run paginas` e `npm test`. Para só saber se o jogo mudou, sem 
 | `public/styles.css` | Tema e componentes compartilhados por todas as páginas |
 | `public/ferramentas.css` | Estilo que calculadora, pets, forja e pontos dividem; o que é de uma só fica no CSS da pasta dela |
 | `public/watch/index.html` | Página do Boss Watch |
-| `public/app.js` | Ciclos, sincronização do horário e renderização do Boss Watch |
+| `public/app.js` | Tela do Boss Watch: cards, painel principal e cronômetro |
+| `public/boss-core.js` | Ciclo dos bosses, escolha do destaque e relógio sincronizado com o servidor (sem tela, coberto por teste) |
 | `public/bosses.js` | Nomes, níveis, locais e horários de referência dos bosses |
 | `public/alerts.js` | Alertas de boss: escolha, aviso, som, notificação e inscrição no servidor de push |
 | `public/alerts-tick.js` | Relógio em um worker, para os alertas atrasarem menos com a aba em segundo plano |
