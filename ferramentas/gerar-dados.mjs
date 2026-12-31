@@ -76,6 +76,35 @@ export function lerDoRepo(repo) {
   return { textos, commit, data: dia(quando) };
 }
 
+// ---------- nomes em português ----------
+// Conteúdo do objeto `chave: { ... }` do i18n.ts. Havendo mais de um, vale o menos recuado.
+function dentroDe(texto, chave) {
+  const [achado] = [...texto.matchAll(new RegExp(`^( *)'?${chave}'?: \\{\n`, 'gm'))].sort((a, b) => a[1].length - b[1].length);
+  if (!achado) throw new Error(`${FONTES.i18n}: não achei o bloco "${chave}"`);
+  const resto = texto.slice(achado.index + achado[0].length);
+  return resto.slice(0, resto.search(new RegExp(`^${achado[1]}\\}`, 'm')));
+}
+// Os nomes que o próprio jogo mostra. Só o bloco pt-BR é lido: sem tradução não há nome, nunca cai para o inglês.
+export function nomesPt(i18n) {
+  const pt = dentroDe(i18n, 'pt-BR'), cacada = dentroDe(pt, 'hunt');
+  const blocos = { item: dentroDe(dentroDe(pt, 'inventoryUi'), 'items'), monstro: dentroDe(cacada, 'monsters'), 'caçada': dentroDe(cacada, 'names') };
+  return (tipo, chave) => {
+    // Aceita `chave: 'Nome'` e `chave: { name: 'Nome', ... }`, com aspas simples ou duplas.
+    const achado = blocos[tipo].match(new RegExp(`^ *${chave}:\\s*(?:\\{\\s*name:\\s*)?(['"])((?:\\\\.|(?!\\1)[^\\\\\\n])*)\\1`, 'm'));
+    return achado?.[2].replace(/\\(.)/g, '$1');
+  };
+}
+// As tabelas NAMES, HUNTNAMES e ITEMNAMES da calculadora. Sem nome no jogo, a chave fica sem valor e a validação recusa.
+function nomesDaCalculadora(DATA, nome) {
+  const tabelaDe = (tipo, chaves) => Object.fromEntries(chaves.map((chave) => [chave, nome(tipo, chave)]));
+  return {
+    NAMES: tabelaDe('monstro', Object.keys(DATA.monsters)),
+    HUNTNAMES: tabelaDe('caçada', Object.keys(DATA.hunts)),
+    ITEMNAMES: tabelaDe('item', dropsDe(DATA))
+  };
+}
+const dropsDe = (DATA) => [...new Set(Object.values(DATA.monsters).flatMap((m) => (m.drops ?? []).map((d) => d.key)))];
+
 // ---------- calculadora: caçadas e monstros ----------
 function item(g, chave, onde) {
   const achado = g.items?.[chave];
@@ -137,11 +166,11 @@ export function extrairForja(g, i18n, env) {
   // ForgeService usa config('game.activities.max_duration_hours'): o servidor define ACTIVITY_MAX_HOURS, como no .env.example.
   const horas = Number(env.match(/^ACTIVITY_MAX_HOURS=(\d+)/m)?.[1]);
   if (!horas) throw new Error(`${FONTES.env}: não achei ACTIVITY_MAX_HOURS`);
-  // Nomes em português do próprio jogo (bloco pt-BR: o último que define cada item).
+  const nome = nomesPt(i18n);
   const ptNome = (k) => {
-    const achados = [...i18n.matchAll(new RegExp('^\\s*' + k + ": \\{ name: '((?:[^'\\\\]|\\\\.)*)'", 'gm'))];
-    if (!achados.length) throw new Error('item sem nome em português no jogo: ' + k);
-    return achados.at(-1)[1].replace(/\\'/g, "'");
+    const achado = nome('item', k);
+    if (!achado) throw new Error('item sem nome em português no jogo: ' + k);
+    return achado;
   };
   const METAIS = ['copper', 'iron', 'silver', 'platinum', 'cobalt', 'mithril', 'adamantine', 'darksteel', 'demonsteel', 'voidsteel', 'gold'];
   const metais = Object.fromEntries(METAIS.map((m) => [m, ptNome(m + '_ore').replace(/^Minério de /, '')]));
@@ -180,7 +209,7 @@ export function extrairForja(g, i18n, env) {
 
 // ---------- validação do formato ----------
 // Recebe os dados prontos (gerados agora ou lidos dos arquivos) e devolve a lista de problemas.
-export function validar({ DATA, NAMES, BOSS_BATTLE_SEC, BOSSES, FOODS, FORJA }) {
+export function validar({ DATA, NAMES, HUNTNAMES, ITEMNAMES, BOSS_BATTLE_SEC, BOSSES, FOODS, FORJA }) {
   const erros = [];
   const numero = (onde, v, max = Infinity) => {
     if (typeof v !== 'number' || !Number.isFinite(v)) erros.push(`${onde}: número ausente ou inválido (${v})`);
@@ -188,7 +217,16 @@ export function validar({ DATA, NAMES, BOSS_BATTLE_SEC, BOSSES, FOODS, FORJA }) 
     else if (v > max) erros.push(`${onde}: ${v} passa de ${max}`);
   };
   const chance = (onde, v) => numero(onde, v, 1);
-  const texto = (onde, v) => { if (typeof v !== 'string' || !v.trim()) erros.push(`${onde}: sem nome`); };
+  // Os nomes vão para o HTML das páginas como estão.
+  const texto = (onde, v) => {
+    if (typeof v !== 'string' || !v.trim()) erros.push(`${onde}: sem nome`);
+    else if (/[<>]/.test(v)) erros.push(`${onde}: nome com < ou > (${v})`);
+  };
+  const traduzido = (onde, chave, v) => {
+    if (!v) erros.push(`${onde}: sem nome em português no jogo`);
+    else texto(onde, v);
+    if (v === chave) erros.push(`${onde}: o nome é o interno`);
+  };
   const contar = (nome, objeto, esperado) => {
     const n = Object.keys(objeto ?? {}).length;
     if (n !== esperado) erros.push(`${nome}: ${n}, esperado ${esperado}`);
@@ -201,6 +239,7 @@ export function validar({ DATA, NAMES, BOSS_BATTLE_SEC, BOSSES, FOODS, FORJA }) 
 
   for (const [k, h] of Object.entries(DATA.hunts)) {
     texto(`caçada ${k}`, h.name);
+    traduzido(`caçada ${k}`, k, HUNTNAMES?.[k]);
     numero(`caçada ${k} huntXp`, h.huntXp);
     if ('minHunting' in h) numero(`caçada ${k} minHunting`, h.minHunting);
     if (!Object.keys(h.weights ?? {}).length) erros.push(`caçada ${k}: sem monstros`);
@@ -210,7 +249,7 @@ export function validar({ DATA, NAMES, BOSS_BATTLE_SEC, BOSSES, FOODS, FORJA }) 
     }
   }
   for (const [k, m] of Object.entries(DATA.monsters)) {
-    texto(`monstro ${k}`, NAMES[k]);
+    traduzido(`monstro ${k}`, k, NAMES?.[k]);
     for (const campo of ['level', 'hp', 'attack', 'xp']) numero(`monstro ${k} ${campo}`, m[campo]);
     if ('poison' in m) numero(`monstro ${k} poison`, m.poison);
     chance(`monstro ${k} chance de ouro`, m.gold?.chance);
@@ -223,6 +262,7 @@ export function validar({ DATA, NAMES, BOSS_BATTLE_SEC, BOSSES, FOODS, FORJA }) 
       numero(`monstro ${k} valor de ${d.key}`, d.value);
     }
   }
+  for (const k of dropsDe(DATA)) traduzido(`item ${k}`, k, ITEMNAMES?.[k]);
   numero('duração da batalha', BOSS_BATTLE_SEC);
   for (const [k, b] of Object.entries(BOSSES)) {
     texto(`boss ${k}`, b.name);
@@ -260,7 +300,7 @@ export function validar({ DATA, NAMES, BOSS_BATTLE_SEC, BOSSES, FOODS, FORJA }) 
 // Os dados como os arquivos os entregam ao navegador.
 export function avaliar(ler) {
   return {
-    ...avaliarJs(ler(DATA_JS), 'DATA, NAMES'),
+    ...avaliarJs(ler(DATA_JS), 'DATA, NAMES, HUNTNAMES, ITEMNAMES'),
     ...avaliarJs('const S = {}, deepFreeze = () => {};\n' + ler(BOSS_JS), 'BOSS_BATTLE_SEC, BOSSES, FOODS'),
     ...avaliarJs(ler(FORJA_JS), 'FORJA')
   };
@@ -281,12 +321,13 @@ export function montar(fontes, raiz = RAIZ) {
   const ler = lerDe(raiz);
   const g = parsePhp(fontes.textos.game);
   const DATA = extrairCalculadora(g);
+  const nomes = nomesDaCalculadora(DATA, nomesPt(fontes.textos.i18n));
   const boss = extrairBoss(g);
   const FORJA = extrairForja(g, fontes.textos.i18n, fontes.textos.env);
 
   const dataAtual = ler(DATA_JS), bossAtual = ler(BOSS_JS);
   const gerados = new Map([
-    [DATA_JS, trocarBloco(DATA_JS, dataAtual, ['const DATA = ' + JSON.stringify(DATA) + ';'])],
+    [DATA_JS, trocarBloco(DATA_JS, dataAtual, Object.entries({ DATA, ...nomes }).map(([nome, valor]) => `const ${nome} = ${JSON.stringify(valor)};`))],
     [BOSS_JS, trocarBloco(BOSS_JS, bossAtual, [
       `const BOSS_BATTLE_SEC = ${boss.BOSS_BATTLE_SEC}; // battle_duration_minutes = ${boss.BOSS_BATTLE_SEC / 60} para todos os bosses`,
       ...tabela('BOSSES', 'BOSS_NAMES', boss.BOSSES),
@@ -295,12 +336,11 @@ export function montar(fontes, raiz = RAIZ) {
     [FORJA_JS, `${CABECALHO_FORJA}\nconst FORJA = ${JSON.stringify(FORJA)};\n`]
   ]);
 
-  // Os nomes à mão ficam fora do bloco: depois dele no data.js, antes dele no boss.js.
-  const { NAMES } = avaliarJs(partes(DATA_JS, dataAtual).depois, 'NAMES');
+  // Os nomes dos bosses e das comidas são escritos à mão no boss.js, antes do bloco.
   const { BOSS_NAMES, FOOD_NAMES } = avaliarJs(partes(BOSS_JS, bossAtual).antes, 'BOSS_NAMES, FOOD_NAMES');
   const comNomes = (objetos, nomes) => Object.fromEntries(Object.entries(objetos).map(([k, v]) => [k, { name: nomes[k], ...v }]));
-  const erros = validar({ DATA, NAMES, BOSS_BATTLE_SEC: boss.BOSS_BATTLE_SEC, BOSSES: comNomes(boss.BOSSES, BOSS_NAMES), FOODS: comNomes(boss.FOODS, FOOD_NAMES), FORJA });
-  if (erros.length) throw new Error('Dados recusados (nomes em português: NAMES no data.js, BOSS_NAMES e FOOD_NAMES no boss.js):\n  ' + erros.join('\n  '));
+  const erros = validar({ DATA, ...nomes, BOSS_BATTLE_SEC: boss.BOSS_BATTLE_SEC, BOSSES: comNomes(boss.BOSSES, BOSS_NAMES), FOODS: comNomes(boss.FOODS, FOOD_NAMES), FORJA });
+  if (erros.length) throw new Error('Dados recusados (nomes de bosses e comidas são escritos à mão no boss.js; os outros vêm do jogo):\n  ' + erros.join('\n  '));
 
   const blocos = Object.fromEntries([...gerados].map(([arquivo, conteudo]) => [arquivo, hashGerado(arquivo, conteudo)]));
   gerados.set(META, JSON.stringify({ data: fontes.data, commit: fontes.commit, blocos }, null, 2) + '\n');
@@ -329,7 +369,7 @@ function comparar(antes, depois, caminho, saida) {
 export function conferir(fontes, raiz = RAIZ) {
   const ler = lerDe(raiz), gerados = montar(fontes, raiz), diferencas = [];
   const atual = avaliar(ler), novo = avaliar((arquivo) => gerados.get(arquivo));
-  for (const nome of ['DATA', 'BOSS_BATTLE_SEC', 'BOSSES', 'FOODS', 'FORJA']) comparar(atual[nome], novo[nome], nome, diferencas);
+  for (const nome of ['DATA', 'NAMES', 'HUNTNAMES', 'ITEMNAMES', 'BOSS_BATTLE_SEC', 'BOSSES', 'FOODS', 'FORJA']) comparar(atual[nome], novo[nome], nome, diferencas);
   if (!diferencas.length) {
     for (const arquivo of [DATA_JS, BOSS_JS, FORJA_JS]) {
       if (hashGerado(arquivo, ler(arquivo)) !== hashGerado(arquivo, gerados.get(arquivo))) diferencas.push(`${arquivo}: os valores conferem, mas o texto gerado difere (rode o gerador)`);

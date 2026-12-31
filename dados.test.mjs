@@ -10,7 +10,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import {
   BOSS_JS, DATA_JS, FORJA_JS, META, RAIZ,
-  avaliar, conferir, gerar, hashGerado, lerDaPasta, validar
+  avaliar, conferir, gerar, hashGerado, lerDaPasta, nomesPt, validar
 } from './ferramentas/gerar-dados.mjs';
 
 const lerEm = (raiz) => (arquivo) => readFileSync(join(raiz, arquivo), 'utf8').replace(/\r\n/g, '\n');
@@ -33,6 +33,15 @@ test('dados: os metadados dizem de qual versão do código do jogo eles são', (
   assert.match(meta.data, /^\d{4}-\d{2}-\d{2}$/);
   assert.match(meta.commit, /^[0-9a-f]{40}$/);
   assert.deepEqual(Object.keys(meta.blocos), [DATA_JS, BOSS_JS, FORJA_JS]);
+});
+
+test('dados: todo drop, monstro e caçada tem nome, diferente do interno', () => {
+  const { DATA, NAMES, HUNTNAMES, ITEMNAMES } = avaliar(ler);
+  const drops = [...new Set(Object.values(DATA.monsters).flatMap((m) => m.drops.map((d) => d.key)))];
+  for (const [tabela, chaves] of [[NAMES, Object.keys(DATA.monsters)], [HUNTNAMES, Object.keys(DATA.hunts)], [ITEMNAMES, drops]]) {
+    assert.deepEqual(Object.keys(tabela).sort(), [...chaves].sort());
+    for (const k of chaves) assert.ok(tabela[k] && tabela[k] !== k && !tabela[k].includes('_'), `${k}: ${tabela[k]}`);
+  }
 });
 
 // ---------- um jogo inventado ----------
@@ -81,25 +90,48 @@ const php = (v) => Array.isArray(v) ? `[${v.map(php).join(', ')}]`
   : v && typeof v === 'object' ? `[${Object.entries(v).map(([k, x]) => `'${k}' => ${php(x)}`).join(', ')}]`
     : typeof v === 'string' ? `'${v.replace(/[\\']/g, '\\$&')}'` : String(v);
 
-const i18n = [...METAIS.map((m) => `  ${m}_ore: { name: 'Minério de ${m}' },`),
-  ...['coal', 'copper_bar', 'copper_sword', 'forge_stone_axe'].map((k) => `  ${k}: { name: 'Nome de ${k}' },`)].join('\n');
+const cacadas = indices(8).map((i) => `cacada_${i}`);
+const itens = ['coisa', 'coal', 'copper_bar', 'copper_sword', 'forge_stone_axe'];
 
-const fontes = (jogo = jogoInventado(), reducao = 70) => ({
+// Como o i18n.ts do jogo: as mesmas chaves em inglês e em português. `sem` tira uma chave só do português.
+function i18nInventado({ sem, troca = {} } = {}) {
+  const idioma = (locale, nomeDe) => {
+    const linhas = (chaves, linha) => chaves.filter((k) => !(locale === 'pt-BR' && k === sem)).map((k) => linha(k, troca[k] ?? nomeDe(k)));
+    const simples = (chaves) => linhas(chaves, (k, v) => `        ${k}: '${v}',`);
+    return [
+      `  ${locale === 'en' ? 'en' : `'${locale}'`}: {`,
+      '    hunt: {',
+      '      names: {', ...simples(cacadas), '      },',
+      '      monsters: {', ...simples(monstros), '      },',
+      '    },',
+      '    inventoryUi: {',
+      '      items: {',
+      ...linhas([...METAIS.map((m) => `${m}_ore`), ...itens],
+        (k, v) => `        ${k}: { name: '${k.endsWith('_ore') ? `Minério de ${k.slice(0, -4)}` : v}' },`),
+      '      },',
+      '    },',
+      '  },'
+    ];
+  };
+  return ['const dictionaries = {', ...idioma('en', (k) => `Name of ${k}`), ...idioma('pt-BR', (k) => `Nome de ${k}`), '};', ''].join('\n');
+}
+
+const fontes = (jogo = jogoInventado(), reducao = 70, i18n = i18nInventado()) => ({
   textos: { game: `<?php return ${php(jogo)};`, pets: `<?php return ['damage_reduction_percent' => ${reducao}];`, i18n, env: 'ACTIVITY_MAX_HOURS=8\n' },
   commit: 'a'.repeat(40),
   data: '2030-01-02'
 });
 
-// Um projeto só com o que o gerador lê: os nomes à mão e os blocos vazios.
-function projeto(t, { semNome } = {}) {
+// Um projeto só com o que o gerador lê: os nomes de boss e comida à mão e os blocos vazios.
+function projeto(t) {
   const raiz = mkdtempSync(join(tmpdir(), 'dados-'));
   t.after(() => rmSync(raiz, { recursive: true, force: true }));
   const escrever = (arquivo, linhas) => {
     mkdirSync(dirname(join(raiz, arquivo)), { recursive: true });
     writeFileSync(join(raiz, arquivo), linhas.join('\n') + '\n');
   };
-  const nomes = (chaves) => JSON.stringify(Object.fromEntries(chaves.filter((k) => k !== semNome).map((k) => [k, `Nome de ${k}`])));
-  escrever(DATA_JS, ['// <gerado>', '// </gerado>', `const NAMES = ${nomes(monstros)};`]);
+  const nomes = (chaves) => JSON.stringify(Object.fromEntries(chaves.map((k) => [k, `Nome de ${k}`])));
+  escrever(DATA_JS, ['// <gerado>', '// </gerado>']);
   escrever(BOSS_JS, [`const BOSS_NAMES = ${nomes(indices(5).map((i) => `chefe_${i}`))};`, `const FOOD_NAMES = ${nomes(indices(13).map((i) => `comida_${i}`))};`,
     '// <gerado>', '// </gerado>', '[BOSSES, FOODS].forEach(deepFreeze);']);
   escrever('public/calculadora/calc-core.js', ['const PET_DAMAGE_REDUCTION_PERCENT = 70;']);
@@ -118,6 +150,9 @@ test('gerador: gera arquivos válidos, deixa fora as caçadas iniciais e rodar d
   assert.equal(dados.DATA.monsters.rato, undefined);
   assert.equal(dados.DATA.monsters.bicho_0_0.drops[0].value, 3);
   assert.equal(dados.DATA.hunts.cacada_7.minHunting, 5);
+  assert.equal(dados.NAMES.bicho_0_0, 'Nome de bicho_0_0');
+  assert.equal(dados.HUNTNAMES.cacada_0, 'Nome de cacada_0');
+  assert.deepEqual(dados.ITEMNAMES, { coisa: 'Nome de coisa' });
   assert.equal(Object.keys(dados.FOODS)[0], 'comida_11', 'comidas em ordem de cura');
   assert.equal(dados.BOSSES.chefe_2.effect.tipo, 'Veneno');
   assert.equal(dados.FORJA.sessaoMaxHoras, 8);
@@ -148,10 +183,40 @@ for (const [nome, [estragar, mensagem]] of Object.entries(defeitos)) {
   });
 }
 
-test('gerador: recusa monstro sem nome em português', (t) => {
-  const raiz = projeto(t, { semNome: 'bicho_3_1' });
-  assert.throws(() => gerar(fontes(), raiz), /monstro bicho_3_1: sem nome/);
+for (const [tipo, chave] of [['monstro', 'bicho_3_1'], ['caçada', 'cacada_2'], ['item', 'coisa']]) {
+  test(`gerador: recusa ${tipo} sem nome em português, mesmo com nome em inglês`, (t) => {
+    const raiz = projeto(t), antes = lerEm(raiz)(DATA_JS);
+    assert.throws(() => gerar(fontes(jogoInventado(), 70, i18nInventado({ sem: chave })), raiz), new RegExp(`${tipo} ${chave}: sem nome em português`));
+    assert.equal(lerEm(raiz)(DATA_JS), antes);
+    assert.ok(!existsSync(join(raiz, META)));
+  });
+}
+
+test('gerador: recusa nome com marcação HTML', (t) => {
+  const raiz = projeto(t);
+  assert.throws(() => gerar(fontes(jogoInventado(), 70, i18nInventado({ troca: { coisa: '<b>Coisa</b>' } })), raiz), /item coisa: nome com < ou >/);
   assert.ok(!existsSync(join(raiz, META)));
+});
+
+test('gerador: lê nomes com aspas, apóstrofo e quebrados em várias linhas', () => {
+  const nome = nomesPt([
+    "  'pt-BR': {", '    hunt: {', '      names: {', '        a: "Olho d\'Água",', '      },', '      monsters: {', "        b: 'D\\'Arc',", '      },', '    },',
+    '    inventoryUi: {', '      items: {', '        c: {', "          name: 'Nome comprido',", "          description: 'x',", '        },', '      },', '    },', '  },', ''
+  ].join('\n'));
+  assert.equal(nome('caçada', 'a'), "Olho d'Água");
+  assert.equal(nome('monstro', 'b'), "D'Arc");
+  assert.equal(nome('item', 'c'), 'Nome comprido');
+  assert.equal(nome('item', 'a'), undefined);
+});
+
+test('gerador: --conferir acusa nome de item, monstro e caçada que mudou no jogo', (t) => {
+  const raiz = projeto(t);
+  gerar(fontes(), raiz);
+  const i18n = i18nInventado({ troca: { coisa: 'Outra coisa', bicho_0_0: 'Outro bicho', cacada_0: 'Outra caçada' } });
+  const diferencas = conferir(fontes(jogoInventado(), 70, i18n), raiz).join('\n');
+  assert.match(diferencas, /ITEMNAMES\.coisa: aqui "Nome de coisa", no jogo "Outra coisa"/);
+  assert.match(diferencas, /NAMES\.bicho_0_0: aqui "Nome de bicho_0_0", no jogo "Outro bicho"/);
+  assert.match(diferencas, /HUNTNAMES\.cacada_0: aqui "Nome de cacada_0", no jogo "Outra caçada"/);
 });
 
 test('gerador: --conferir acusa valor mudado, regra do pet e bloco mexido, sem gravar', (t) => {
