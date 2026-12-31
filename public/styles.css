@@ -328,7 +328,8 @@ footer .footer-row {
 
 .toast.visible { opacity: 1; transform: translate(-50%, 0); }
 
-/* Navegação entre as ferramentas do site. Em telas estreitas quebra a linha entre os itens, não dentro deles. */
+/* Navegação entre as ferramentas do site. Sem espaço, quebra a linha entre os itens, não dentro deles.
+   No celular o mesmo menu vira a barra de baixo (no fim do arquivo). */
 .site-nav {
   display: flex;
   flex-wrap: wrap;
@@ -349,7 +350,7 @@ footer .footer-row {
   transition: color 160ms ease, border-color 160ms ease, background 160ms ease;
 }
 
-/* Ícone e nome curto de cada link são da barra do celular, que ainda não existe: ficam escondidos. */
+/* Ícone e nome curto de cada link só aparecem na barra do celular. */
 .site-nav svg, .site-nav .curto { display: none; }
 
 .site-nav a:hover { color: var(--ink); border-color: var(--line); }
@@ -394,7 +395,6 @@ footer .footer-row {
 @media (max-width: 760px) {
   .app-shell { width: min(100% - 22px, 620px); padding-top: 14px; }
   .topbar { flex-wrap: wrap; row-gap: 12px; margin-bottom: 16px; }
-  .site-nav { order: 3; width: 100%; margin: 0; }
   .clock span:not(.clock-dot) { display: none; }
   .command-panel { grid-template-columns: 1fr; gap: 20px; padding: 26px 20px; border-radius: 18px; }
   .hero-countdown { min-width: 0; text-align: left; }
@@ -408,7 +408,7 @@ footer .footer-row {
 }
 
 @media (max-width: 560px) {
-  /* Marca e relógio na mesma linha; o menu fica logo abaixo. */
+  /* Marca e relógio na mesma linha. */
   .topbar { gap: 10px 8px; }
   .brand { gap: 9px; min-width: 0; flex: 1 1 0; }
   .brand > span:last-child { min-width: 0; }
@@ -422,9 +422,8 @@ footer .footer-row {
   .command-panel { padding: 22px 18px; }
   .hero-countdown span { font-size: clamp(2rem, 11vw, 2.6rem); }
 
-  /* Links do rodapé e do menu mais fáceis de tocar. */
+  /* Links do rodapé mais fáceis de tocar. */
   footer a { display: inline-block; padding: 6px 2px; }
-  .site-nav a { padding: 10px 14px; }
 }
 
 @media (max-width: 430px) {
@@ -432,6 +431,72 @@ footer .footer-row {
   .boss-card { grid-template-columns: 1fr; gap: 14px; }
   .boss-timing { min-width: 0; text-align: left; }
   .progress-track { grid-column: 1; }
+}
+
+/* ---------- Barra de ferramentas no celular ----------
+   O menu do topo preso embaixo, em tela estreita e com o aparelho deitado.
+   --barra é a altura dela; rodapé, rolagem e aviso abrem espaço a partir desse número. */
+@media (max-width: 760px), (pointer: coarse) and (max-height: 500px) {
+  :root { --barra: 59px; --folga-barra: calc(var(--barra) + env(safe-area-inset-bottom)); }
+  html { scroll-padding-bottom: calc(var(--folga-barra) + 8px); }
+  .app-shell { padding-bottom: calc(var(--folga-barra) + 16px); }
+  .toast { bottom: calc(var(--folga-barra) + 12px); }
+
+  .site-nav {
+    position: fixed;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 9;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 0;
+    margin: 0;
+    padding: 0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+    border-top: 1px solid var(--line);
+    background: #101722;
+  }
+  .site-nav a {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    min-width: 0;
+    height: calc(var(--barra) - 1px); /* a linha de cima completa a altura */
+    padding: 0 2px;
+    border: 0;
+    border-radius: 0;
+    font-size: 0.72rem;
+    line-height: 1.2;
+  }
+  .site-nav a[aria-current="page"] { background: none; }
+  .site-nav a:focus-visible { outline-offset: -3px; } /* por fora, a borda da tela cortaria o contorno */
+  .site-nav svg {
+    display: block;
+    box-sizing: content-box;
+    padding: 2px 14px;
+    border-radius: 99px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .site-nav a[aria-current="page"] svg { background: rgba(214, 170, 85, 0.16); box-shadow: inset 0 0 0 1px rgba(214, 170, 85, 0.5); }
+  .site-nav .longo { display: none; }
+  .site-nav .curto { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+
+  /* Digitando, a barra sai para o teclado não dividir a tela com ela. */
+  body:has(textarea:focus) .site-nav,
+  body:has(input:focus:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [readonly])) .site-nav { display: none; }
+}
+
+/* Deitado sobra pouca altura: o ícone vai para o lado do nome. */
+@media (pointer: coarse) and (max-height: 500px) {
+  :root { --barra: 45px; }
+  .site-nav a { flex-direction: row; gap: 6px; }
+  .site-nav svg { padding: 2px 10px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
