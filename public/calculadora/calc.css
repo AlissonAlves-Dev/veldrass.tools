@@ -79,6 +79,29 @@ input[readonly] { opacity: 0.8; }
 .calc-grid .big.pos { color: var(--entry); }
 .calc-grid .big.neg { color: var(--battle); }
 
+/* Barras A x B do resumo. Quem vence tem barra cheia; o outro, listrada. O dourado continua sendo "ativo". */
+.duelo { margin-top: 14px; }
+.calc-grid .duelo h3 { margin: 0; color: var(--ink); font-family: inherit; font-size: 0.92rem; }
+.duelo h3 small { color: var(--muted); font-weight: 400; }
+.lado { margin-top: 8px; }
+.lado-t { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; color: var(--muted); font-size: 0.86rem; }
+.lado-t > span { min-width: 0; overflow-wrap: anywhere; }
+.lado-t em { margin-left: 2px; color: var(--gold-soft); font-size: 0.74rem; font-style: normal; }
+.lado-t b { color: var(--ink); font-size: 1.15rem; font-variant-numeric: tabular-nums; }
+.lado.venceu .lado-t > span, .lado.venceu .lado-t b { color: var(--entry); }
+.lado-t .nota, .lado-t .alerta { margin-left: 6px; font-weight: 800; white-space: nowrap; }
+.lado-t .alerta { color: #f5b7b2; }
+.trilho { position: relative; height: 12px; margin-top: 3px; }
+.barra { height: 100%; border: 1.5px solid #8595a5; border-radius: 0 4px 4px 0; background: repeating-linear-gradient(135deg, rgba(154, 168, 182, 0.45) 0 3px, transparent 3px 7px); }
+.venceu .barra { border-color: var(--entry); background: var(--entry); }
+.risco { position: absolute; top: -2px; bottom: -2px; width: 2px; background: #0b1119; box-shadow: 0 0 0 1px var(--ink); }
+.miudos { display: grid; gap: 6px; margin: 16px 0 0; font-size: 0.86rem; }
+.miudos > div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 12px; padding-top: 6px; border-top: 1px solid var(--line); }
+.miudos dt { color: var(--muted); }
+.miudos dd { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 2px 14px; margin: 0 0 0 auto; color: var(--muted); }
+.miudos dd b { color: var(--ink); font-variant-numeric: tabular-nums; }
+.miudos + table { margin-top: 14px; }
+
 /* Importar do jogo (importar.js). */
 #importbox { scroll-margin-top: 12px; }
 #importbox summary { min-height: 44px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }

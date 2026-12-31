@@ -7,7 +7,7 @@ import { runInNewContext } from 'node:vm';
 const read = (file) => readFileSync(new URL('./public/calculadora/' + file, import.meta.url), 'utf8');
 const c = runInNewContext(
   read('data.js') + read('calc-core.js') +
-  ';({ S, CLASSES, RULES, DATA, MARK, derive, simulate, metrics, earned, marksCost, marksWarnings, dmgAfterDef, countFoods, petFoodsOver, PETS, PET_BONUS, petBonusValues, petEffLevel, applyPet, petReducedDamage });'
+  ';({ S, CLASSES, RULES, DATA, MARK, derive, simulate, metrics, earned, marksCost, marksWarnings, dmgAfterDef, countFoods, petFoodsOver, PETS, PET_BONUS, petBonusValues, petEffLevel, applyPet, petReducedDamage, buildVerdict, barHighlights });'
 );
 
 // Mesma calibração da interface: ajusta a espera extra para o cenário A bater com os abates/h do painel.
@@ -224,4 +224,67 @@ test('sem calibração: melhorar o combate aumenta abates, XP e ouro por hora do
   c.S.atkSpeed = vel;
   assert.ok(rapido.killsH > base.killsH, 'abates/h ' + base.killsH + ' -> ' + rapido.killsH);
   assert.ok(rapido.xpH > base.xpH && rapido.totalGoldH > base.totalGoldH);
+});
+
+const xp = (xpH) => ({ xpH });
+const mortes = (deaths = 0) => ({ deaths });
+const veredito = (ativo, outro, fAtivo = mortes(), fOutro = mortes()) => c.buildVerdict(xp(ativo), xp(outro), fAtivo, fOutro);
+
+test('veredito: o percentual é sobre o build ativo e a margem de empate é 0,5%', () => {
+  assert.equal(veredito(1000, 1021).winner, 'test');
+  assert.ok(Math.abs(veredito(1000, 1021).diff - 2.1) < 1e-9);
+  assert.equal(veredito(1021, 1000).winner, 'now');
+  assert.ok(Math.abs(veredito(1021, 1000).diff - (-21 / 1021 * 100)) < 1e-9);
+  assert.equal(veredito(1000, 1005).winner, null);
+  assert.equal(veredito(1000, 995).winner, null);
+  assert.equal(veredito(1000, 1006).winner, 'test');
+  assert.equal(veredito(1000, 994).winner, 'now');
+});
+
+test('veredito: fica com o ativo quando o outro morre mais, mesmo rendendo mais', () => {
+  const v = veredito(1000, 1100, mortes(0.2), mortes(0.5));
+  assert.equal(v.winner, 'now');
+  assert.equal(v.dies, true);
+  // Até 0,1 morte por hora, ou até 0,1 acima do ativo, não pesa.
+  assert.equal(veredito(1000, 1100, mortes(0), mortes(0.1)).winner, 'test');
+  assert.equal(veredito(1000, 1100, mortes(0.4), mortes(0.5)).winner, 'test');
+  // Só o ativo morrendo não muda o veredito: é a regra de sempre.
+  assert.equal(veredito(1000, 1000, mortes(1), mortes(0)).winner, null);
+});
+
+const destaques = (act, ativo, outro, comidas, fA = mortes(), fB = mortes()) => {
+  const [a, b] = act === 'A' ? [ativo, outro] : [outro, ativo];
+  const f = { A: fA, B: fB };
+  const v = c.buildVerdict(xp(ativo), xp(outro), f[act], f[act === 'A' ? 'B' : 'A']);
+  return { ...c.barHighlights(act, v, { A: a, B: b }, comidas, f) };
+};
+
+test('barras: a de XP destaca o vencedor do veredito, com qualquer um dos dois ativo', () => {
+  const iguais = { A: 100, B: 100 };
+  assert.equal(destaques('A', 1000, 1021, iguais).xp, 'B');
+  assert.equal(destaques('B', 1000, 1021, iguais).xp, 'A');
+  assert.equal(destaques('A', 1021, 1000, iguais).xp, 'A');
+  assert.equal(destaques('B', 1021, 1000, iguais).xp, 'B');
+  assert.equal(destaques('A', 1000, 1004, iguais).xp, null);
+});
+
+test('barras: quem perde por morrer mais não é destacado, nem em XP nem em comidas', () => {
+  // B rende mais e come menos, mas morre mais: o veredito fica com o A, que tem a barra de XP menor.
+  assert.deepEqual(destaques('A', 1000, 1100, { A: 300, B: 250 }, mortes(0.2), mortes(1)), { xp: null, food: null });
+  // Se o A, que vence, também rende mais, ele é destacado nas duas.
+  assert.deepEqual(destaques('A', 1100, 1000, { A: 250, B: 300 }, mortes(0), mortes(1)), { xp: 'A', food: 'A' });
+});
+
+test('barras: em comidas vence quem gasta menos, e empate não destaca ninguém', () => {
+  assert.equal(destaques('A', 1000, 1021, { A: 241, B: 251 }).food, 'A');
+  assert.equal(destaques('A', 1000, 1000, { A: 251, B: 241 }).food, 'B');
+  assert.equal(destaques('A', 1000, 1000, { A: 241, B: 241 }).food, null);
+  // O ativo morrendo mais também não ganha o destaque das comidas.
+  assert.equal(destaques('A', 1000, 1000, { A: 200, B: 300 }, mortes(1), mortes(0)).food, null);
+});
+
+test('página: o resumo vem logo depois dos builds, antes da nota dos pontos', () => {
+  const pagina = readFileSync(new URL('./public/calculadora/index.html', import.meta.url), 'utf8');
+  const posicao = (id) => pagina.indexOf('id="' + id + '"');
+  assert.ok(posicao('scB') < posicao('summary') && posicao('summary') < posicao('ptsnota'));
 });
