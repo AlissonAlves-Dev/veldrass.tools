@@ -21,7 +21,7 @@ self.addEventListener("notificationclick", (event) => {
 });
 const PREFIX = "boss-watch-local-";
 // <gerado> por ferramentas/gerar-sw.mjs: não edite à mão; rode `npm run paginas`.
-const CACHE_NAME = PREFIX + "5a3ad83b4871";
+const CACHE_NAME = PREFIX + "3e8e3cf36668";
 const APP_SHELL = [
   "./",
   "./alerts-tick.js",
@@ -89,7 +89,8 @@ self.addEventListener("fetch", (event) => {
   if (new URL(event.request.url).pathname === "/api/time") {
     return;
   }
-  if (event.request.method !== "GET" || !allowed.has(event.request.url)) return;
+  // O "#" não vai ao servidor: "/#backup" é a mesma página que "/", então compara sem ele.
+  if (event.request.method !== "GET" || !allowed.has(event.request.url.split("#")[0])) return;
   event.respondWith(
     (async () => {
       const cache = await caches.open(CACHE_NAME);
