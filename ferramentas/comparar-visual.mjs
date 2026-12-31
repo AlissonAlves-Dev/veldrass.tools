@@ -215,6 +215,9 @@ const CENARIOS = [
   { nome: 'watch-alertas', url: '/watch/', hora: HORA + 48.5 * 60000, // um boss com a entrada aberta
     dados: { 'veldrass-boss-alerts-v1': { on: true, sound: false, bosses: ['darius', 'varkhan'], leads: [5, 0] } },
     roteiro: `${ABRIR} document.getElementById('alert-test').click(); await ate(() => !document.getElementById('alert-banner').hidden);` },
+  { nome: 'watch-filtro', url: '/watch/', // níveis escondidos, um deles com alerta: aparece o aviso do filtro
+    dados: { 'veldrass-boss-alerts-v1': { on: true, sound: false, bosses: ['darius'], leads: [5, 0] }, 'veldrass-boss-view-v1': { order: 'spawn', hidden: [10, 20] } },
+    roteiro: ABRIR },
   { nome: 'watch-sem-servidor', url: '/watch/', hora: HORA + 58.5 * 60000, semHora: true, // um boss em batalha
    
     roteiro: `${ABRIR} dispatchEvent(new Event('beforeinstallprompt', { cancelable: true })); await espera(300); document.querySelector('.toast').classList.add('visible');` },

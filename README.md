@@ -108,7 +108,8 @@ Depois rode `npm run paginas` e `npm test`. Para só saber se o jogo mudou, sem 
 | `public/styles.css` | Tema e componentes compartilhados por todas as páginas, inclusive a [barra do celular](#barra-do-celular) |
 | `public/ferramentas.css` | Estilo que calculadora, pets, forja e pontos dividem; o que é de uma só fica no CSS da pasta dela |
 | `public/watch/index.html` | Página do Boss Watch |
-| `public/app.js` | Tela do Boss Watch: cards, painel principal e cronômetro |
+| `public/app.js` | Tela do Boss Watch: cards, painel principal, cronômetro, ordem e filtro |
+| `public/watch/watch-core.js`, `public/watch/watch.css` | Ordem e filtro por nível dos cards (sem tela, coberto por teste) e o estilo que é só do Boss Watch |
 | `public/boss-core.js` | Ciclo dos bosses, escolha do destaque e relógio sincronizado com o servidor (sem tela, coberto por teste) |
 | `public/bosses.js` | Nomes, níveis, locais e horários de referência dos bosses |
 | `public/alerts.js` | Alertas de boss: escolha, aviso, som, notificação e inscrição no servidor de push |
@@ -151,6 +152,7 @@ Depois rode `npm run paginas` e `npm test`. Para só saber se o jogo mudou, sem 
 | `push/schema.sql`, `push/wrangler.toml`, `push/gerar-chave.mjs` | Banco, configuração e geração de chave do Worker |
 | [`push/README.md`](push/README.md) | Instalação do servidor de alertas |
 | `cycle.test.mjs`, `alerts.test.mjs`, `push.test.mjs` | Testes do ciclo dos bosses, dos alertas e do envio push |
+| `watch.test.mjs` | Testes da ordem e do filtro do Boss Watch, inclusive os alertas dos bosses escondidos |
 | `calc.test.mjs`, `boss.test.mjs` | Testes da calculadora e da comida para world boss |
 | `importar.test.mjs` | Testes da importação por texto colado, só com personagens inventados |
 | `backup.test.mjs` | Testes do backup, só com dados inventados |
@@ -201,6 +203,12 @@ anchor: "2026-09-08T03:30:00-03:00"
 Formato: ano-mês-dia, `T`, horário e deslocamento de Brasília (`-03:00`).
 Não há integração com o jogo: manutenção, reinício do servidor ou um evento forçado por administrador mudam o ciclo real e exigem novo ajuste manual.
 Corrija somente com uma nova referência real, observada no jogo.
+
+### Ordem e filtro dos cards
+
+- Os cards vêm por **quem surge antes**, com a mesma regra do painel principal: entrada aberta primeiro, em batalha por último. A outra opção é por nível. Os cards só se movem quando a ordem muda.
+- O filtro por nível só esconde cards. Painel principal, título da aba, home e **alertas continuam com todos os bosses**; se um escondido tiver alerta ligado, a tela avisa e oferece mostrá-lo.
+- A escolha fica no aparelho (`veldrass-boss-view-v1`) e não entra no backup.
 
 ### Alertas
 

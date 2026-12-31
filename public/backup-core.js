@@ -52,7 +52,8 @@ const BK_FORA = {
   'veldrass-calc-import-draft-v1': 'rascunho da importação do jogo, vence em 30 minutos',
   'veldrass-calc-imported-v1': 'registro de que este aparelho já importou do jogo',
   'veldrass-calc-import-scroll': 'posição da tela depois de recarregar (sessionStorage)',
-  [BK_DESFAZER]: 'desfazer do próprio backup'
+  [BK_DESFAZER]: 'desfazer do próprio backup',
+  'veldrass-boss-view-v1': 'ordem e filtro dos cards do Boss Watch: arrumação da tela deste aparelho'
 };
 
 const bkInterpretar = (chave, cru) => {

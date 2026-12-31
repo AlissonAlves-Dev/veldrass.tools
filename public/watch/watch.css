@@ -1,0 +1,33 @@
+/* Só o Boss Watch: o topo desta página e a ordem e o filtro dos cards. */
+
+/* A marca é mais larga e há o relógio: sem apertar, o último item do menu caía para a segunda linha.
+   As duas condições deixam de fora a barra de baixo, também com o celular deitado. */
+@media (min-width: 761px) and (min-height: 501px), (min-width: 761px) and (pointer: fine) {
+  .topbar { gap: 14px; }
+  .site-nav { margin-right: 0; }
+  .site-nav a { padding-inline: 11px; }
+}
+/* Daqui para cima o menu cabe inteiro; se faltar espaço, é a marca que quebra. */
+@media (min-width: 1000px) and (min-height: 501px), (min-width: 1000px) and (pointer: fine) {
+  .site-nav { flex-wrap: nowrap; }
+}
+/* Abaixo da largura cheia, o relógio fica só com a hora, como no celular. */
+@media (min-width: 761px) and (max-width: 1211px) {
+  .clock span:not(.clock-dot) { display: none; }
+}
+
+.view-bar { display: flex; flex-wrap: wrap; gap: 8px 24px; margin-bottom: 16px; }
+.view-bar fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
+/* float: sem ele o navegador põe o nome do grupo em cima das opções. */
+.view-bar legend { float: left; min-width: 3.6rem; padding: 0; color: var(--muted); font-size: 0.82rem; font-weight: 700; line-height: 40px; }
+.view-options { display: flex; flex-wrap: wrap; gap: 6px; }
+.view-options label { position: relative; display: flex; align-items: center; justify-content: center; min-width: 44px; min-height: 40px; padding: 6px 12px; border: 1px solid var(--line); border-radius: 10px; color: var(--muted); font-size: 0.82rem; font-weight: 700; cursor: pointer; }
+.view-options label:has(input:checked) { border-color: var(--gold); color: var(--gold-soft); background: rgba(214, 170, 85, 0.12); }
+.view-options label:has(input:focus-visible) { outline: 3px solid var(--gold-soft); outline-offset: 3px; }
+/* O botão é o próprio rótulo; o campo continua ali para o teclado e o leitor de tela. */
+.view-options input { position: absolute; margin: 0; opacity: 0; pointer-events: none; }
+
+.filter-notice { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 14px; }
+.filter-notice p { margin: 0; font-size: 0.86rem; font-weight: 700; }
+.filter-notice.on { margin-bottom: 16px; padding: 10px 14px; border: 1px solid rgba(214, 170, 85, 0.45); border-radius: 10px; color: var(--gold-soft); background: rgba(214, 170, 85, 0.08); }
+.filter-notice .button { flex: 0 0 auto; }

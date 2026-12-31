@@ -21,7 +21,7 @@ self.addEventListener("notificationclick", (event) => {
 });
 const PREFIX = "boss-watch-local-";
 // <gerado> por ferramentas/gerar-sw.mjs: não edite à mão; rode `npm run paginas`.
-const CACHE_NAME = PREFIX + "cac0df3441b0";
+const CACHE_NAME = PREFIX + "3d5abb453021";
 const APP_SHELL = [
   "./",
   "./alerts-tick.js",
@@ -69,7 +69,9 @@ const APP_SHELL = [
   "./registrar-sw.js",
   "./styles.css",
   "./watch/",
-  "./watch/index.html"
+  "./watch/index.html",
+  "./watch/watch-core.js",
+  "./watch/watch.css"
 ];
 // </gerado>
 const allowed = new Set(APP_SHELL.map(path => new URL(path, self.registration.scope).href));
