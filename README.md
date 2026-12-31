@@ -171,7 +171,7 @@ Corrija somente com uma nova referência real, observada no jogo.
 - "Importar do jogo" recebe o texto copiado do painel Poder (aba "Poder") e da tela de Atributos, em português ou inglês. Um passo a passo mostra onde achar cada tela e a leitura é automática ao colar. Nada sai do aparelho: o texto colado não é guardado, e o nome do personagem é ignorado. Só o que foi lido fica no navegador por até 30 minutos (para a primeira colagem sobreviver a um recarregamento), e é apagado ao aplicar, cancelar ou restaurar os padrões. Antes de gravar há uma revisão campo a campo, e depois dá para desfazer (um nível). Encantos de Dano % e de Defesa % não aparecem no texto.
 - A espera extra por ciclo (latência e preparo) é fixa em 1,6 s, medida num painel de Status real de um Mago nível 111 com 191 abates/h. A calculadora não pede os seus abates/h nem ajusta o resultado por eles.
 - As classes Guerreiro e Arqueiro não foram calibradas com dados reais.
-- Dados de monstros e caçadas vêm do `config/game.php` de 2026-11-20, conferidos sem diferenças em 2026-12-28. Se o jogo for rebalanceado, atualize `public/calculadora/data.js`.
+- Dados de monstros e caçadas vêm do `config/game.php` na versão de 2026-11-23 do código do jogo, conferidos sem diferenças em 2026-12-30. Se o jogo for rebalanceado, atualize `public/calculadora/data.js`.
 
 Comparar pets e Dicas de pontos usam o personagem salvo na calculadora.
 

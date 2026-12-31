@@ -53,6 +53,20 @@ test('espera fixa: reproduz o painel real (abates, XP/h e ouro/h) com folga de 2
   assert.ok(Math.abs((a.goldH + a.lootH) / 4526 - 1) < 0.05, 'ouro/h ' + (a.goldH + a.lootH));
 });
 
+test('rodapé: traz os números das regras e não fala em "abates/h"', () => {
+  const pagina = readFileSync(new URL('./public/calculadora/index.html', import.meta.url), 'utf8');
+  const rodape = pagina.match(/<p class="footer-note">([\s\S]*?)<\/p>/)[1];
+  const r = c.RULES, n = (v) => v.toLocaleString('pt-BR');
+  for (const trecho of [
+    `${r.encounterMin} a ${r.encounterMax} monstros`,
+    `${n(r.hit * 100)}% de acerto`,
+    `${n(r.cycleOverheadSec)} s fixos`,
+    `${n(r.searchBaseSec)} s × (1 − eficiência de Caça`,
+    `até ${n(r.maxEfficiency)}%`
+  ]) assert.ok(rodape.includes(trecho), `o rodapé não traz "${trecho}"`);
+  assert.doesNotMatch(rodape, /abates\/h/i);
+});
+
 // As marcas são compartilhadas por A e B: aqui usamos dano nv1 + XP nv2 no golem (o preset que o B tinha antes).
 const withGolemMarks = (fn) => { const g = c.S.A.marks.stone_golem; g.dmg = 1; g.xp = 2; try { fn(); } finally { g.dmg = 0; g.xp = 0; } };
 
