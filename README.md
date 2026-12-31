@@ -57,6 +57,38 @@ Não edite o bloco à mão. O resto do `sw.js` (push, clique e rede primeiro) é
 
 O gerador para com erro em tipo de arquivo que ele não conhece, ou em nome com espaço, `#` ou `?`.
 
+### Dados do jogo
+
+Três arquivos são **gerados** a partir do código do Veldrass. Não edite à mão o que é gerado.
+
+| Arquivo | O que é gerado | O que continua à mão |
+| --- | --- | --- |
+| `public/calculadora/data.js` | bloco `// <gerado>`: caçadas, monstros, drops e valor dos itens | os nomes em português (`NAMES`, `HUNTNAMES`, `ITEMNAMES`) |
+| `public/calculadora/boss.js` | bloco `// <gerado>`: ataques dos bosses e cura das comidas | os nomes (`BOSS_NAMES`, `FOOD_NAMES`) e as contas |
+| `public/forja/data.js` | o arquivo inteiro: receitas, curva de XP, valores e nomes do jogo | nada |
+
+**Origem.** O jogo é um repositório privado: **quem tem uma cópia dele regenera tudo a partir deste repositório**. O gerador lê, como texto e sem executar nada, `config/game.php`, `config/pets.php`, `resources/js/spa/lib/i18n.ts` e `.env.example` (de onde vêm as horas por sessão da forja).
+
+De um clone do jogo (vale o que está commitado nele):
+
+```powershell
+node ferramentas/gerar-dados.mjs --jogo C:\caminho\do\jogo
+```
+
+Ou direto do GitHub, com o [`gh`](https://cli.github.com/) logado numa conta com acesso:
+
+```powershell
+$env:VELDRASS_REPO="dono/nome"; npm run dados
+```
+
+Depois rode `npm run paginas` e `npm test`. Para só saber se o jogo mudou, sem gravar, rode `node ferramentas/gerar-dados.mjs --conferir` (com `--jogo` ou a variável): ele lista as diferenças (também a redução de dano do pet, escrita à mão no `calc-core.js`) e sai com erro se houver alguma.
+
+**Data.** `paginas/dados-jogo.json`, escrito pelo gerador, guarda o commit do jogo, a data dele (o último que mexeu em `config/game.php` ou `config/pets.php`, no horário de Brasília) e o hash do que foi gerado. Ela diz de qual versão do código os dados saíram, não quando alguém conferiu. O rodapé e as regras da calculadora ainda trazem essa data escrita à mão.
+
+**O que o gerador recusa**, sem gravar nada: drop ou material de item que não existe, número ausente ou negativo, chance fora de 0 a 1, monstro, boss ou comida sem nome em português, mecânica de boss que a calculadora não modela e contagem diferente de 8 caçadas, 24 monstros, 5 bosses e 12 comidas. Conteúdo novo no jogo pede ajuste em `ESPERADO` e os nomes à mão.
+
+**Limites.** O `npm test` pega bloco editado à mão e formato quebrado, mas **não** sabe se o jogo mudou, porque não tem acesso a ele. As regras de classes, pets, marcas e arena são escritas à mão e não passam pelo gerador.
+
 ### Site (`public/`)
 
 | Arquivo | Responsabilidade |
@@ -73,8 +105,8 @@ O gerador para com erro em tipo de arquivo que ele não conhece, ou em nome com 
 | `public/calculadora/index.html`, `public/calculadora/calc.css` | Página e estilo da calculadora de farm |
 | `public/calculadora/calc.js` | Interface da calculadora |
 | `public/calculadora/calc-core.js` | Regras fixas, classes e simulação (sem DOM, coberto por teste) |
-| `public/calculadora/boss.js` | Comida para world boss: ataques dos bosses e valores das comidas |
-| `public/calculadora/data.js` | Dados de monstros e caçadas, lidos do `config/game.php` do jogo |
+| `public/calculadora/boss.js` | Comida para world boss: contas, nomes e o [bloco gerado](#dados-do-jogo) com os bosses e as comidas |
+| `public/calculadora/data.js` | Monstros e caçadas ([bloco gerado](#dados-do-jogo)) e os nomes em português |
 | `public/calculadora/importar-core.js`, `public/calculadora/importar.js` | "Importar do jogo": lê o texto copiado do painel Poder e da tela de Atributos e calcula o ataque da arma e a defesa dos itens |
 | `public/calculadora/importar-guia.js` | Passo a passo da importação: reconhece cada colagem, monta os avisos e o rascunho de 30 minutos (sem DOM, coberto por teste) |
 | `public/calculadora/salvo.js` | Lê o personagem salvo na calculadora, para as páginas de pets e de pontos |
@@ -82,7 +114,7 @@ O gerador para com erro em tipo de arquivo que ele não conhece, ou em nome com 
 | `public/pets/pets-core.js` | Comparação dos pets na caçada e na Grand Arena |
 | `public/forja/index.html`, `public/forja/forja.css`, `public/forja/forja.js` | Página, estilo e interface de Evoluir a forja |
 | `public/forja/forja-core.js` | Cálculos da forja: XP por nível, tempo e materiais |
-| `public/forja/data.js` | Receitas e curva de XP, geradas a partir do `config/game.php` por um script (`gerar-forja.mjs`) que não está neste repositório |
+| `public/forja/data.js` | Receitas e curva de XP, [geradas](#dados-do-jogo) |
 | `public/pontos/index.html`, `public/pontos/pontos.css`, `public/pontos/pontos.js` | Página, estilo e interface de Dicas de pontos |
 | `public/pontos/pontos-core.js` | Busca da melhor distribuição de atributos e marcas, usando o núcleo da calculadora |
 | `public/manifest.webmanifest`, `public/sw.js`, `public/icons/` | PWA: instalação, cache offline e recebimento das notificações. A lista e a versão do cache no `sw.js` são [geradas](#cache-offline) |
@@ -98,9 +130,11 @@ O gerador para com erro em tipo de arquivo que ele não conhece, ou em nome com 
 | `api/time.js` | Função da Vercel que devolve a hora do servidor |
 | `server.mjs` | Servidor local de desenvolvimento |
 | `ferramentas/gerar-sw.mjs` | Gera a lista e a versão do [cache offline](#cache-offline) no `public/sw.js` |
+| `ferramentas/gerar-dados.mjs`, `ferramentas/phpparse.mjs` | Geram os [dados do jogo](#dados-do-jogo); o segundo lê os arrays em PHP como texto |
+| `paginas/dados-jogo.json` | De qual versão do código do jogo os dados vieram (escrito pelo gerador) |
 | `ferramentas/comparar-visual.mjs` | Prova que uma mudança de CSS não alterou o visual: compara `main` com a pasta atual (estilo calculado e captura das 6 páginas em 5 larguras). Precisa do Chrome; rode `node ferramentas/comparar-visual.mjs` e abra o relatório indicado no fim |
 | `vercel.json` | Rotas das ferramentas e cabeçalhos de segurança |
-| `package.json` | Comandos `npm start`, `npm test` e `npm run paginas` |
+| `package.json` | Comandos `npm start`, `npm test`, `npm run paginas` e `npm run dados` |
 | `.github/workflows/ci.yml` | Roda `npm test` no GitHub Actions em cada PR e push na `main`, ou manualmente pela aba Actions |
 | `push/worker.js`, `push/webpush.js` | Cloudflare Worker que envia os alertas com o site fechado |
 | `push/schema.sql`, `push/wrangler.toml`, `push/gerar-chave.mjs` | Banco, configuração e geração de chave do Worker |
@@ -112,6 +146,7 @@ O gerador para com erro em tipo de arquivo que ele não conhece, ou em nome com 
 | `paginas.test.mjs` | Confere se o HTML está em dia com `paginas/`, o menu, os links internos, a lista do service worker e o registro dele nas 6 páginas |
 | `sw.test.mjs` | Executa o service worker com cache e rede falsos: instalação, limpeza dos caches antigos, rede primeiro, push e clique na notificação |
 | `sw-gerador.test.mjs` | Confere se a lista e a versão do `sw.js` estão em dia, e o que faz o gerador mudá-las ou parar |
+| `dados.test.mjs` | Confere se os dados gerados não foram editados à mão e têm o formato certo, e testa o gerador com um jogo inventado |
 | `seo.test.mjs` | Confere as tags de compartilhamento de cada página, a `og.png`, o sitemap e o `robots.txt` |
 | `pets.test.mjs`, `forja.test.mjs`, `pontos.test.mjs` | Testes de pets, forja e dicas de pontos |
 
@@ -171,7 +206,7 @@ Corrija somente com uma nova referência real, observada no jogo.
 - "Importar do jogo" recebe o texto copiado do painel Poder (aba "Poder") e da tela de Atributos, em português ou inglês. Um passo a passo mostra onde achar cada tela e a leitura é automática ao colar. Nada sai do aparelho: o texto colado não é guardado, e o nome do personagem é ignorado. Só o que foi lido fica no navegador por até 30 minutos (para a primeira colagem sobreviver a um recarregamento), e é apagado ao aplicar, cancelar ou restaurar os padrões. Antes de gravar há uma revisão campo a campo, e depois dá para desfazer (um nível). Encantos de Dano % e de Defesa % não aparecem no texto.
 - A espera extra por ciclo (latência e preparo) é fixa em 1,6 s, medida num painel de Status real de um Mago nível 111 com 191 abates/h. A calculadora não pede os seus abates/h nem ajusta o resultado por eles.
 - As classes Guerreiro e Arqueiro não foram calibradas com dados reais.
-- Dados de monstros e caçadas vêm do `config/game.php` na versão de 2026-11-23 do código do jogo, conferidos sem diferenças em 2026-12-30. Se o jogo for rebalanceado, atualize `public/calculadora/data.js`.
+- Dados de monstros, caçadas, bosses e comidas são da versão de 2026-11-23 do código do jogo, conferidos sem diferenças em 2026-12-30. Se o jogo for rebalanceado, [regenere os dados](#dados-do-jogo).
 
 Comparar pets e Dicas de pontos usam o personagem salvo na calculadora.
 
