@@ -29,7 +29,7 @@ export const SITE = {
       descricao: 'Veldrass Tools: ferramentas de fã para o Veldrass. Boss Watch com alertas, calculadora de farm, comparar pets, evoluir a forja e dicas de pontos.',
       estilos: ['/home.css'],
       ferramenta: 'Ferramentas',
-      scripts: ['/calculadora/data.js', '/calculadora/calc-core.js', '/backup-core.js', '/backup.js']
+      scripts: ['/calculadora/data.js', '/calculadora/calc-core.js', '/backup-core.js', '/backup.js', '/bosses.js', '/boss-core.js', '/home.js']
     },
     {
       nome: 'watch',

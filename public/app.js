@@ -31,7 +31,6 @@ let deferredInstallPrompt = null;
 
 let toastTimer = null;
 
-const TIMER_STORE = "veldrass-boss-timer-v1";
 let timerMode = "entry";
 
 function locationIcon() {
@@ -122,7 +121,7 @@ window.addEventListener("appinstalled", () => {
 createBossCards();
 setupAlerts();
 
-try { timerMode = localStorage.getItem(TIMER_STORE) === "battle" ? "battle" : "entry"; } catch { /* sem armazenamento */ }
+timerMode = storedTimerMode();
 document.querySelectorAll('input[name="timer-mode"]').forEach((input) => {
   input.checked = input.value === timerMode;
   input.addEventListener("change", () => {

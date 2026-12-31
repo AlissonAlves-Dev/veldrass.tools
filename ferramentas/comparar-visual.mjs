@@ -199,6 +199,9 @@ const CENARIOS = [
   { nome: 'inicio', url: '/' },
   { nome: 'inicio-backup', url: '/', dados: dadosCalc, roteiro: BACKUP },
   { nome: 'inicio-backup-aplicado', url: '/', dados: dadosCalc, roteiro: BACKUP + `document.querySelector('#backup-revisao .button-primary').click();` },
+  { nome: 'inicio-entrada', url: '/', hora: HORA + 48.5 * 60000 },
+  { nome: 'inicio-batalha', url: '/', hora: HORA + 58.5 * 60000 },
+  { nome: 'inicio-sem-servidor', url: '/', semHora: true },
   { nome: 'watch', url: '/watch/' },
   { nome: 'watch-alertas', url: '/watch/', hora: HORA + 48.5 * 60000, // um boss com a entrada aberta
     dados: { 'veldrass-boss-alerts-v1': { on: true, sound: false, bosses: ['darius', 'varkhan'], leads: [5, 0] } },
