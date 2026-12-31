@@ -1,6 +1,7 @@
 "use strict";
 
-// Os dados vêm de bosses.js; o ciclo e o relógio, de boss-core.js. Os dois são carregados antes deste arquivo.
+// Os dados vêm de bosses.js; o ciclo e o relógio, de boss-core.js; a ordem e o filtro, de watch/watch-core.js.
+// Os três são carregados antes deste arquivo.
 
 const dateFormatter = new Intl.DateTimeFormat("pt-BR", {
   timeZone: "America/Sao_Paulo",
@@ -32,6 +33,10 @@ let deferredInstallPrompt = null;
 let toastTimer = null;
 
 let timerMode = "entry";
+
+// Ordem e níveis escondidos, como estão salvos neste aparelho.
+let bossView = { order: "spawn", hidden: [] };
+let shownNotice = null;
 
 function locationIcon() {
   return '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg>';
@@ -66,6 +71,84 @@ function updateCard(boss, state) {
     : `${timerMode === "battle" ? "Próxima batalha" : "Próximo"}: ${shortTimeFormatter.format(new Date(view.nextAt))}`;
   const progress = Math.min(100, Math.max(0, (state.phaseElapsed / state.phaseDuration) * 100));
   card.querySelector(".progress-fill").style.width = `${progress}%`;
+}
+
+// Move os cards só quando a ordem muda, para a tela ficar parada entre um segundo e outro.
+// A ordem muda no próprio documento, para o teclado e o leitor de tela seguirem o que se vê.
+function arrangeCards(states) {
+  const cards = orderStates(states, bossView.order).map(({ boss }) => document.querySelector(`#boss-${boss.id}`));
+  if (cards.every((card, index) => grid.children[index] === card)) return;
+  const focused = grid.contains(document.activeElement) ? document.activeElement : null;
+  cards.forEach((card) => grid.appendChild(card));
+  focused?.focus({ preventScroll: true }); // mover o card tira o foco dele
+}
+
+function updateFilterNotice() {
+  shownNotice = filterNotice(bosses, bossView.hidden, alertPrefs);
+  const text = document.querySelector("#filter-text");
+  const button = document.querySelector("#filter-show");
+  // Só troca o que mudou, para o leitor de tela não repetir.
+  if (text.textContent !== (shownNotice?.text ?? "")) text.textContent = shownNotice?.text ?? "";
+  button.textContent = shownNotice?.label ?? "";
+  button.hidden = !shownNotice;
+  document.querySelector("#filter-notice").classList.toggle("on", Boolean(shownNotice));
+}
+
+// O filtro só esconde o card. Destaque, título da aba e alertas continuam com todos os bosses.
+function applyFilter() {
+  bosses.forEach((boss) => {
+    document.querySelector(`#boss-${boss.id}`).hidden = bossView.hidden.includes(boss.level);
+    document.querySelector(`#level-${boss.level}`).checked = !bossView.hidden.includes(boss.level);
+  });
+  updateFilterNotice();
+}
+
+function saveBossView() {
+  try { localStorage.setItem(VIEW_STORE, JSON.stringify(bossView)); } catch { /* vale até fechar */ }
+}
+
+function setupBossView() {
+  let saved = null;
+  try { saved = localStorage.getItem(VIEW_STORE); } catch { /* sem armazenamento */ }
+  bossView = parseView(saved, bosses.map((boss) => boss.level));
+
+  document.querySelectorAll('input[name="boss-order"]').forEach((input) => {
+    input.checked = input.value === bossView.order;
+    input.addEventListener("change", () => {
+      bossView.order = input.value;
+      saveBossView();
+      render();
+    });
+  });
+
+  bosses.forEach((boss) => {
+    const label = document.createElement("label");
+    const input = document.createElement("input");
+    input.type = "checkbox";
+    input.id = `level-${boss.level}`;
+    input.setAttribute("aria-label", `Mostrar o nível ${boss.level}`);
+    input.addEventListener("change", () => {
+      bossView.hidden = input.checked
+        ? bossView.hidden.filter((level) => level !== boss.level)
+        : [...bossView.hidden, boss.level];
+      saveBossView();
+      applyFilter();
+    });
+    label.append(input, document.createTextNode(String(boss.level)));
+    document.querySelector("#level-filter").appendChild(label);
+  });
+
+  document.querySelector("#filter-show").addEventListener("click", () => {
+    const [first] = shownNotice.show;
+    bossView.hidden = bossView.hidden.filter((level) => !shownNotice.show.includes(level));
+    saveBossView();
+    applyFilter();
+    document.querySelector(`#level-${first}`).focus(); // o botão sumiu: o foco vai para o nível que voltou
+  });
+
+  // Ligar os alertas também muda o aviso. O evento chega aqui depois de alerts.js já ter guardado a escolha.
+  document.querySelector("#alert-switches").addEventListener("change", updateFilterNotice);
+  applyFilter();
 }
 
 function updateHero(states) {
@@ -120,6 +203,7 @@ window.addEventListener("appinstalled", () => {
 
 createBossCards();
 setupAlerts();
+setupBossView(); // depois dos alertas: o aviso do filtro olha a escolha deles
 
 timerMode = storedTimerMode();
 document.querySelectorAll('input[name="timer-mode"]').forEach((input) => {
@@ -187,6 +271,7 @@ function render() {
   states.forEach(({ boss, state }) => {
     updateCard(boss, state);
   });
+  arrangeCards(states);
 
   updateHero(states);
   checkAlerts(states, nowMs);

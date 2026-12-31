@@ -63,5 +63,22 @@
             <span><i class="legend-wait"></i> Aguardando</span>
           </div>
         </div>
+        <div class="view-bar">
+          <fieldset>
+            <legend>Ordem</legend>
+            <div class="view-options">
+              <label><input type="radio" name="boss-order" value="spawn" checked> Quem surge antes</label>
+              <label><input type="radio" name="boss-order" value="level"> Nível</label>
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend>Níveis</legend>
+            <div id="level-filter" class="view-options"></div>
+          </fieldset>
+        </div>
+        <div id="filter-notice" class="filter-notice">
+          <p id="filter-text" role="status"></p>
+          <button id="filter-show" class="button button-muted" type="button" hidden></button>
+        </div>
         <div id="boss-grid" class="boss-grid"></div>
       </section>

@@ -56,7 +56,8 @@ export const SITE = {
       descricao: 'Bosses de Veldrass no horário de Brasília: contagem regressiva, próximos surgimentos e alertas antes da entrada, inclusive com o site fechado.',
       marca: { nome: 'Boss Watch · Veldrass', lema: 'Horário de Brasília' },
       trechos: ['relogio', 'nota', 'aviso'],
-      scripts: ['/bosses.js', '/boss-core.js', '/alerts.js', '/app.js']
+      estilos: ['/watch/watch.css'],
+      scripts: ['/bosses.js', '/boss-core.js', '/watch/watch-core.js', '/alerts.js', '/app.js']
     },
     {
       nome: 'calculadora',
