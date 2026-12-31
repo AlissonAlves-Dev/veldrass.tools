@@ -67,6 +67,15 @@ test('backup: ida e volta completa, exportar, limpar, importar e conferir igual'
   assert.equal(arquivoDe(destino), texto);
 });
 
+test('backup: o item alvo continua guardado pelo nome interno, no personagem e nos builds', () => {
+  const alvo = estado({ hunt: 'dreadmoor_inner_guard', target: 'captain_sash' });
+  const origem = armazem({ 'veldrass-calc-v1': JSON.stringify(alvo), 'veldrass-calc-saves-v1': JSON.stringify([{ name: 'Faixa', data: alvo }]) });
+  const destino = armazem();
+  assert.deepEqual(plain(c.bkAplicar(destino, lido(arquivoDe(origem)), AGORA)), { ok: true });
+  assert.equal(json(destino, 'veldrass-calc-v1').target, 'captain_sash');
+  assert.equal(json(destino, 'veldrass-calc-saves-v1')[0].data.target, 'captain_sash');
+});
+
 test('backup: só vai no arquivo o que está na lista, e sem a inscrição de push', () => {
   const arquivo = plain(c.bkExportar(armazem(cheio()), AGORA).arquivo);
   assert.deepEqual(Object.keys(arquivo.dados).sort(), Object.keys(c.BK_CHAVES).sort());

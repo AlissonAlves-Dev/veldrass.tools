@@ -64,7 +64,7 @@ Três arquivos são **gerados** a partir do código do Veldrass. Não edite à m
 
 | Arquivo | O que é gerado | O que continua à mão |
 | --- | --- | --- |
-| `public/calculadora/data.js` | bloco `// <gerado>`: caçadas, monstros, drops e valor dos itens | os nomes em português (`NAMES`, `HUNTNAMES`, `ITEMNAMES`) |
+| `public/calculadora/data.js` | bloco `// <gerado>`: caçadas, monstros, drops, valor dos itens e os nomes em português (`NAMES`, `HUNTNAMES`, `ITEMNAMES`) | nada |
 | `public/calculadora/boss.js` | bloco `// <gerado>`: ataques dos bosses e cura das comidas | os nomes (`BOSS_NAMES`, `FOOD_NAMES`) e as contas |
 | `public/forja/data.js` | o arquivo inteiro: receitas, curva de XP, valores e nomes do jogo | nada |
 
@@ -86,7 +86,7 @@ Depois rode `npm run paginas` e `npm test`. Para só saber se o jogo mudou, sem 
 
 **Data.** `paginas/dados-jogo.json`, escrito pelo gerador, guarda o commit do jogo, a data dele (o último que mexeu em `config/game.php` ou `config/pets.php`, no horário de Brasília) e o hash do que foi gerado. Ela diz de qual versão do código os dados saíram, não quando alguém conferiu. O `npm run paginas` grava "Dados do jogo de DD/MM/AAAA" no rodapé da calculadora, de pets, da forja e de pontos, e a caixa de regras da calculadora lê a data de lá. Por isso, depois de gerar os dados, rode `npm run paginas`: o `npm test` falha se uma página ficar com outra data.
 
-**O que o gerador recusa**, sem gravar nada: drop ou material de item que não existe, número ausente ou negativo, chance fora de 0 a 1, monstro, boss ou comida sem nome em português, mecânica de boss que a calculadora não modela e contagem diferente de 8 caçadas, 24 monstros, 5 bosses e 12 comidas. Conteúdo novo no jogo pede ajuste em `ESPERADO` e os nomes à mão.
+**O que o gerador recusa**, sem gravar nada: drop ou material de item que não existe, número ausente ou negativo, chance fora de 0 a 1, caçada, monstro ou item sem nome em português no jogo (só vale o bloco `pt-BR` do `i18n.ts`), boss ou comida sem nome no `boss.js`, nome com `<` ou `>`, mecânica de boss que a calculadora não modela e contagem diferente de 8 caçadas, 24 monstros, 5 bosses e 12 comidas. Conteúdo novo no jogo pede ajuste em `ESPERADO`; boss ou comida nova pede também o nome à mão.
 
 **Limites.** O `npm test` pega bloco editado à mão e formato quebrado, mas **não** sabe se o jogo mudou, porque não tem acesso a ele. As regras de classes, pets, marcas e arena são escritas à mão e não passam pelo gerador.
 
@@ -107,7 +107,7 @@ Depois rode `npm run paginas` e `npm test`. Para só saber se o jogo mudou, sem 
 | `public/calculadora/calc.js` | Interface da calculadora |
 | `public/calculadora/calc-core.js` | Regras fixas, classes e simulação (sem DOM, coberto por teste) |
 | `public/calculadora/boss.js` | Comida para world boss: contas, nomes e o [bloco gerado](#dados-do-jogo) com os bosses e as comidas |
-| `public/calculadora/data.js` | Monstros e caçadas ([bloco gerado](#dados-do-jogo)) e os nomes em português |
+| `public/calculadora/data.js` | Monstros, caçadas e nomes em português ([bloco gerado](#dados-do-jogo)) |
 | `public/calculadora/importar-core.js`, `public/calculadora/importar.js` | "Importar do jogo": lê o texto copiado do painel Poder e da tela de Atributos e calcula o ataque da arma e a defesa dos itens |
 | `public/calculadora/importar-guia.js` | Passo a passo da importação: reconhece cada colagem, monta os avisos e o rascunho de 30 minutos (sem DOM, coberto por teste) |
 | `public/calculadora/salvo.js` | Lê o personagem salvo na calculadora, para as páginas de pets e de pontos |
