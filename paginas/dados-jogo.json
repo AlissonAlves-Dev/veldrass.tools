@@ -1,0 +1,9 @@
+{
+  "data": "2026-11-23",
+  "commit": "6de6a5699deaffe79d1f0f6bf2629b383b6b30b7",
+  "blocos": {
+    "public/calculadora/data.js": "6ba81d61e5aa4b7cfc42b1baaf7b4b1291334cc969589863826899c91015c7cd",
+    "public/calculadora/boss.js": "f60c372b59f43796b57006ac37da51253847d1d6dd8e52077784bef04247743d",
+    "public/forja/data.js": "0692264e7c2edf5582ec5ce73d72636d3985235b9fd3a62277d5b757da3d7aab"
+  }
+}
