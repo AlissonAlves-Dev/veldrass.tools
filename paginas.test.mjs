@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readdirSync, statSync } from 'node:fs';
-import { runInNewContext } from 'node:vm';
+import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { runInNewContext, Script } from 'node:vm';
 import { lerTexto, montar } from './ferramentas/gerar-paginas.mjs';
 import { SITE } from './paginas/site.mjs';
 
@@ -168,3 +168,12 @@ test('páginas: o service worker guarda as páginas e tudo o que elas usam', () 
     for (const ref of locais(html)) assert.ok(lista.has(ref.split('#')[0]), `${arquivo} usa "${ref}", que não está no sw.js`);
   }
 });
+
+// Os scripts comuns de uma página dividem o mesmo escopo: dois `const` com o mesmo nome e o segundo arquivo não roda.
+for (const [arquivo, html] of paginas) {
+  test(`páginas: os scripts de ${arquivo} não declaram o mesmo nome duas vezes`, () => {
+    const scripts = [...html.matchAll(/<script src="(\/[^"]+)"([^>]*)><\/script>/g)].filter(([, , resto]) => !resto.includes('module'));
+    const juntos = scripts.map(([, src]) => readFileSync(new URL('.' + src, publico), 'utf8')).join('\n;\n');
+    assert.doesNotThrow(() => new Script(juntos));
+  });
+}

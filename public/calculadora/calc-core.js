@@ -206,3 +206,22 @@ function marksWarnings(sc){
   return w;
 }
 const labelOf=t=>({dmg:'Dano',xp:'XP',cc:'Chance crít.',cd:'Dano crít.',ds:'Defesa',sp:'Vel. ataque'})[t];
+
+// ---------- comparação dos dois builds ----------
+// Morre de um jeito que pesa na escolha: mais de 0,1 morte por hora acima do outro.
+const diesMore = (f, other) => f.deaths>0.1 && f.deaths>other.deaths+0.1;
+// A regra do veredito. `now` é o build ativo e `test` o outro; fNow e fTest trazem as mortes por hora de cada um.
+// diff = XP por hora do teste em relação ao ativo, em %. winner: 'now', 'test' ou null (diferença de até 0,5%).
+function buildVerdict(now, test, fNow, fTest){
+  const diff=(test.xpH-now.xpH)/now.xpH*100, dies=diesMore(fTest,fNow);
+  return {diff, dies, winner: dies?'now': diff>0.5?'test': diff<-0.5?'now':null};
+}
+// Qual barra cada comparação destaca ('A', 'B' ou null). Os quatro primeiros são {A, B}, menos `act`, o build ativo.
+// XP: segue o veredito, mas a barra menor não ganha destaque (é o caso de quem vence porque o outro morre mais).
+// Comidas: quem gasta menos, a não ser que morra mais; a morte devolve a vida, e por isso ele come menos.
+function barHighlights(act, v, xp, food, f){
+  const other = id => id==='A'?'B':'A';
+  const win = v.winner==='now' ? act : v.winner==='test' ? other(act) : null;
+  const low = food.A<food.B ? 'A' : food.B<food.A ? 'B' : null;
+  return { xp: win && xp[win]>=xp[other(win)] ? win : null, food: low && !diesMore(f[low], f[other(low)]) ? low : null };
+}

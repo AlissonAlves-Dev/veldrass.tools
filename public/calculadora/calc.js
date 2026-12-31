@@ -209,28 +209,48 @@ function buildPtsNote(){
 function buildScenarios(){ buildScenario('A'); buildScenario('B'); buildMarks(); buildPtsNote(); }
 
 // ---------- resumo ----------
+// Um par de barras, na ordem dos cartões. A escala começa no zero: o maior valor ocupa a largura toda, e um risco nele marca onde o outro termina.
+// As barras são só desenho; o nome, o valor e a diferença estão em texto.
+function duelo(titulo,valores,vence,notas){
+  const max=Math.max(valores.A,valores.B)||1;
+  return '<div class="duelo"><h3>'+titulo+'</h3>'+['A','B'].map(id=>{
+    const outro=valores[id==='A'?'B':'A'];
+    const risco=valores[id]===max&&outro<max*0.995?'<i class="risco" style="left:'+outro/max*100+'%"></i>':'';
+    return '<div class="lado'+(vence===id?' venceu':'')+'"><div class="lado-t"><span>'+scHtml(id)+(S.active===id?' <em>ativo</em>':'')+notas[id]+'</span><b>'+fmt(valores[id])+'</b></div>'
+      +'<div class="trilho" aria-hidden="true"><div class="barra" style="width:'+valores[id]/max*100+'%"></div>'+risco+'</div></div>';
+  }).join('')+'</div>';
+}
 // Resposta em linguagem simples: o teste (outro) é melhor que o de hoje (atual)?
 function renderSummary(act,oth,now,test,fNow,fTest,petOn){
   const el=document.getElementById('summary'); if(!el) return; const H=RULES.maxHuntHours;
-  const diff=(test.xpH-now.xpH)/now.xpH*100, food=Math.ceil(fTest.total8)-Math.ceil(fNow.total8);
-  const dies=fTest.deaths>0.1&&fTest.deaths>fNow.deaths+0.1;
+  const v=buildVerdict(now,test,fNow,fTest), food=Math.ceil(fTest.total8)-Math.ceil(fNow.total8);
   let cls='', title='Dá quase no mesmo', why='A diferença de XP por hora é menor que 0,5%.';
-  if(dies){ cls='neg'; title='Fique com “'+scHtml(act)+'”'; why='Com “'+scHtml(oth)+'” o seu personagem morre mais.'; }
-  else if(diff>0.5){ cls='pos'; title='Vale a pena mudar para “'+scHtml(oth)+'”'; why='Você ganha '+fmt(diff,1)+'% mais XP por hora'+(food>0?', gastando '+fmt(food)+' comidas a mais em '+H+' h.':'.'); }
-  else if(diff<-0.5){ cls='neg'; title='Fique com “'+scHtml(act)+'”'; why='“'+scHtml(oth)+'” rende '+fmt(-diff,1)+'% menos XP por hora.'; }
+  if(v.dies){ cls='neg'; title='Fique com “'+scHtml(act)+'”'; why='Com “'+scHtml(oth)+'” o seu personagem morre mais.'; }
+  else if(v.winner==='test'){ cls='pos'; title='Vale a pena mudar para “'+scHtml(oth)+'”'; why='Você ganha '+fmt(v.diff,1)+'% mais XP por hora'+(food>0?', gastando '+fmt(food)+' comidas a mais em '+H+' h.':'.'); }
+  else if(v.winner==='now'){ cls='neg'; title='Fique com “'+scHtml(act)+'”'; why='“'+scHtml(oth)+'” rende '+fmt(-v.diff,1)+'% menos XP por hora.'; }
   else if(food) why+=' “'+scHtml(oth)+'” gasta '+fmt(Math.abs(food))+' comidas a '+(food>0?'mais':'menos')+' em '+H+' h.';
   // As colunas seguem os cartões (A à esquerda, B à direita); quem muda de lado é o destaque do ativo.
   const sides=(a,b)=>act==='A'?[a,b]:[b,a]; // recebe (ativo, inativo)
   const line=(label,a,b,d=0)=>'<tr><td>'+label+'</td>'+sides(a,b).map(v=>'<td>'+fmt(v,d)+'</td>').join('')+'</tr>';
   const head=id=>'<th>'+scHtml(id)+'<small class="th-sub">'+(id===act?'ativo':'inativo')+'</small></th>';
   const group=label=>'<tr class="group"><th colspan="3">'+label+'</th></tr>';
-  // Uma só tabela para as duas partes.
+  // Barras A x B: XP por hora e comidas da caçada. Ouro e horas por item andam quase junto com o XP: ficam em texto.
+  const pair=(a,b)=>{ const [x,y]=sides(a,b); return {A:x,B:y}; };
+  const xpH=pair(now.xpH,test.xpH), comidas=pair(Math.ceil(fNow.total8),Math.ceil(fTest.total8)), f=pair(fNow,fTest);
+  const hi=barHighlights(act,v,xpH,comidas,f), notasXp={A:'',B:''}, notasComidas={A:'',B:''};
+  const seta=(sinal,texto,leitor)=>' <span class="nota"><span aria-hidden="true">'+sinal+'</span> '+texto+leitor+'</span>';
+  if(Math.abs(v.diff)>0.5) notasXp[oth]+=seta(v.diff>0?'▲':'▼',fmt(Math.abs(v.diff),1)+'%','<span class="sr-only"> '+(v.diff>0?'a mais':'a menos')+'</span>');
+  ['A','B'].forEach(id=>{ if(diesMore(f[id],f[id==='A'?'B':'A'])) notasXp[id]+=' <span class="alerta"><span aria-hidden="true">⚠︎</span> morre mais</span>'; });
+  if(food) notasComidas[food<0?oth:act]=seta('▼',fmt(Math.abs(food))+' a menos','');
+  const miudo=(label,a,b,d=0)=>{ const val=pair(a,b); return '<div><dt>'+label+'</dt><dd>'+['A','B'].map(id=>'<span>'+scHtml(id)+' <b>'+fmt(val[id],d)+'</b></span>').join('')+'</dd></div>'; };
+  // Uma tabela só para a caçada inteira.
   const need=f=>'<td class="'+(f.total8>S.stock?'neg':'')+'">'+fmt(Math.ceil(f.total8))+'</td>';
   const lasts=f=>f.total8>0?Math.min(H,S.stock/f.total8*H):H;
-  let h='<h2>4. Resumo</h2><p class="big '+cls+'">'+title+'</p><p class="why">'+why+'</p><table class="resumo on-'+act+'"><tr><th></th>'+head('A')+head('B')+'</tr>'
-    +group('Por hora')
-    +line('XP por hora',now.xpH,test.xpH)+line('Ouro por hora',now.totalGoldH,test.totalGoldH)
-    +line('Horas para cair 1 '+inm(S.target),1/now.tgtH,1/test.tgtH,1)
+  let h='<h2>4. Resumo</h2><p class="big '+cls+'">'+title+'</p><p class="why">'+why+'</p>'
+    +duelo('XP por hora',xpH,hi.xp,notasXp)
+    +duelo('Comidas em '+H+' h <small>(menos é melhor)</small>',comidas,hi.food,notasComidas)
+    +'<dl class="miudos">'+miudo('Ouro por hora',now.totalGoldH,test.totalGoldH)+miudo('Horas para cair 1 '+inm(S.target),1/now.tgtH,1/test.tgtH,1)+'</dl>'
+    +'<table class="resumo on-'+act+'"><tr><th></th>'+head('A')+head('B')+'</tr>'
     +group('Caçada offline de '+H+' h (máximo do jogo)')
     +line('XP',now.xpH*H,test.xpH*H)+line('Ouro (solto + loot NPC)',now.totalGoldH*H,test.totalGoldH*H)+line('Abates',now.killsH*H,test.killsH*H)
     +line('Comidas do jogador ('+FOODS[S.huntFood].name+')',Math.ceil(fNow.player*H),Math.ceil(fTest.player*H))
