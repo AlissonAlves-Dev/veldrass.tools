@@ -73,11 +73,6 @@
   .tool-card:last-child { grid-column: 1 / -1; }
 }
 
-@media (max-width: 760px) {
-  /* Na home os cartões já são o menu. */
-  .site-nav { display: none; }
-}
-
 /* Painel em uma coluna e cartões em lista, com o ícone à esquerda. */
 @media (max-width: 560px) {
   .agora { grid-template-columns: minmax(0, 1fr); padding: 18px; border-radius: 18px; }

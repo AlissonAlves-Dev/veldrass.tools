@@ -45,7 +45,15 @@ Os seis `public/**/index.html` são **gerados**: não os edite à mão. Mude a f
 | Quais páginas mostram a data dos dados do jogo | `dadosDoJogo` em `paginas/site.mjs` |
 | O conteúdo de uma página | `paginas/conteudo/<página>.html` |
 
-O gerador é `ferramentas/gerar-paginas.mjs`, sem dependências. Criar ou renomear uma página ainda pede ajuste à mão em `vercel.json`, `public/sitemap.xml` e nos cartões da home (`paginas/conteudo/home.html`, cada um com o seu ícone em SVG).
+O gerador é `ferramentas/gerar-paginas.mjs`, sem dependências. Criar ou renomear uma página ainda pede ajuste à mão em `vercel.json`, `public/sitemap.xml` e nos cartões da home (`paginas/conteudo/home.html`, cada um pede o seu ícone com `{{icone_<nome>}}`).
+
+### Barra do celular
+
+O menu do topo e a barra de baixo são o mesmo `<nav class="site-nav">`: quem muda é o CSS, no fim do `public/styles.css`. Ela aparece em telas de até 760 px e também com o celular deitado (toque e altura de até 500 px, com o ícone ao lado do nome), em todas as páginas, inclusive a home, onde nada fica marcado.
+
+- `--barra` é a altura dela. O espaço no fim da página, a rolagem até âncoras e campos e o aviso do Boss Watch se ajustam por esse número, mais a área segura do aparelho.
+- Com um campo de texto ou de número em foco a barra some, para não dividir a tela com o teclado. No Android, se o teclado for fechado pelo "voltar", o campo continua em foco e a barra só volta ao tocar fora dele.
+- Na barra aparece o nome curto de `paginas/site.mjs`; o leitor de tela continua ouvindo o nome completo.
 
 ### Cache offline
 
@@ -94,10 +102,10 @@ Depois rode `npm run paginas` e `npm test`. Para só saber se o jogo mudou, sem 
 
 | Arquivo | Responsabilidade |
 | --- | --- |
-| `public/index.html`, `public/home.css` | Página inicial (próximo boss, um cartão por ferramenta, backup dos dados e texto sobre o jogo); o menu some até 760 px, porque os cartões fazem o papel dele |
+| `public/index.html`, `public/home.css` | Página inicial (próximo boss, um cartão por ferramenta, backup dos dados e texto sobre o jogo) |
 | `public/home.js` | Painel do próximo boss na página inicial |
 | `public/backup-core.js`, `public/backup.js` | Backup dos dados salvos: o que entra no arquivo, a conferência, aplicar e desfazer (núcleo sem DOM, coberto por teste) e a tela |
-| `public/styles.css` | Tema e componentes compartilhados por todas as páginas |
+| `public/styles.css` | Tema e componentes compartilhados por todas as páginas, inclusive a [barra do celular](#barra-do-celular) |
 | `public/ferramentas.css` | Estilo que calculadora, pets, forja e pontos dividem; o que é de uma só fica no CSS da pasta dela |
 | `public/watch/index.html` | Página do Boss Watch |
 | `public/app.js` | Tela do Boss Watch: cards, painel principal e cronômetro |
@@ -135,7 +143,7 @@ Depois rode `npm run paginas` e `npm test`. Para só saber se o jogo mudou, sem 
 | `ferramentas/gerar-sw.mjs` | Gera a lista e a versão do [cache offline](#cache-offline) no `public/sw.js` |
 | `ferramentas/gerar-dados.mjs`, `ferramentas/phpparse.mjs` | Geram os [dados do jogo](#dados-do-jogo); o segundo lê os arrays em PHP como texto |
 | `paginas/dados-jogo.json` | De qual versão do código do jogo os dados vieram (escrito pelo gerador) |
-| `ferramentas/comparar-visual.mjs` | Prova que uma mudança de CSS não alterou o visual: compara `main` com a pasta atual (estilo calculado e captura das 6 páginas em 6 larguras). Precisa do Chrome; rode `node ferramentas/comparar-visual.mjs` e abra o relatório indicado no fim. Quando a mudança só acrescenta marcação escondida, `--ignorar "<seletor>"` tira esses elementos da leitura de estilo e do hover e foco forçados, e a captura continua valendo |
+| `ferramentas/comparar-visual.mjs` | Prova que uma mudança de CSS não alterou o visual: compara `main` com a pasta atual (estilo calculado e captura das 6 páginas em 7 larguras). Precisa do Chrome; rode `node ferramentas/comparar-visual.mjs` e abra o relatório indicado no fim. Quando a mudança só acrescenta marcação escondida, `--ignorar "<seletor>"` tira esses elementos da leitura de estilo e do hover e foco forçados, e a captura continua valendo. `--css "<regras>"` aplica o mesmo CSS nas duas versões, para neutralizar o que mudou de propósito e provar o resto |
 | `vercel.json` | Rotas das ferramentas e cabeçalhos de segurança |
 | `package.json` | Comandos `npm start`, `npm test`, `npm run paginas` e `npm run dados` |
 | `.github/workflows/ci.yml` | Roda `npm test` no GitHub Actions em cada PR e push na `main`, ou manualmente pela aba Actions |

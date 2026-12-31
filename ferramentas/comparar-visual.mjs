@@ -1,10 +1,11 @@
 // Compara o visual de duas versões de public/: o estilo calculado de cada elemento e a captura da página inteira.
-// Uso: node ferramentas/comparar-visual.mjs [--antes main] [--depois public] [--saida pasta] [--so calc] [--ignorar seletor]
+// Uso: node ferramentas/comparar-visual.mjs [--antes main] [--depois public] [--saida pasta] [--so calc] [--ignorar seletor] [--css regras]
 // --antes e --depois aceitam uma pasta ou uma referência do git. Precisa do Chrome instalado (ou CHROME=caminho).
 // Sai com código 1 se houver diferença. O relatório com as capturas lado a lado fica em <saida>/comparacao.html.
 // --ignorar: para marcação nova que ainda não aparece. Os elementos do seletor, e o que há dentro deles, ficam fora
 // da leitura de estilo e do hover e foco forçados (um <span> não recebe foco, e forçado ele ganharia contorno);
 // a captura da página continua valendo, então o que aparecer na tela ainda é apontado.
+// --css: regras aplicadas nas duas versões, para neutralizar uma parte que mudou de propósito e provar que o resto não mudou.
 import { spawn, execFileSync } from 'node:child_process';
 import { createServer } from 'node:http';
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
@@ -17,8 +18,9 @@ const raiz = fileURLToPath(new URL('../', import.meta.url));
 const arg = (nome, padrao) => { const i = process.argv.indexOf('--' + nome); return i > 0 ? process.argv[i + 1] : padrao; };
 const temp = mkdtempSync(join(tmpdir(), 'visual-'));
 const saida = resolve(arg('saida', join(tmpdir(), 'veldrass-visual')));
-const LARGURAS = [1280, 900, 761, 700, 500, 360]; // 761 e 700 cercam o corte de 760 px do CSS
+const LARGURAS = [1280, 900, 761, 760, 700, 500, 360]; // 761 e 760 cercam o corte do CSS
 const IGNORAR = arg('ignorar', '');
+const CSS_NAS_DUAS = arg('css', '');
 const espera = (ms) => new Promise((r) => setTimeout(r, ms));
 
 // ---------- as duas versões ----------
@@ -118,7 +120,7 @@ const preparoFixo = (agora, dados) => `(() => {
     sessionStorage.setItem('semeado', '1');
   }
   addEventListener('DOMContentLoaded', () => {
-    const e = document.createElement('style'); e.dataset.comparar = ''; e.textContent = '*{caret-color:transparent!important}'; document.head.appendChild(e);
+    const e = document.createElement('style'); e.dataset.comparar = ''; e.textContent = ${JSON.stringify('*{caret-color:transparent!important}' + CSS_NAS_DUAS)}; document.head.appendChild(e);
   });
 })();`;
 
@@ -395,7 +397,7 @@ const ruins = resultados.filter((r) => r.pixels !== 0 || r.estilos.length);
 const semElemento = [...cobertura.tudo].filter((s) => !cobertura.achados.has(s));
 const esc = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;');
 const somaIgnorados = (i) => resultados.reduce((n, r) => n + r.ignorados[i], 0);
-const fora = IGNORAR ? `Fora da leitura de estilo (--ignorar "${IGNORAR}"): ${somaIgnorados(0)} elementos no antes e ${somaIgnorados(1)} no depois.` : '';
+const fora = [CSS_NAS_DUAS && `CSS aplicado nas duas versões (--css): ${CSS_NAS_DUAS}`, IGNORAR && `Fora da leitura de estilo (--ignorar "${IGNORAR}"): ${somaIgnorados(0)} elementos no antes e ${somaIgnorados(1)} no depois.`].filter(Boolean).join('\n');
 writeFileSync(join(saida, 'comparacao.html'), `<!doctype html><meta charset="utf-8"><title>Antes e depois</title>
 <style>body{font:14px system-ui;margin:20px;background:#222;color:#eee}a{color:#f1d18a}.par{display:flex;gap:12px;align-items:flex-start}.par figure{margin:0;flex:1;min-width:0}img{max-width:100%;border:1px solid #555}
 .sobre{display:grid}.sobre img{grid-area:1/1}.sobre img+img{mix-blend-mode:difference}summary{cursor:pointer;padding:4px 0}.ruim{color:#ef6a62}</style>
