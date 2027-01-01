@@ -4,6 +4,7 @@
   const secao = document.getElementById('backup');
   if (!secao) return;
   const caixa = secao.querySelector('details');
+  const resultado = () => status; // quando o botão usado some, o foco vai para a mensagem do que aconteceu
   const [exportar, importar, entrada, status, revisao, desfazer] =
     ['exportar', 'importar', 'arquivo', 'status', 'revisao', 'desfazer'].map((id) => document.getElementById('backup-' + id));
 
@@ -48,10 +49,11 @@
     const acoes = el('div', undefined, 'backup-acoes');
     acoes.appendChild(botao('Desfazer a importação do backup', 'button-muted', () => {
       if (!confirm('Voltar aos dados de antes da importação de ' + quando(guardado.quando) + '? O que você mudou depois dela também é descartado.')) return;
-      const r = bkDesfazer(armazem);
+      const r = bkDesfazer(armazem), volta = guardarFoco(desfazer);
       revisao.innerHTML = '';
       falar([r.erro || 'Pronto: voltaram os dados de antes da importação.'], !!r.erro);
       desenharDesfazer();
+      volta(resultado);
     }));
     desfazer.appendChild(acoes);
   }
@@ -86,6 +88,7 @@
       botao('Substituir e aplicar', 'button-primary', () => {
         const r = bkAplicar(armazem, backup, Date.now());
         if (r.erro) { falar([r.erro], true); return; }
+        const volta = guardarFoco(revisao);
         revisao.innerHTML = '';
         falar(['Backup aplicado.', ...avisos]);
         const links = el('p');
@@ -96,6 +99,7 @@
         });
         status.appendChild(links);
         desenharDesfazer();
+        volta(resultado);
       }),
       botao('Cancelar', 'button-muted', () => { revisao.innerHTML = ''; falar(['Importação cancelada. Nada foi mudado.']); importar.focus(); })
     );

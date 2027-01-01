@@ -32,10 +32,11 @@
     <meta name="twitter:image:alt" content="Veldrass Tools: Boss Watch, Calculadora de farm, Comparar pets, Evoluir a forja e Dicas de pontos" />
   </head>
   <body class="calc-page">
+    <a class="pular" href="#conteudo">Pular para o conteúdo</a>
     <div class="ambient ambient-one" aria-hidden="true"></div>
     <div class="ambient ambient-two" aria-hidden="true"></div>
 
-    <main class="app-shell">
+    <div class="app-shell">
       <header class="topbar">
         <a class="brand" href="/" aria-label="Veldrass Tools — início">
           <span class="brand-mark" aria-hidden="true"><span></span></span>
@@ -54,6 +55,7 @@
         </nav>
       </header>
 
+      <main id="conteudo" tabindex="-1">
       <section class="command-panel calc-hero" aria-labelledby="calc-title">
         <div class="command-copy">
           <p class="eyebrow">FERRAMENTA</p>
@@ -106,6 +108,7 @@
         <section class="wide" id="savesbox"></section>
         <section class="wide" id="rulesbox"></section>
       </div>
+      </main>
 
       <footer>
         <p class="footer-note">
@@ -118,8 +121,9 @@
           <p>Contato: <a href="mailto:alissonalves.dev@gmail.com">alissonalves.dev@gmail.com</a></p>
         </div>
       </footer>
-    </main>
+    </div>
 
+    <script src="/foco.js"></script>
     <script src="/calculadora/data.js" defer></script>
     <script src="/calculadora/calc-core.js" defer></script>
     <script src="/calculadora/boss.js" defer></script>

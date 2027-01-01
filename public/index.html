@@ -31,10 +31,11 @@
     <meta name="twitter:image:alt" content="Veldrass Tools: Boss Watch, Calculadora de farm, Comparar pets, Evoluir a forja e Dicas de pontos" />
   </head>
   <body>
+    <a class="pular" href="#conteudo">Pular para o conteúdo</a>
     <div class="ambient ambient-one" aria-hidden="true"></div>
     <div class="ambient ambient-two" aria-hidden="true"></div>
 
-    <main class="app-shell">
+    <div class="app-shell">
       <header class="topbar">
         <a class="brand" href="/" aria-label="Veldrass Tools — início">
           <span class="brand-mark" aria-hidden="true"><span></span></span>
@@ -53,6 +54,7 @@
         </nav>
       </header>
 
+      <main id="conteudo" tabindex="-1">
       <h1 class="sr-only">Veldrass Tools: ferramentas para o Veldrass</h1>
 
       <section id="agora" class="agora" data-phase="wait" aria-labelledby="agora-nome">
@@ -142,6 +144,7 @@
         <a href="https://veldrass.com" target="_blank" rel="noopener noreferrer">Veldrass</a> é um RPG online de classes, atributos,
         caçadas, marcas do Bestiário e world bosses em horários fixos. Este site reúne cinco ferramentas de fã para planejar o seu jogo.
       </p>
+      </main>
 
       <footer>
         <div class="footer-row">
@@ -149,8 +152,9 @@
           <p>Contato: <a href="mailto:alissonalves.dev@gmail.com">alissonalves.dev@gmail.com</a></p>
         </div>
       </footer>
-    </main>
+    </div>
 
+    <script src="/foco.js"></script>
     <script src="/calculadora/data.js" defer></script>
     <script src="/calculadora/calc-core.js" defer></script>
     <script src="/backup-core.js" defer></script>

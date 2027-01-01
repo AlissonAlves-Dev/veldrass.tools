@@ -6,7 +6,7 @@ import { runInNewContext } from 'node:vm';
 
 const ler = (nome) => readFileSync(new URL('./public/' + nome, import.meta.url), 'utf8');
 const nucleo = ['bosses.js', 'boss-core.js', 'watch/watch-core.js'].map(ler).join('\n;\n');
-const tela = nucleo + '\n;\n' + ['watch/agenda-core.js', 'watch/share-core.js', 'alerts.js', 'app.js'].map(ler).join('\n;\n');
+const tela = nucleo + '\n;\n' + ['foco.js', 'watch/agenda-core.js', 'watch/share-core.js', 'alerts.js', 'app.js'].map(ler).join('\n;\n');
 const c = runInNewContext(nucleo + ';({ bosses, getBossState, pickFeatured, parseView, orderStates, filterNotice, CYCLE_DURATION });');
 
 const MIN = 60000;
