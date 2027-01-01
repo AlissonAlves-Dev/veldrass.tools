@@ -1,4 +1,4 @@
-import { runInNewContext } from 'node:vm';
+import { carregar } from './ferramentas/modulos.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
@@ -50,7 +50,7 @@ test('anúncios: um anunciador por página, e nenhuma seção de resultado anunc
 });
 
 // anuncio.js com um relógio falso: `passar` anda o tempo e roda o que venceu.
-function anunciadorFalso() {
+async function anunciadorFalso() {
   const ouvintes = {}, marcados = new Map(), falas = [];
   let agora = 0, numero = 0, texto = '';
   const alvo = { get textContent() { return texto; }, set textContent(v) { texto = v; if (v) falas.push(v); } };
@@ -58,7 +58,7 @@ function anunciadorFalso() {
     window: { setTimeout: (fn, ms) => { marcados.set(++numero, { fn, quando: agora + ms }); return numero; }, clearTimeout: (n) => marcados.delete(n) },
     document: { getElementById: () => alvo, addEventListener: (tipo, fn) => { ouvintes[tipo] = fn; } }
   };
-  const api = runInNewContext(readFileSync(new URL('anuncio.js', publico), 'utf8') + ';({ anunciar, anunciarMudanca })', contexto);
+  const api = await carregar(['anuncio.js'], { globais: contexto, nomes: 'anunciar, anunciarMudanca' });
   const passar = (ms) => {
     const fim = agora + ms;
     for (;;) {
@@ -70,11 +70,11 @@ function anunciadorFalso() {
     }
     agora = fim;
   };
-  return { ...api, falas, passar, digitar: () => ouvintes.input(), texto: () => texto };
+  return { anunciar: api.anunciar, anunciarMudanca: api.anunciarMudanca, falas, passar, digitar: () => ouvintes.input(), texto: () => texto };
 }
 
-test('anúncios: espera 1 s sem digitação e fala uma vez a última frase', () => {
-  const a = anunciadorFalso();
+test('anúncios: espera 1 s sem digitação e fala uma vez a última frase', async () => {
+  const a = await anunciadorFalso();
   for (const frase of ['um', 'dois', 'três']) { a.anunciar(frase, 'resultado'); a.passar(900); a.digitar(); }
   assert.deepEqual(a.falas, [], 'enquanto digita, nada');
   a.passar(1100);
@@ -86,8 +86,8 @@ test('anúncios: espera 1 s sem digitação e fala uma vez a última frase', () 
   assert.deepEqual(a.falas, ['três', 'três'], 'a mesma frase é falada de novo');
 });
 
-test('anúncios: assuntos diferentes saem juntos, e o resultado só quando a tela muda', () => {
-  const a = anunciadorFalso();
+test('anúncios: assuntos diferentes saem juntos, e o resultado só quando a tela muda', async () => {
+  const a = await anunciadorFalso();
   a.anunciarMudanca('resultado', 'tela 1', 'abriu');
   a.passar(1100);
   assert.deepEqual(a.falas, [], 'a abertura da página não é anunciada');
@@ -102,7 +102,7 @@ test('anúncios: assuntos diferentes saem juntos, e o resultado só quando a tel
 });
 
 // foco.js com um documento falso: só o que guardarFoco usa.
-function focoFalso() {
+async function focoFalso() {
   const doc = { body: {}, activeElement: null, addEventListener() {}, getElementById: (id) => doc.porId[id] || null, porId: {} };
   const elemento = (id = '') => ({
     id, isConnected: true, disabled: false, visivel: true, tabIndex: null,
@@ -112,12 +112,12 @@ function focoFalso() {
     matches() { return false; },
     focus() { doc.activeElement = this; }
   });
-  const guardar = runInNewContext(readFileSync(new URL('./public/foco.js', import.meta.url), 'utf8') + ';guardarFoco', { document: doc, innerHeight: 800 });
+  const { guardarFoco: guardar } = await carregar(['foco.js'], { globais: { document: doc, innerHeight: 800 }, nomes: 'guardarFoco' });
   return { doc, elemento, guardar, bloco: { contains: () => true } };
 }
 
-test('foco: volta ao controle de mesmo id, vai para a reserva quando ele some e não puxa quem já saiu', () => {
-  const { doc, elemento, guardar, bloco } = focoFalso();
+test('foco: volta ao controle de mesmo id, vai para a reserva quando ele some e não puxa quem já saiu', async () => {
+  const { doc, elemento, guardar, bloco } = await focoFalso();
   const redesenhar = (de) => { de.isConnected = false; doc.activeElement = doc.body; };
 
   let antes = elemento('botao'), depois = elemento('botao'), titulo = elemento();

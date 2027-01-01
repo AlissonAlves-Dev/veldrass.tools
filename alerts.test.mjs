@@ -1,10 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-import { runInNewContext } from 'node:vm';
+import { carregar, recorte } from './ferramentas/modulos.mjs';
 
-const source = readFileSync(new URL('./public/alerts.js', import.meta.url), 'utf8');
-const { dueAlerts, alertText } = runInNewContext(source.slice(0, source.indexOf('// ---------- tela')) + ';({ dueAlerts, alertText });');
+// Só o pedaço sem tela do alerts.js.
+const { dueAlerts, alertText } = await carregar([], { recortes: [recorte('alerts.js', { ate: '// ---------- tela' })], nomes: 'dueAlerts, alertText' });
 
 const MIN = 60000;
 const opensAt = 1000 * 490 * MIN;

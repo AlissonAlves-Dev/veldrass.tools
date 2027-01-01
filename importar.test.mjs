@@ -1,13 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-import { runInNewContext } from 'node:vm';
+import { carregar } from './ferramentas/modulos.mjs';
 
-const read = (file) => readFileSync(new URL('./public/calculadora/' + file, import.meta.url), 'utf8');
-const c = runInNewContext(
-  read('data.js') + read('calc-core.js') + read('importar-core.js') + read('importar-guia.js') +
-  ';({ S, derive, lerColado, juntarColados, juntarLidos, valoresIniciais, calcularArmaEItens, conferirTotais, montarEstado, analisarColagem, receberColagem, lerRascunho });'
-);
+const c = await carregar(['calculadora/data.js', 'calculadora/calc-core.js', 'calculadora/importar-core.js', 'calculadora/importar-guia.js'], {
+  nomes: 'S, derive, lerColado, juntarColados, juntarLidos, valoresIniciais, calcularArmaEItens, conferirTotais, montarEstado, analisarColagem, receberColagem, lerRascunho'
+});
 // Objetos criados dentro do vm têm outro Object.prototype: copiar antes de comparar.
 const plain = (o) => JSON.parse(JSON.stringify(o));
 

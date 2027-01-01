@@ -2,10 +2,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { runInNewContext } from 'node:vm';
+import { carregar } from './ferramentas/modulos.mjs';
 
 const ler = (nome) => readFileSync(new URL('./public/' + nome, import.meta.url), 'utf8');
-const fonte = ['anuncio.js', 'bosses.js', 'boss-core.js', 'home.js'].map(ler).join('\n;\n');
+const ARQUIVOS = ['anuncio.js', 'bosses.js', 'boss-core.js', 'home.js'];
 const html = ler('index.html');
 
 const MIN = 60000;
@@ -21,7 +21,7 @@ async function abrir(hora, { rede = true, guardado = null, semArmazenamento = fa
     elementos.set(id, { textContent: '', hidden: /\shidden[\s>]/.test(tag), dataset: {}, style: {} });
   }
   const mundo = { hora, rede, aparelho: hora, perf: 1000, guardado, intervalos: new Map() };
-  runInNewContext(fonte, {
+  await carregar(ARQUIVOS, { globais: {
     window: {
       setTimeout: () => 0,
       clearTimeout: () => {},
@@ -44,7 +44,7 @@ async function abrir(hora, { rede = true, guardado = null, semArmazenamento = fa
       if (!mundo.rede) throw new TypeError('sem rede');
       return { ok: true, json: async () => ({ timestamp: mundo.hora }) };
     }
-  });
+  } });
   const assentar = () => new Promise((r) => setImmediate(r));
   await assentar();
 

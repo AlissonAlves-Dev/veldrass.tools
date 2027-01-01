@@ -2,17 +2,16 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
-import { runInNewContext } from 'node:vm';
+import { carregar, recorte } from './ferramentas/modulos.mjs';
 
 const read = (file) => readFileSync(new URL('./public/' + file, import.meta.url), 'utf8');
-const calcJs = read('calculadora/calc.js');
 // snapshot() de verdade, tirado do calc.js, para o teste acompanhar o que a calculadora grava.
-const snapshotJs = calcJs.slice(calcJs.indexOf("const STORE="), calcJs.indexOf('const encodeState='))
+const snapshotJs = recorte('calculadora/calc.js', { de: 'const STORE=', ate: 'const encodeState=' })
   .replace(/function applyState\(o\)\{[\s\S]*$/, '');
-const c = runInNewContext(
-  read('calculadora/data.js') + read('calculadora/calc-core.js') + read('calculadora/boss.js') + snapshotJs + read('backup-core.js') +
-  ';({ S, snapshot, bkExportar, bkLer, bkAplicar, bkDesfazer, bkLerDesfazer, bkRevisao, bkAvisosDeAlerta, bkAlertasNoAparelho, bkNomeArquivo, BK_CHAVES, BK_FORA, BK_VERSAO });'
-);
+const c = await carregar(['calculadora/data.js', 'calculadora/calc-core.js', 'calculadora/boss.js', 'backup-core.js'], {
+  recortes: [snapshotJs],
+  nomes: 'S, snapshot, bkExportar, bkLer, bkAplicar, bkDesfazer, bkLerDesfazer, bkRevisao, bkAvisosDeAlerta, bkAlertasNoAparelho, bkNomeArquivo, BK_CHAVES, BK_FORA, BK_VERSAO'
+});
 // Objetos criados dentro do vm têm outro Object.prototype: copiar antes de comparar.
 const plain = (o) => JSON.parse(JSON.stringify(o));
 

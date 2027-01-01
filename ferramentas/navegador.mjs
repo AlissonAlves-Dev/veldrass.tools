@@ -1,10 +1,11 @@
-// O que o comparar-visual.mjs e o conferir-acessibilidade.mjs dividem: as versões de public/, o servidor local
+// O que as conferências de navegador (visual, acessibilidade e offline) dividem: as versões de public/, o servidor local
 // e o Chrome sem janela, com relógio e sorteios fixos. Nada sai do computador. Precisa do Chrome (ou CHROME=caminho).
+// Toda exceção solta numa página, e todo script que não carrega, entra em ERROS: quem usa confere no fim.
 import { spawn, execFileSync } from 'node:child_process';
 import { createServer } from 'node:http';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { dirname, extname, join, normalize, resolve } from 'node:path';
+import { basename, dirname, extname, join, normalize, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { HORA } from './cenarios.mjs';
 
@@ -26,8 +27,9 @@ export function pasta(origem, nome) {
 }
 // ---------- servidor: a mesma origem para as duas versões, trocando a pasta ----------
 const TIPOS = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.png': 'image/png', '.webmanifest': 'application/manifest+json' };
-const servindo = { pasta: '', hora: 0, semHora: false };
+const servindo = { pasta: '', hora: 0, semHora: false, fora: false };
 const servidor = createServer((req, res) => {
+  if (servindo.fora) return req.socket.destroy(); // para o navegador, é como ficar sem rede
   let caminho = new URL(req.url, 'http://x').pathname;
   if (caminho === '/api/time') {
     res.writeHead(servindo.semHora ? 500 : 200, { 'Content-Type': 'application/json' });
@@ -41,7 +43,9 @@ const servidor = createServer((req, res) => {
   } catch { res.writeHead(404).end(); }
 });
 await new Promise((r) => servidor.listen(0, '127.0.0.1', r));
-const origem = `http://127.0.0.1:${servidor.address().port}`;
+export const origem = `http://127.0.0.1:${servidor.address().port}`;
+// Para quem navega sem o abrirCenario: de que pasta servir, e se o servidor está no ar.
+export const servir = (mudancas) => Object.assign(servindo, mudancas);
 
 // ---------- Chrome pela porta de depuração ----------
 const chrome = process.env.CHROME || [
@@ -64,8 +68,26 @@ const ws = new WebSocket(`ws://127.0.0.1:${porta[0]}${porta[1]}`);
 await new Promise((ok, erro) => { ws.onopen = ok; ws.onerror = erro; });
 let proximo = 0;
 const pendentes = new Map();
+// O que deu errado dentro de qualquer página, com o rótulo de quem a abriu.
+export const ERROS = [];
+const rotulos = new Map(); // sessão do Chrome -> rótulo da aba
+const pedidos = new Map(); // pedido de script em andamento -> caminho
+function anotar({ method, params, sessionId }) {
+  const rotulo = rotulos.get(sessionId);
+  if (method === 'Runtime.exceptionThrown') {
+    const { exception, text } = params.exceptionDetails;
+    ERROS.push(`${rotulo}: ${(exception?.description || exception?.value || text).toString().split('\n')[0]}`);
+  } else if (method === 'Network.requestWillBeSent' && params.type === 'Script') {
+    pedidos.set(params.requestId, new URL(params.request.url).pathname);
+  } else if (method === 'Network.responseReceived' && params.type === 'Script' && params.response.status >= 400) {
+    ERROS.push(`${rotulo}: script ${new URL(params.response.url).pathname} respondeu ${params.response.status}`);
+  } else if (method === 'Network.loadingFailed' && params.type === 'Script' && !params.canceled) {
+    ERROS.push(`${rotulo}: script ${pedidos.get(params.requestId)} não carregou (${params.errorText})`);
+  }
+}
 ws.onmessage = ({ data }) => {
   const m = JSON.parse(data);
+  if (m.method) return anotar(m);
   const p = pendentes.get(m.id);
   if (!p) return;
   pendentes.delete(m.id);
@@ -76,7 +98,7 @@ const cdp = (metodo, params = {}, sessionId) => new Promise((ok, erro) => {
   ws.send(JSON.stringify({ id: proximo, method: metodo, params, sessionId }));
 });
 
-export async function aba() {
+export async function aba(rotulo = 'aba') {
   const { targetId } = await cdp('Target.createTarget', { url: 'about:blank' });
   const { sessionId } = await cdp('Target.attachToTarget', { targetId, flatten: true });
   const enviar = (metodo, params) => cdp(metodo, params, sessionId);
@@ -85,6 +107,8 @@ export async function aba() {
     if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description || r.exceptionDetails.text);
     return r.result.value;
   };
+  rotulos.set(sessionId, rotulo);
+  await enviar('Runtime.enable');
   return { enviar, rodar, fechar: () => cdp('Target.closeTarget', { targetId }) };
 }
 
@@ -92,11 +116,12 @@ export async function aba() {
 const preparoFixo = (agora, dados, css) => `(() => {
   const D = Date, AGORA = ${agora};
   window.Date = class extends D { constructor(...a) { super(...(a.length ? a : [AGORA])); } static now() { return AGORA; } };
-  performance.now = () => 1000;
+  performance.now = () => 1000 + (window.__passou || 0); // uma ferramenta anda o relógio somando a __passou
   let s = 1; Math.random = () => ((s = (s * 16807) % 2147483647) - 1) / 2147483646;
   const st = window.setTimeout.bind(window);
   window.setTimeout = (f, ms, ...a) => (ms >= 3000 ? 0 : st(f, ms, ...a)); // o aviso flutuante não some no meio da captura
-  window.setInterval = () => 0;
+  window.__tiques = []; // os de 1 s ficam guardados, para a ferramenta rodar quando quiser
+  window.setInterval = (f, ms) => { if (ms === 1000) window.__tiques.push(f); return 0; };
   delete window.Worker;
   window.confirm = () => true;
   window.alert = () => {};
@@ -127,13 +152,14 @@ export async function abrirCenario(cenario, { pasta: servir, largura = 1280, css
   servindo.pasta = servir;
   servindo.hora = cenario.hora || HORA;
   servindo.semHora = !!cenario.semHora;
-  const pagina = await aba();
+  const pagina = await aba(`${cenario.nome || cenario.url} (${basename(servir)})`);
   await pagina.enviar('Page.enable');
   await pagina.enviar('Network.enable');
   await pagina.enviar('Network.setBypassServiceWorker', { bypass: true });
   await pagina.enviar('Emulation.setTimezoneOverride', { timezoneId: 'America/Sao_Paulo' });
   await pagina.enviar('Page.addScriptToEvaluateOnNewDocument', { source: preparoFixo(servindo.hora, cenario.dados || {}, css) + antes });
   await pagina.enviar('Emulation.setDeviceMetricsOverride', { width: largura, height: 800, deviceScaleFactor: 1, mobile: largura <= 500 });
+  if (cenario.toque) await pagina.enviar('Emulation.setTouchEmulationEnabled', { enabled: true });
   await pagina.enviar('Page.navigate', { url: origem + cenario.url });
   await espera(300);
   await pagina.rodar(`new Promise((r) => (document.readyState === 'complete' ? r() : addEventListener('load', r)))`);

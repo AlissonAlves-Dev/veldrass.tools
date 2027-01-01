@@ -1,12 +1,12 @@
 // O texto do Discord e o arquivo .ics do Boss Watch (watch/share-core.js).
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-import { runInNewContext } from 'node:vm';
+import { carregar } from './ferramentas/modulos.mjs';
 
-const ler = (nome) => readFileSync(new URL('./public/' + nome, import.meta.url), 'utf8');
-const nucleo = ['bosses.js', 'boss-core.js', 'watch/agenda-core.js', 'watch/share-core.js'].map(ler).join('\n;\n');
-const c = runInNewContext(nucleo + ';({ bosses, agendaEvents, discordBoss, discordAgenda, agendaIcs, icsText, icsFold, ENTRY_DURATION })', { TextEncoder });
+const c = await carregar(['bosses.js', 'boss-core.js', 'watch/agenda-core.js', 'watch/share-core.js'], {
+  globais: { TextEncoder },
+  nomes: 'bosses, agendaEvents, discordBoss, discordAgenda, agendaIcs, icsText, icsFold, ENTRY_DURATION'
+});
 
 const MIN = 60000;
 const HORA = Date.parse('2026-12-31T17:33:20-03:00');

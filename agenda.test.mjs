@@ -1,12 +1,9 @@
 // As contas da agenda de 24 h, com o relógio passado à mão.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-import { runInNewContext } from 'node:vm';
+import { carregar } from './ferramentas/modulos.mjs';
 
-const fonte = ['bosses.js', 'boss-core.js', 'watch/agenda-core.js']
-  .map((nome) => readFileSync(new URL('./public/' + nome, import.meta.url), 'utf8')).join('\n;\n');
-const c = runInNewContext(fonte + ';({ bosses, agendaEvents, agendaDays, agendaWhen });');
+const c = await carregar(['bosses.js', 'boss-core.js', 'watch/agenda-core.js'], { nomes: 'bosses, agendaEvents, agendaDays, agendaWhen' });
 
 const MIN = 60000;
 const HORA_MS = 60 * MIN;

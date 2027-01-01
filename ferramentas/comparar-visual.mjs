@@ -1,7 +1,7 @@
 // Compara o visual de duas versões de public/: o estilo calculado de cada elemento e a captura da página inteira.
 // Uso: node ferramentas/comparar-visual.mjs [--antes main] [--depois public] [--saida pasta] [--so calc] [--ignorar seletor] [--css regras]
 // --antes e --depois aceitam uma pasta ou uma referência do git. Precisa do Chrome instalado (ou CHROME=caminho).
-// Sai com código 1 se houver diferença. O relatório com as capturas lado a lado fica em <saida>/comparacao.html.
+// Sai com código 1 se houver diferença ou erro dentro de uma página. O relatório com as capturas lado a lado fica em <saida>/comparacao.html.
 // --ignorar: para marcação nova que ainda não aparece. Os elementos do seletor, e o que há dentro deles, ficam fora
 // da leitura de estilo e do hover e foco forçados (um <span> não recebe foco, e forçado ele ganharia contorno);
 // a captura da página continua valendo, então o que aparecer na tela ainda é apontado.
@@ -10,7 +10,7 @@ import { mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { CENARIOS } from './cenarios.mjs';
-import { aba, abrirCenario, espera, fechar, parada, pasta, raiz } from './navegador.mjs';
+import { aba, abrirCenario, ERROS, espera, fechar, parada, pasta, raiz } from './navegador.mjs';
 
 const arg = (nome, padrao) => { const i = process.argv.indexOf('--' + nome); return i > 0 ? process.argv[i + 1] : padrao; };
 const saida = resolve(arg('saida', join(tmpdir(), 'veldrass-visual')));
@@ -64,22 +64,37 @@ const COBERTURA = `(() => {
 })()`;
 
 // ---------- captura ----------
-async function fotografar(pagina, largura) {
-  await pagina.enviar('Emulation.setDeviceMetricsOverride', { width: largura, height: 800, deviceScaleFactor: 1, mobile: largura <= 500 });
-  await pagina.rodar('new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))');
+async function fotografar(pagina, largura, cenario, versao) {
+  const janela = (altura) => pagina.enviar('Emulation.setDeviceMetricsOverride', { width: largura, height: altura, deviceScaleFactor: 1, mobile: largura <= 500 });
+  const doisQuadros = () => pagina.rodar('new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))');
+  if (cenario.campo) await pagina.rodar('document.activeElement.blur()'); // a altura cheia é medida sem campo em foco
+  await janela(800);
+  await doisQuadros();
   await parada(pagina);
+  if (cenario.campo) {
+    await pagina.rodar(`document.querySelector(${JSON.stringify(cenario.campo)}).focus({ preventScroll: true })`);
+    await doisQuadros();
+    if (cenario.altura) await janela(cenario.altura);
+    await doisQuadros();
+    await parada(pagina);
+  }
   await pagina.rodar(`document.querySelectorAll('*').forEach((e) => { if (e.scrollTop || e.scrollLeft) e.scrollTo({ top: 0, left: 0, behavior: 'instant' }); }); scrollTo({ top: 0, left: 0, behavior: 'instant' });`);
   // Uma rolagem suave ainda em andamento deslocaria as medidas: espera a página ficar parada no topo.
   await pagina.rodar(`new Promise((r) => { let n = 0; const f = () => { if (scrollX || scrollY) { scrollTo({ top: 0, left: 0, behavior: 'instant' }); n = 0; } else n++; if (n >= 10) r(); else requestAnimationFrame(f); }; f(); })`);
   await espera(120);
   // Transição pela metade daria diferença falsa: leva todas ao fim antes de ler.
   await pagina.rodar('document.getAnimations().forEach((a) => a.finish())');
+  if (cenario.exige && largura <= 760 && !await pagina.rodar(`!!document.querySelector(${JSON.stringify(cenario.exige)})`)) {
+    ERROS.push(`${cenario.nome} (${versao}, ${largura} px): o estado não mostrou ${cenario.exige}`);
+  }
   const { saida: estilos, ignorados } = await pagina.rodar(ESTILOS);
-  const { cssContentSize: t } = await pagina.enviar('Page.getLayoutMetrics');
-  // Janela na altura da página, em vez de "capturar além da tela": assim o Chrome desenha também o cabeçalho fixo das tabelas.
-  await pagina.enviar('Emulation.setDeviceMetricsOverride', { width: largura, height: Math.ceil(t.height), deviceScaleFactor: 1, mobile: largura <= 500 });
-  await pagina.rodar('new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))');
-  await pagina.rodar('document.getAnimations().forEach((a) => a.finish())');
+  if (!cenario.janela) {
+    const { cssContentSize: t } = await pagina.enviar('Page.getLayoutMetrics');
+    // Janela na altura da página, em vez de "capturar além da tela": assim o Chrome desenha também o cabeçalho fixo das tabelas.
+    await janela(Math.ceil(t.height));
+    await doisQuadros();
+    await pagina.rodar('document.getAnimations().forEach((a) => a.finish())');
+  }
   const { data } = await pagina.enviar('Page.captureScreenshot', { format: 'png' });
   return { estilos, ignorados, png: data };
 }
@@ -89,14 +104,14 @@ async function percorrer(versao, cenario, cobertura) {
   const fotos = {};
   const todas = async (sufixo) => {
     for (const largura of LARGURAS) {
-      fotos[largura + sufixo] = await fotografar(pagina, largura);
+      fotos[largura + sufixo] = await fotografar(pagina, largura, cenario, versao);
       if (cobertura) { const c = await pagina.rodar(COBERTURA); c.tudo.forEach((s) => cobertura.tudo.add(s)); c.achados.forEach((s) => cobertura.achados.add(s)); }
     }
   };
   await todas('');
   // prefers-reduced-motion, numa largura só.
   await pagina.enviar('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
-  fotos['1280-sem-movimento'] = await fotografar(pagina, 1280);
+  fotos['1280-sem-movimento'] = await fotografar(pagina, 1280, cenario, versao);
   await pagina.enviar('Emulation.setEmulatedMedia', { features: [] });
   // Todos os elementos ao mesmo tempo com o mouse em cima e com o foco do teclado.
   await pagina.enviar('DOM.enable');
@@ -198,5 +213,6 @@ if (fora) console.log(fora);
 console.log(`Refeitas por falha de desenho (iguais na segunda vez): ${repetidas.length}${repetidas.length ? ' — ' + repetidas.join(', ') : ''}.`);
 for (const r of ruins.slice(0, 8)) console.log(`- ${r.nome}: pixels ${r.pixels}; ${r.estilos.length} estilos; ${r.estilos.slice(0, 2).join(' | ')}`);
 console.log(`Seletores sem nenhum elemento em nenhum estado (não cobertos): ${semElemento.length}${semElemento.length ? '\n  ' + semElemento.join('\n  ') : ''}`);
+console.log(`Erros dentro das páginas: ${ERROS.length}${ERROS.length ? '\n  ' + [...new Set(ERROS)].slice(0, 20).join('\n  ') : ''}`);
 console.log(`Relatório: ${join(saida, 'comparacao.html')}`);
-process.exit(ruins.length ? 1 : 0);
+process.exit(ruins.length || ERROS.length ? 1 : 0);

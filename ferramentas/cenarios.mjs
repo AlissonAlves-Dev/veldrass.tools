@@ -33,13 +33,31 @@ const colar = (texto) => `{ const a = document.getElementById('impTexto'); a.val
 
 const BACKUP = `
   ${ABRIR}
-  const arquivo = JSON.stringify(bkExportar(localStorage, Date.now()).arquivo);
+  // O arquivo sai do botão Exportar, numa segunda cópia da página: nada muda na tela que será fotografada.
+  const quadro = document.createElement('iframe');
+  quadro.src = '/';
+  await new Promise((r) => { quadro.onload = r; document.body.appendChild(quadro); });
+  const dentro = quadro.contentWindow;
+  let criado;
+  dentro.URL.createObjectURL = (blob) => { criado = blob; return 'blob:backup'; };
+  dentro.HTMLAnchorElement.prototype.click = () => {}; // não baixa nada
+  dentro.document.getElementById('backup-exportar').click();
+  await ate(() => criado);
+  const arquivo = await criado.text();
+  quadro.remove();
   const builds = JSON.parse(localStorage.getItem('veldrass-calc-saves-v1'));
   localStorage.setItem('veldrass-calc-saves-v1', JSON.stringify([...builds, { name: 'Só neste aparelho', data: builds[0].data }]));
   localStorage.setItem('veldrass-boss-timer-v1', 'battle'); // parte que não vem no arquivo
   const t = new DataTransfer(); t.items.add(new File([arquivo], 'backup.json'));
   const entrada = document.getElementById('backup-arquivo'); entrada.files = t.files; entrada.dispatchEvent(new Event('change'));
   await ate(() => document.querySelector('#backup-revisao table'));`;
+
+// A faixa do celular é presa no pé da janela e some quando o resumo aparece: nestes estados a captura é só da janela,
+// não da página inteira. `exige`: o que tem de estar na tela até 760 px, para o estado não passar vazio.
+// `campo`: fica em foco (digitando); com `toque` e `altura`, a janela encolhe como se o teclado abrisse.
+const FAIXA = { url: '/calculadora/', janela: true, soVisual: true, exige: '#faixa:not([hidden])' };
+const NIVEL = '#char input[data-key="level"]';
+const IGUAIS = { atk: 5, def: 5, hp: 0, pas: 0 };
 
 export const CENARIOS = [
   { nome: 'inicio', url: '/' },
@@ -66,12 +84,22 @@ export const CENARIOS = [
   { nome: 'calc-importar-erro', url: '/calculadora/', dados: dadosCalc, roteiro: `${ABRIR} ${colar(comErro[0])} ${colar(comErro[1])} await ate(() => document.querySelector('.imp-erro'));` },
   { nome: 'calc-importar-meio', url: '/calculadora/', roteiro: `document.querySelector('#importbox details').open = true; ${colar(colagens[0])} ${colar('texto que não é do jogo, colado por engano')}` },
   { nome: 'calc-importado', url: '/calculadora/', dados: { ...dadosCalc, 'veldrass-calc-undo-v1': { quando: '29/12/2026, 12:00', data: FRACO } }, roteiro: ABRIR },
+  { ...FAIXA, nome: 'calc-faixa-risco', dados: dadosCalc },
+  { ...FAIXA, nome: 'calc-faixa-vence' },
+  { ...FAIXA, nome: 'calc-faixa-empate', dados: { 'veldrass-calc-v1': { A: IGUAIS, B: IGUAIS } }, exige: '#faixa[data-tom="empate"]:not([hidden])' },
+  { ...FAIXA, nome: 'calc-faixa-digitando', dados: dadosCalc, campo: NIVEL, exige: '#faixa.digitando:not([hidden])' },
+  { ...FAIXA, nome: 'calc-faixa-teclado', dados: dadosCalc, campo: NIVEL, toque: true, altura: 500, exige: '#faixa.teclado:not([hidden])' },
   { nome: 'pets-vazia', url: '/pets/' },
   { nome: 'pets-sem-status', url: '/pets/', dados: { 'veldrass-pets-v1': [{ rarity: 'Epic', level: 10, stars: 0, keys: [] }] } },
   { nome: 'pets-cheia', url: '/pets/', dados: { ...dadosCalc, 'veldrass-pets-v1': PETS_SALVOS }, roteiro: `await ate(() => document.querySelector('.advice')); ${ABRIR}` },
   // Um pet só com os melhores status para o foco aparece como "ideal".
   { nome: 'pets-ideal', url: '/pets/', dados: { ...dadosCalc, 'veldrass-pets-v1': PETS_SALVOS }, roteiro: `await ate(() => document.querySelector('.advice'));
-    pets[0].keys = ranking().slice(0, pets[0].keys.length).map((r) => r.k); buildPet(0); renderUpgrade(); await ate(() => document.querySelector('.grade.good'));` },
+    // A ordem dos status está escrita na tela: marca no Pet 1 os primeiros dela, pelos campos.
+    const ordem = [...document.querySelectorAll('#upgrade .hint')].pop().textContent.split(': ')[1].split(' (')[0].split(/, | ≈ /);
+    const marcados = document.querySelectorAll('#pet1 .pet-check input:checked').length;
+    document.getElementById('reset0').click();
+    for (const nome of ordem.slice(0, marcados)) [...document.querySelectorAll('#pet1 .pet-check')].find((r) => r.firstElementChild.textContent === nome).querySelector('input').click();
+    await ate(() => document.querySelector('.grade.good'));` },
   { nome: 'forja', url: '/forja/' },
   { nome: 'forja-metodos', url: '/forja/', dados: { 'veldrass-forja-v1': { nivel: 30, falta: 500, alvo: 60, extra: 10, estrategia: 'fixo', fixoId: 'arco:iron' } },
     roteiro: `${ABRIR} document.getElementById('mais-metodos').click();` },

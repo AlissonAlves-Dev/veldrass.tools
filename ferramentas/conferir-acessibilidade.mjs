@@ -10,7 +10,7 @@
 import { join } from 'node:path';
 import { CENARIOS } from './cenarios.mjs';
 import { contraste, contrasteComMouse } from './contraste.mjs';
-import { abrirCenario, espera, fechar, pasta, raiz } from './navegador.mjs';
+import { abrirCenario, ERROS, espera, fechar, pasta, raiz } from './navegador.mjs';
 
 const arg = (nome, padrao) => { const i = process.argv.indexOf('--' + nome); return i > 0 ? process.argv[i + 1] : padrao; };
 const LARGURAS = [1280, 360];
@@ -135,7 +135,7 @@ const ACOES = [
   { nome: 'calcular o PvP', cenario: 'pontos-vazia', alvo: q('#pvpgo'), tecla: 'Enter', espera: `await ate(() => /Recalcular/.test(document.getElementById('pvpgo').textContent));`, destino: '#pvpgo, #pvp h2' },
   { nome: 'dispensar o alerta', cenario: 'watch-alertas', alvo: q('#alert-dismiss'), tecla: 'Enter', destino: 'details.alerts:first-of-type summary' },
   { nome: 'mostrar o nível escondido', cenario: 'watch-filtro', alvo: q('#filter-show'), tecla: 'Enter', destino: '#level-10' },
-  { nome: 'linha da agenda que passou', cenario: 'watch', alvo: q('.agenda-row button'), codigo: `renderAgenda(Date.parse(alvo.closest('li').querySelector('time').getAttribute('datetime')) + 11 * 60000);`, destino: '#agenda-title' },
+  { nome: 'linha da agenda que passou', cenario: 'watch', alvo: q('.agenda-row button'), codigo: `window.__passou = Date.parse(alvo.closest('li').querySelector('time').getAttribute('datetime')) + 11 * 60000 - Date.now(); window.__tiques.forEach((f) => f());`, destino: '#agenda-title' },
   { nome: 'aplicar o backup', cenario: 'inicio-backup', alvo: q('#backup-revisao .button-primary'), tecla: 'Enter', destino: '#backup-status' },
   { nome: 'desfazer o backup', cenario: 'inicio-backup-aplicado', alvo: q('#backup-desfazer button'), tecla: 'Enter', destino: '#backup-status' }
 ];
@@ -248,8 +248,8 @@ const ESCUTAS = [
   { nome: 'backup: exportar', cenario: 'inicio-backup', codigo: acionar(q('#backup-exportar')), foco: true, espera: /criado/ },
   { nome: 'backup: arquivo que não é backup', cenario: 'inicio-backup', codigo: NAO_E_BACKUP, foco: true, espera: /não é um backup/ },
   // O relógio do Boss Watch anda 5 s.
-  { nome: 'relógio do Boss Watch correndo', cenario: 'watch', codigo: `window.__falas.length = 0; const hora = getServerNow; let passou = 0; getServerNow = () => hora() + (passou += 1000);
-    for (let i = 0; i < 5; i++) { render(); await new Promise((r) => setTimeout(r, 300)); } ${pausa}` },
+  { nome: 'relógio do Boss Watch correndo', cenario: 'watch', codigo: `window.__falas.length = 0;
+    for (let i = 0; i < 5; i++) { window.__passou = (window.__passou || 0) + 1000; window.__tiques.forEach((f) => f()); await new Promise((r) => setTimeout(r, 300)); } ${pausa}` },
   ...['inicio', 'watch', 'calc-cheia', 'pets-cheia', 'forja', 'pontos-vazia'].map((nome) => ({ nome: 'abrir ' + nome + ' sem mexer', abrir: nome }))
 ];
 
@@ -339,7 +339,7 @@ const paginas = new Map();
 const falhas = [];
 let acoes = 0;
 try {
-  for (const cenario of CENARIOS.filter((c) => c.nome.includes(arg('so', '')))) {
+  for (const cenario of CENARIOS.filter((c) => !c.soVisual && c.nome.includes(arg('so', '')))) {
     const rota = cenario.url.split('#')[0];
     if (!paginas.has(rota)) paginas.set(rota, { campos: 0, botoes: 0, achados: new Map(Object.keys(TIPOS).map((t) => [t, []])) });
     const p = paginas.get(rota);
@@ -427,7 +427,8 @@ if (reprovados.size) console.log(`  ${[...reprovados.values()].slice(0, 25).join
 console.log('  mais justos, por cor do texto:');
 for (const m of [...justos.values()].sort((a, b) => a.razao / a.min - b.razao / b.min).slice(0, 7)) console.log(`    ${m.razao.toFixed(2)}  ${m.fg} sobre ${m.bg}  ${m.onde}`);
 const semContraste = Object.values(contas).reduce((s, c) => s + c.reprovados, 0);
-total += semContraste;
+total += semContraste + ERROS.length;
+if (ERROS.length) console.log(`\nErros dentro das páginas (${ERROS.length}):\n  ${[...new Set(ERROS)].slice(0, 20).join('\n  ')}`);
 console.log(`\nAções com o foco conferido: ${acoes}. Falhas de foco, de anúncio ou de estrutura: ${falhas.length}.`);
 console.log(total || falhas.length ? `${total + falhas.length} problema(s).` : 'Nenhum problema.');
 process.exit(total || falhas.length ? 1 : 0);

@@ -1,15 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-import { runInNewContext } from 'node:vm';
+import { carregar } from './ferramentas/modulos.mjs';
 
 // Carrega o núcleo da calculadora, o dos pets (arena) e o das dicas de pontos, sem DOM.
-const read = (file) => readFileSync(new URL('./public/' + file, import.meta.url), 'utf8');
-const p = runInNewContext(
-  ['calculadora/data.js', 'calculadora/calc-core.js', 'calculadora/boss.js', 'pets/pets-core.js', 'pontos/pontos-core.js'].map(read).join('\n;\n') +
-  ';({ S, RULES, DATA, COST, MARK_TYPES, earned, emptyMarks, resetMarks, monsKeys, applyPet, PONTOS, pontosAvaliar, pontosEscolher, pontosOtimizar, pontosDegrau, pontosCurva, pontosMarcasPlano, pontosPvpCandidatos, pontosPvp })',
-  { setTimeout },
-);
+const p = await carregar(['calculadora/data.js', 'calculadora/calc-core.js', 'calculadora/boss.js', 'pets/pets-core.js', 'pontos/pontos-core.js'], {
+  globais: { setTimeout },
+  nomes: 'S, RULES, DATA, COST, MARK_TYPES, earned, emptyMarks, resetMarks, monsKeys, applyPet, PONTOS, pontosAvaliar, pontosEscolher, pontosOtimizar, pontosDegrau, pontosCurva, pontosMarcasPlano, pontosPvpCandidatos, pontosPvp'
+});
 
 const r = (atk, xpH, foods, deathsH = 0) => ({ aloc: { atk, def: 10 - atk, hp: 0, pas: 0 }, xpH, foods, deathsH });
 
