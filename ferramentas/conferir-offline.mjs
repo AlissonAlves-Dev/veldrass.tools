@@ -14,7 +14,7 @@ const lista = JSON.parse(readFileSync(join(versao, 'sw.js'), 'utf8').match(/cons
 // Só existe se o script da página rodou: o HTML publicado não traz isso.
 const RODOU = {
   '/': `document.getElementById('agora-nome')?.textContent !== 'Sincronizando horário…'`,
-  '/watch/': `document.querySelectorAll('#boss-grid .boss-card').length === 5`,
+  '/watch/': `document.querySelectorAll('#boss-grid .boss-card').length === 5 && [14, 15].includes(document.querySelectorAll('#agenda-list .agenda-row').length)`,
   '/calculadora/': `!!document.querySelector('#char input')`,
   '/pets/': `!!document.querySelector('#pet1 select')`,
   '/forja/': `!!document.querySelector('#setup input, #setup select')`,
@@ -22,6 +22,10 @@ const RODOU = {
 };
 const semSinal = SITE.paginas.filter(({ rota }) => !RODOU[rota]).map(({ rota }) => rota);
 if (semSinal.length) throw new Error('Página nova sem sinal em RODOU: ' + semSinal.join(' '));
+
+// A agenda do Boss Watch tem 14 ou 15 linhas conforme a hora, cada uma com um botão, e a hora sem rede é outra: as
+// linhas ficam fora da contagem de controles, e o sinal do Boss Watch confere se elas apareceram.
+const CONTROLES = `[...document.querySelectorAll('input, select, button, textarea')].filter((e) => !e.closest('#agenda-list')).length`;
 
 const falhas = [];
 servir({ pasta: versao, hora: Date.now(), fora: false });
@@ -49,7 +53,7 @@ try {
   // O que a página mostra: se o sinal apareceu, quantos controles há e se o service worker é quem a serve.
   const estado = async (rota) => {
     await abrir(rota);
-    return pagina.rodar(`({ rodou: !!(${RODOU[rota]}), controles: document.querySelectorAll('input, select, button, textarea').length, sw: !!navigator.serviceWorker.controller })`);
+    return pagina.rodar(`({ rodou: !!(${RODOU[rota]}), controles: ${CONTROLES}, sw: !!navigator.serviceWorker.controller })`);
   };
   const online = {};
   for (const { rota } of SITE.paginas) online[rota] = await estado(rota);

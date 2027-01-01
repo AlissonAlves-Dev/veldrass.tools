@@ -7,3 +7,5 @@ const bosses = [
   { id: "morvanna", name: "Morvanna, Senhora do Lamaçal", level: 45, location: "Pântano Negro", anchor: "2026-09-08T02:00:00-03:00" },
   { id: "azrakar", name: "Azrakar, o Abissal", level: 70, location: "Ruínas Antigas", anchor: "2026-09-08T04:40:00-03:00" }
 ].map(boss => ({ ...boss, anchorMs: new Date(boss.anchor).getTime() }));
+
+export { bosses };

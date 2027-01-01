@@ -1,8 +1,9 @@
 "use strict";
 
 // O que o Boss Watch compartilha: o texto para o Discord e o arquivo de calendário (.ics).
-// Não toca na tela (coberto por share.test.mjs). Os eventos vêm de watch/agenda-core.js, e a duração da entrada,
-// do boss-core.js, ainda script comum.
+// Não toca na tela (coberto por share.test.mjs). Os eventos vêm de watch/agenda-core.js.
+
+import { ENTRY_DURATION } from "../boss-core.js";
 
 const SHARE_URL = "https://veldrass-tools.vercel.app/watch/";
 const ICS_NAME = "bosses-veldrass.ics";
