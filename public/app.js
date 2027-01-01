@@ -1,7 +1,8 @@
 "use strict";
 
 // Os dados vêm de bosses.js; o ciclo e o relógio, de boss-core.js; a ordem e o filtro, de watch/watch-core.js;
-// as contas da agenda, de watch/agenda-core.js. Todos são carregados antes deste arquivo.
+// as contas da agenda, de watch/agenda-core.js;
+// o texto do Discord e o .ics, de watch/share-core.js. Todos são carregados antes deste arquivo.
 
 const dateFormatter = new Intl.DateTimeFormat("pt-BR", {
   timeZone: "America/Sao_Paulo",
@@ -126,8 +127,13 @@ function createAgendaRow({ boss, opensAt }) {
   row.className = "agenda-row";
   row.innerHTML = `
     <time datetime="${new Date(opensAt).toISOString()}">${shortTimeFormatter.format(new Date(opensAt))}</time>
-    <span class="agenda-boss"><strong>${boss.name.split(/[ ,]/)[0]}</strong><small>Nível ${boss.level}, ${boss.location}</small></span>
-    <span class="agenda-left"></span>`;
+    <span class="agenda-boss"><strong>${bossShortName(boss)}</strong><small>Nível ${boss.level}, ${boss.location}</small></span>
+    <span class="agenda-left"></span>
+    <button class="agenda-copy" type="button" title="Copiar para o Discord" aria-label="Copiar horário de ${bossShortName(boss)}, ${shortTimeFormatter.format(new Date(opensAt))}">${copyIcon()}</button>`;
+  row.querySelector(".agenda-copy").addEventListener("click", () => {
+    const nowMs = shareTime();
+    if (nowMs !== null) copyBoss({ boss, opensAt }, nowMs);
+  });
   return row;
 }
 
@@ -145,6 +151,7 @@ function renderAgenda(nowMs) {
   writeText(empty, "Nenhum boss nos níveis marcados.");
   empty.hidden = days.length > 0;
   document.querySelector("#agenda-filtered").hidden = !bossView.hidden.length;
+  document.querySelector("#agenda-share").hidden = !days.length;
 }
 
 // O filtro só esconde o card e a linha da agenda. Destaque, título da aba e alertas continuam com todos os bosses.
@@ -220,15 +227,101 @@ function updateHero(states) {
   document.querySelector("#hero-countdown-label").textContent = view.label;
 }
 
+// O aviso fica sempre disponível ao leitor de tela, que fala o texto novo. Escondido antes, ele podia não falar.
+// Depois de sumir, esvazia: o texto velho não fica na página, e o mesmo aviso é falado de novo.
 function showToast(message) {
   window.clearTimeout(toastTimer);
   toast.textContent = message;
-  toast.setAttribute("aria-hidden", "false");
   toast.classList.add("visible");
   toastTimer = window.setTimeout(() => {
     toast.classList.remove("visible");
-    toast.setAttribute("aria-hidden", "true");
+    toastTimer = window.setTimeout(() => { toast.textContent = ""; }, 400); // depois do esmaecer
   }, 3600);
+}
+
+// ---------- compartilhar ----------
+
+function copyIcon() {
+  return '<svg aria-hidden="true" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/></svg>';
+}
+
+// Hora para compartilhar: a mesma que a tela usa. Antes de sincronizar, avisa e devolve null.
+function shareTime() {
+  const nowMs = getServerNow() ?? (syncFailed ? Date.now() : null);
+  if (nowMs === null) showToast("Sincronizando o horário. Tente de novo em instantes.");
+  return nowMs;
+}
+
+// Para navegador sem a área de transferência nova (alguns abertos dentro de outro app).
+function copyWithField(text) {
+  const focused = document.activeElement;
+  const field = document.createElement("textarea");
+  field.value = text;
+  field.setAttribute("readonly", ""); // não abre o teclado do celular
+  Object.assign(field.style, { position: "fixed", top: "0", opacity: "0" }); // selecionar não rola a página
+  document.body.appendChild(field);
+  field.focus({ preventScroll: true });
+  field.select();
+  let copied = false;
+  try { copied = document.execCommand("copy"); } catch { /* sem cópia */ }
+  field.remove();
+  focused?.focus({ preventScroll: true });
+  return copied;
+}
+
+async function copyText(text, message) {
+  let copied = false;
+  try {
+    await navigator.clipboard.writeText(text);
+    copied = true;
+  } catch { copied = copyWithField(text); }
+  showToast(copied ? message : "Não deu para copiar neste navegador.");
+}
+
+function copyBoss(event, nowMs) {
+  copyText(discordBoss(event, nowMs), `Copiado: horário de ${bossShortName(event.boss)}. Cole no Discord.`);
+}
+
+function downloadFile(name, text, type) {
+  const url = URL.createObjectURL(new Blob([text], { type }));
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = name;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  window.setTimeout(() => URL.revokeObjectURL(url), 60000);
+}
+
+// O card copia o próximo horário do seu boss (o atual, com a entrada aberta). A agenda leva o que está na lista.
+// Chamado depois dos alertas, para o botão vir depois de "Avisar" também no teclado.
+function setupSharing() {
+  bosses.forEach((boss) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "boss-copy";
+    button.textContent = "Copiar horário";
+    button.setAttribute("aria-label", `Copiar horário de ${boss.name}`);
+    button.addEventListener("click", () => {
+      const nowMs = shareTime();
+      if (nowMs !== null) copyBoss(agendaEvents([boss], nowMs)[0], nowMs);
+    });
+    document.querySelector(`#boss-${boss.id}`).appendChild(button);
+  });
+
+  document.querySelector("#agenda-copy").addEventListener("click", () => {
+    const nowMs = shareTime();
+    if (nowMs === null) return;
+    const events = agendaEvents(bosses, nowMs, bossView.hidden);
+    copyText(discordAgenda(events), `Copiado: ${events.length} horários. Cole no Discord.`);
+  });
+  document.querySelector("#agenda-ics").addEventListener("click", () => {
+    const nowMs = shareTime();
+    if (nowMs === null) return;
+    const events = agendaEvents(bosses, nowMs, bossView.hidden);
+    downloadFile(ICS_NAME, agendaIcs(events, nowMs), "text/calendar;charset=utf-8");
+    showToast(`Baixando ${ICS_NAME} com ${events.length} horários.`);
+  });
 }
 
 function updateClock(now) {
@@ -258,6 +351,7 @@ window.addEventListener("appinstalled", () => {
 createBossCards();
 setupAlerts();
 setupBossView(); // depois dos alertas: o aviso do filtro olha a escolha deles
+setupSharing();
 
 timerMode = storedTimerMode();
 document.querySelectorAll('input[name="timer-mode"]').forEach((input) => {
