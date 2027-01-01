@@ -23,6 +23,8 @@ function select(id, options, value, onChange){
 
 function buildPet(i){
   const pet=pets[i], el=document.getElementById('pet'+(i+1)); el.innerHTML='<h2>Pet '+(i+1)+'</h2>';
+  // Os dois pets têm campos com os mesmos nomes: o grupo diz ao leitor de tela de qual é cada um.
+  el.setAttribute('role','group'); el.setAttribute('aria-label','Pet '+(i+1));
   row(el,'Raridade',select('rarity'+i,[['','Escolha…'],...RARITIES.map(k=>[k,PETS[k].nome])],pet.rarity,v=>{
     pets[i]=cleanPet({...pet,rarity:v}); buildPet(i); schedule(); document.getElementById('rarity'+i).focus(); }));
   if(!pet.rarity){ el.insertAdjacentHTML('beforeend','<p class="hint">Escolha a raridade para ver os status.</p>'); return; }
@@ -86,7 +88,7 @@ function renderUpgrade(){
   const grid=document.createElement('div'); grid.className='verdicts'; el.appendChild(grid);
   pets.forEach((pet,i)=>{
     const other=pets[1-i], next=NEXT_RARITY[pet.rarity], rank=ranking(), adv=fusionAdvice(pet,rank);
-    const box=document.createElement('div'); box.className='advice'; grid.appendChild(box);
+    const box=document.createElement('div'); box.className='advice'; box.setAttribute('role','group'); box.setAttribute('aria-label','Pet '+(i+1)); grid.appendChild(box);
     const grade={ideal:['good','Ideal para investir'],bom:['','Bom, mas tem 1 status fraco'],ruim:['warn','Não vale investir']}[adv.grade];
     let h='<h3>Pet '+(i+1)+' · '+PETS[pet.rarity].nome+'</h3><p class="grade '+grade[0]+'">'+grade[1]+'</p>';
     if(adv.weak.length) h+='<p>Status fracos para este foco: '+list(adv.weak)+'.</p>';

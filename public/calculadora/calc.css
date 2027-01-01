@@ -18,7 +18,8 @@
 #hits ul.hint { padding-left: 18px; margin-bottom: 18px; }
 .golpes .th-sub, .resumo .th-sub, .comidas .th-sub { display: block; margin-top: 2px; font-size: 0.68rem; font-weight: 600; text-transform: none; }
 .sc-activate { min-height: 0; padding: 6px 12px; font-size: 0.78rem; line-height: 1.2; }
-.partlabel { cursor: pointer; text-decoration: underline dotted; text-underline-offset: 3px; }
+/* O nome que abre os campos por equipamento é um botão, com a aparência dos outros nomes. */
+.partlabel { padding: 0; border: 0; background: none; color: var(--muted); font: inherit; font-size: 0.9rem; text-align: left; cursor: pointer; text-decoration: underline dotted; text-underline-offset: 3px; }
 .partlabel:hover { color: var(--gold-soft); }
 .parts { margin: -2px 0 10px 4px; padding: 4px 0 4px 12px; border-left: 2px solid var(--line); border-radius: 0 10px 10px 0; background: rgba(214, 170, 90, 0.035); }
 .parts .row label { font-size: 0.84rem; }
