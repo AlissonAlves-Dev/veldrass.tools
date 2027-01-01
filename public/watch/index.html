@@ -61,7 +61,7 @@
       </header>
 
       <main id="conteudo" tabindex="-1">
-      <p id="clock-notice" class="clock-notice" role="status" hidden>
+      <p id="clock-notice" class="clock-notice" hidden>
         Sem conexão com o servidor: os horários usam o relógio do seu aparelho e podem estar errados.
       </p>
 
@@ -171,8 +171,10 @@
       </footer>
     </div>
 
-    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    <div id="toast" class="toast"></div>
+    <p id="anuncio" class="sr-only" role="status"></p>
     <script src="/foco.js"></script>
+    <script src="/anuncio.js"></script>
     <script src="/bosses.js" defer></script>
     <script src="/boss-core.js" defer></script>
     <script src="/watch/watch-core.js" defer></script>

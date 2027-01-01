@@ -1,7 +1,8 @@
 // Confere, nos mesmos estados do comparar-visual.mjs, se dá para usar o site com leitor de tela e só com teclado:
 // campo, botão ou link sem nome; <label> solto; dois campos com o mesmo nome no mesmo grupo; coisa que se clica e o
 // teclado não alcança; linha de tabela sem cabeçalho; e os botões que abrem campos (▸) respondendo a Enter e espaço.
-// Depois, o foco em cada ação que redesenha um pedaço da tela, o link de pular e o cabeçalho e o rodapé fora do <main>.
+// Depois, o foco em cada ação que redesenha um pedaço da tela, o que o leitor de tela fala ao digitar, clicar e abrir,
+// o link de pular e o cabeçalho e o rodapé fora do <main>.
 // Uso: node ferramentas/conferir-acessibilidade.mjs [--pasta public] [--so calc]
 // --pasta aceita uma pasta ou uma referência do git (--pasta main mostra como estava). Precisa do Chrome (ou CHROME=caminho).
 // Sai com código 1 se achar algum problema.
@@ -177,6 +178,114 @@ async function conferirAcao(pagina, { alvo, codigo, tecla: qual, espera: depois,
   return null;
 }
 
+// ---------- o que o leitor de tela fala ----------
+// Uma aproximação: conta cada vez que o texto de uma região anunciada muda. O leitor só fala o que muda numa região que ele
+// já conhecia, então a que nasce, ou aparece, já com o texto não conta. Não substitui ouvir um leitor de verdade.
+const ESCUTA = `(() => {
+  const falas = window.__falas = [];
+  const REGIAO = '[aria-live]:not([aria-live="off"]), [role="status"], [role="alert"], [role="log"]';
+  const conhecidas = new WeakSet();
+  const olhar = () => {
+    document.querySelectorAll(REGIAO).forEach((r) => (r.checkVisibility() ? conhecidas.add(r) : conhecidas.delete(r)));
+    requestAnimationFrame(olhar);
+  };
+  requestAnimationFrame(olhar);
+  new MutationObserver((lista) => {
+    const mudaram = new Set();
+    for (const m of lista) {
+      if (m.type === 'childList' && !m.addedNodes.length) continue;
+      const r = (m.target.nodeType === 1 ? m.target : m.target.parentElement)?.closest(REGIAO);
+      if (r && conhecidas.has(r)) mudaram.add(r);
+    }
+    for (const r of mudaram) {
+      const texto = r.innerText.trim().replace(/\\s+/g, ' ');
+      if (texto && r.checkVisibility()) falas.push({ quando: new Event('t').timeStamp, texto });
+    }
+  }).observe(document, { subtree: true, childList: true, characterData: true });
+})();`;
+
+const FRASE_MAXIMA = 200; // uma frase curta
+const pausa = 'await new Promise((r) => setTimeout(r, 2200));';
+// Uma tecla a cada 300 ms, como quem digita, e depois a pausa.
+const digitar = (seletor, texto) => `const campo = document.querySelector('${seletor}'); campo.focus(); window.__falas.length = 0;
+  for (let i = 1; i <= ${texto.length}; i++) {
+    campo.value = '${texto}'.slice(0, i); campo.dispatchEvent(new Event('input', { bubbles: true }));
+    window.__ultima = new Event('t').timeStamp;
+    await new Promise((r) => setTimeout(r, 300));
+  }
+  ${pausa}`;
+const clicar = (alvo, depois = '') => `window.__falas.length = 0; ${alvo}.click(); ${depois} ${pausa}`;
+
+// O botão recebe o foco antes do clique, como quem usa o teclado; semFoco imita o toque que não deixa o foco em lugar nenhum.
+const acionar = (alvo, semFoco) => `const alvo = ${alvo}; ${semFoco ? 'document.activeElement.blur();' : 'alvo.focus();'} window.__falas.length = 0; alvo.click(); ${pausa}`;
+const NAO_E_BACKUP = `const t = new DataTransfer(); t.items.add(new File(['não é um backup'], 'outro.json'));
+  const entrada = document.getElementById('backup-arquivo'); window.__falas.length = 0; entrada.files = t.files; entrada.dispatchEvent(new Event('change')); ${pausa}`;
+
+// digitando: uma fala só, e depois da pausa. espera: a fala que tem de sair uma vez. Sem espera: silêncio.
+// foco: o que o leitor lê ao chegar na mensagem focada também conta como fala.
+const ESCUTAS = [
+  { nome: 'calculadora: nível "120"', cenario: 'calc-cheia', codigo: digitar('#char input[data-key="level"]', '120'), digitando: true, espera: /Fique com|Vale a pena|quase no mesmo/ },
+  { nome: 'calculadora: nome do build "Caçada"', cenario: 'calc-cheia', codigo: digitar('#scA .sc-name', 'Caçada'), digitando: true, espera: /Caçada/ },
+  { nome: 'calculadora: pontos além do total', cenario: 'calc-cheia', codigo: digitar('#ptsA input', '60'), digitando: true, espera: /a mais do que você tem/ },
+  { nome: 'importação: "Nível" na revisão "80"', cenario: 'calc-importar', codigo: digitar('.imp-tabela input', '80'), digitando: true, espera: /conta/ },
+  { nome: 'pets: nível do Pet 1 "45"', cenario: 'pets-cheia', codigo: digitar('#level0', '45'), digitando: true, espera: /PvE/ },
+  { nome: 'forja: nível desejado "60"', cenario: 'forja', codigo: digitar('#alvo', '60'), digitando: true, espera: /XP/ },
+  { nome: 'pontos: depois de Calcular', cenario: 'pontos-vazia', codigo: clicar(q('#calcular'), `await ate(() => document.getElementById('progresso').textContent === 'Pronto.');`), espera: /elhor distribuição/ },
+  { nome: 'pontos: depois de Calcular PvP', cenario: 'pontos-vazia', codigo: clicar(q('#pvpgo'), `await ate(() => /Recalcular/.test(document.getElementById('pvpgo').textContent));`), espera: /Arena: / },
+  { nome: 'copiar o link da calculadora', cenario: 'calc-cheia', codigo: `navigator.clipboard.writeText = async () => {}; ` + clicar(q('#btnShare')), espera: /Link copiado/ },
+  { nome: 'salvar build', cenario: 'calc-cheia', codigo: `document.querySelector('#savesbox details').open = true; document.querySelector('#save-name').value = 'Novo'; ` + clicar(q('#save-ok')), espera: /salvo/ },
+  { nome: 'excluir build', cenario: 'calc-cheia', codigo: `document.querySelector('#savesbox details').open = true; ` + clicar(`[...document.querySelectorAll('.save-row button')].find((b) => b.textContent === 'Excluir')`), espera: /excluído/ },
+  { nome: 'copiar horário no Boss Watch', cenario: 'watch', codigo: `navigator.clipboard.writeText = async () => {}; ` + clicar(q('.boss-copy')), espera: /Copiado: horário/ },
+  { nome: 'sem servidor na home, ao abrir', abrir: 'inicio-sem-servidor', espera: /Sem conexão/ },
+  { nome: 'sem servidor no Boss Watch, ao abrir', abrir: { url: '/watch/', semHora: true }, espera: /Sem conexão/ },
+  { nome: 'link recebido, ao abrir', abrir: 'calc-link', espera: /valores de um link/ },
+  { nome: 'backup: aplicar', cenario: 'inicio-backup', codigo: acionar(q('#backup-revisao .button-primary')), foco: true, espera: /Backup aplicado/ },
+  { nome: 'backup: aplicar sem foco no botão', cenario: 'inicio-backup', codigo: acionar(q('#backup-revisao .button-primary'), true), foco: true, espera: /Backup aplicado/ },
+  { nome: 'backup: desfazer', cenario: 'inicio-backup-aplicado', codigo: acionar(q('#backup-desfazer button')), foco: true, espera: /voltaram os dados/ },
+  { nome: 'backup: cancelar', cenario: 'inicio-backup', codigo: acionar(q('#backup-revisao .button-muted')), foco: true, espera: /cancelada/ },
+  { nome: 'backup: exportar', cenario: 'inicio-backup', codigo: acionar(q('#backup-exportar')), foco: true, espera: /criado/ },
+  { nome: 'backup: arquivo que não é backup', cenario: 'inicio-backup', codigo: NAO_E_BACKUP, foco: true, espera: /não é um backup/ },
+  // O relógio do Boss Watch anda 5 s.
+  { nome: 'relógio do Boss Watch correndo', cenario: 'watch', codigo: `window.__falas.length = 0; const hora = getServerNow; let passou = 0; getServerNow = () => hora() + (passou += 1000);
+    for (let i = 0; i < 5; i++) { render(); await new Promise((r) => setTimeout(r, 300)); } ${pausa}` },
+  ...['inicio', 'watch', 'calc-cheia', 'pets-cheia', 'forja', 'pontos-vazia'].map((nome) => ({ nome: 'abrir ' + nome + ' sem mexer', abrir: nome }))
+];
+
+// Devolve o que foi falado e o que deu errado, ou null.
+async function escutar(caso, versao) {
+  // Ao abrir, a página vem sem o roteiro do estado, que já mexe nela.
+  const { nome, ...cena } = typeof caso.abrir === 'object' ? caso.abrir : CENARIOS.find((c) => c.nome === (caso.abrir || caso.cenario));
+  if (caso.abrir) delete cena.roteiro;
+  const pagina = await abrirCenario(cena, { pasta: versao, antes: ESCUTA });
+  await pagina.enviar('Page.bringToFront');
+  if (caso.abrir) await espera(2500);
+  else {
+    await espera(1500); // o que o roteiro do estado disparou já saiu
+    await pagina.rodar(roteiro(caso.codigo));
+  }
+  const { falas, ultima } = await pagina.rodar('({ falas: window.__falas, ultima: window.__ultima || 0 })');
+  // Com o foco na mensagem, o leitor diz o nome que o Chrome dá a ela.
+  if (caso.foco && await pagina.rodar(`document.activeElement.id === 'backup-status'`)) {
+    const { result } = await pagina.enviar('Runtime.evaluate', { expression: 'document.activeElement' });
+    const { nodes } = await pagina.enviar('Accessibility.getPartialAXTree', { objectId: result.objectId, fetchRelatives: false });
+    const lido = (nodes[0].name?.value || '').trim();
+    if (lido) falas.push({ quando: Infinity, texto: lido, peloFoco: true });
+  }
+  await pagina.fechar();
+  const certas = caso.espera ? falas.filter((f) => caso.espera.test(f.texto)).length : 0;
+  const maior = Math.max(0, ...falas.map((f) => f.texto.length));
+  const cedo = caso.digitando ? falas.filter((f) => f.quando < ultima + 900).length : 0;
+  let erro = null;
+  if (!caso.espera) erro = falas.length ? 'falou sem ser pedido' : null;
+  else if (!certas) erro = 'não anunciou';
+  else if (cedo) erro = cedo + ' fala(s) durante a digitação';
+  else if (caso.digitando && falas.length !== 1) erro = falas.length + ' falas';
+  else if (certas > 1) erro = 'anunciou ' + certas + ' vezes';
+  else if (maior > FRASE_MAXIMA) erro = 'fala de ' + maior + ' caracteres';
+  const como = caso.foco && certas === 1 ? (falas.find((f) => f.peloFoco) ? ' (pelo foco)' : ' (pelo anunciador)') : '';
+  return { falas, erro, como };
+}
+
 // O primeiro Tab chega no link de pular, que leva o foco ao conteúdo sem mudar o endereço; cabeçalho e rodapé ficam fora dele.
 async function conferirEstrutura(pagina) {
   const achados = [];
@@ -244,6 +353,15 @@ try {
     console.log(`  ${acao.nome.padEnd(34)}${erros.length ? erros.join('; ') : 'ok'}`);
   }
 
+  console.log('\nO que o leitor de tela recebe (aproximado):');
+  for (const caso of ESCUTAS.filter((c) => c.nome.includes(so) || (c.cenario || '').includes(so))) {
+    const { falas, erro, como = '' } = await escutar(caso, versao).catch((e) => ({ falas: [], erro: 'erro: ' + e.message.split('\n')[0].slice(0, 100) }));
+    if (erro) falhas.push(caso.nome);
+    const total = falas.reduce((soma, f) => soma + f.texto.length, 0);
+    console.log(`  ${caso.nome.padEnd(40)}${String(falas.length).padStart(2)} fala(s) ${String(total).padStart(5)} caracteres  ${erro || 'ok' + como}`);
+    for (const f of falas.filter((f) => caso.espera?.test(f.texto)).slice(0, 1)) console.log(`      "${f.texto.slice(0, 160)}${f.texto.length > 160 ? '…' : ''}"`);
+  }
+
   console.log('\nPular para o conteúdo e cabeçalho e rodapé fora do <main>:');
   for (const nome of ['inicio', 'watch', 'calc-vazia', 'calc-link', 'pets-vazia', 'forja', 'pontos-vazia'].filter((n) => n.includes(so))) {
     const erros = [];
@@ -269,6 +387,6 @@ for (const [rota, p] of paginas) for (const [tipo, titulo] of Object.entries(TIP
   const lista = p.achados.get(tipo);
   if (lista.length) console.log(`\n${rota} · ${titulo}:\n  ${lista.slice(0, 8).join('\n  ')}${lista.length > 8 ? `\n  … e mais ${lista.length - 8}` : ''}`);
 }
-console.log(`\nAções com o foco conferido: ${acoes}. Falhas de foco ou de estrutura: ${falhas.length}.`);
+console.log(`\nAções com o foco conferido: ${acoes}. Falhas de foco, de anúncio ou de estrutura: ${falhas.length}.`);
 console.log(total || falhas.length ? `${total + falhas.length} problema(s).` : 'Nenhum problema.');
 process.exit(total || falhas.length ? 1 : 0);

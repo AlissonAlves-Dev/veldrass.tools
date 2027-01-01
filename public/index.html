@@ -69,7 +69,7 @@
         </div>
         <div class="agora-trilho agora-vivo" aria-hidden="true"><div id="agora-barra"></div></div>
         <p id="agora-batalha" class="agora-batalha" hidden></p>
-        <p id="agora-aviso" class="agora-aviso" role="status" hidden>Sem conexão com o servidor: a contagem usa o relógio do seu aparelho e pode estar errada.</p>
+        <p id="agora-aviso" class="agora-aviso" hidden>Sem conexão com o servidor: a contagem usa o relógio do seu aparelho e pode estar errada.</p>
         <noscript><p class="agora-semjs">A contagem dos bosses precisa de JavaScript. Ative e recarregue a página.</p></noscript>
         <div class="agora-rodape">
           <p id="agora-depois" class="agora-vivo">&nbsp;</p>
@@ -134,7 +134,7 @@
             <button type="button" id="backup-importar" class="button button-muted">Importar backup</button>
             <input type="file" id="backup-arquivo" hidden />
           </div>
-          <div id="backup-status" role="status"></div>
+          <div id="backup-status" role="group" aria-labelledby="backup-status"></div>
           <div id="backup-revisao"></div>
           <div id="backup-desfazer"></div>
         </details>
@@ -154,7 +154,9 @@
       </footer>
     </div>
 
+    <p id="anuncio" class="sr-only" role="status"></p>
     <script src="/foco.js"></script>
+    <script src="/anuncio.js"></script>
     <script src="/calculadora/data.js" defer></script>
     <script src="/calculadora/calc-core.js" defer></script>
     <script src="/backup-core.js" defer></script>

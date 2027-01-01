@@ -35,6 +35,72 @@ test('acessibilidade: toda página começa pelo link de pular, com o cabeçalho 
   }
 });
 
+test('anúncios: um anunciador por página, e nenhuma seção de resultado anunciada', () => {
+  for (const pagina of ['index.html', 'watch/index.html', 'calculadora/index.html', 'pets/index.html', 'forja/index.html', 'pontos/index.html']) {
+    const html = readFileSync(new URL(pagina, publico), 'utf8');
+    assert.equal(html.split('<p id="anuncio" class="sr-only" role="status"></p>').length - 1, 1, pagina);
+    assert.match(html, /<script src="\/anuncio\.js"><\/script>/, pagina);
+    assert.doesNotMatch(html, /aria-live/, pagina);
+    // Escondido e já com o texto, o leitor de tela pode não falar: esses avisos passam pelo anunciador.
+    assert.doesNotMatch(html, /id="(linkbanner|agora-aviso|clock-notice|backup-status)"[^>]*role="status"/, pagina);
+  }
+  // A mensagem do backup recebe o foco: o nome do grupo é o texto dela, e por isso ela não é região anunciada.
+  assert.match(readFileSync(new URL('index.html', publico), 'utf8'), /<div id="backup-status" role="group" aria-labelledby="backup-status"><\/div>/);
+  assert.match(readFileSync(new URL('styles.css', publico), 'utf8'), /\.sr-only \{/);
+});
+
+// anuncio.js com um relógio falso: `passar` anda o tempo e roda o que venceu.
+function anunciadorFalso() {
+  const ouvintes = {}, marcados = new Map(), falas = [];
+  let agora = 0, numero = 0, texto = '';
+  const alvo = { get textContent() { return texto; }, set textContent(v) { texto = v; if (v) falas.push(v); } };
+  const contexto = {
+    window: { setTimeout: (fn, ms) => { marcados.set(++numero, { fn, quando: agora + ms }); return numero; }, clearTimeout: (n) => marcados.delete(n) },
+    document: { getElementById: () => alvo, addEventListener: (tipo, fn) => { ouvintes[tipo] = fn; } }
+  };
+  const api = runInNewContext(readFileSync(new URL('anuncio.js', publico), 'utf8') + ';({ anunciar, anunciarMudanca })', contexto);
+  const passar = (ms) => {
+    const fim = agora + ms;
+    for (;;) {
+      const [n, proximo] = [...marcados].sort((a, b) => a[1].quando - b[1].quando)[0] || [];
+      if (!proximo || proximo.quando > fim) break;
+      marcados.delete(n);
+      agora = proximo.quando;
+      proximo.fn();
+    }
+    agora = fim;
+  };
+  return { ...api, falas, passar, digitar: () => ouvintes.input(), texto: () => texto };
+}
+
+test('anúncios: espera 1 s sem digitação e fala uma vez a última frase', () => {
+  const a = anunciadorFalso();
+  for (const frase of ['um', 'dois', 'três']) { a.anunciar(frase, 'resultado'); a.passar(900); a.digitar(); }
+  assert.deepEqual(a.falas, [], 'enquanto digita, nada');
+  a.passar(1100);
+  assert.deepEqual(a.falas, ['três']);
+  a.passar(10000);
+  assert.equal(a.texto(), '', 'depois sai da página');
+  a.anunciar('três', 'resultado');
+  a.passar(1100);
+  assert.deepEqual(a.falas, ['três', 'três'], 'a mesma frase é falada de novo');
+});
+
+test('anúncios: assuntos diferentes saem juntos, e o resultado só quando a tela muda', () => {
+  const a = anunciadorFalso();
+  a.anunciarMudanca('resultado', 'tela 1', 'abriu');
+  a.passar(1100);
+  assert.deepEqual(a.falas, [], 'a abertura da página não é anunciada');
+  a.anunciarMudanca('resultado', 'tela 1', 'igual');
+  a.passar(1100);
+  assert.deepEqual(a.falas, []);
+  a.anunciarMudanca('resultado', 'tela 2', 'Fique com Hoje.');
+  a.anunciarMudanca('resultado', 'tela 2', 'redesenho sem mudança');
+  a.anunciar('Link copiado!');
+  a.passar(1100);
+  assert.deepEqual(a.falas, ['Fique com Hoje. Link copiado!']);
+});
+
 // foco.js com um documento falso: só o que guardarFoco usa.
 function focoFalso() {
   const doc = { body: {}, activeElement: null, addEventListener() {}, getElementById: (id) => doc.porId[id] || null, porId: {} };

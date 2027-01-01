@@ -25,6 +25,11 @@
     status.innerHTML = '';
     frases.forEach((t) => status.appendChild(el('p', t, erro ? 'backup-erro' : '')));
   };
+  // Lida uma vez só: pelo foco, quando ele vai para a mensagem (o nome do grupo é o texto dela); senão, pelo anunciador.
+  // Por isso a mensagem não é região anunciada: com o foco, sairia duas vezes.
+  const dizer = () => {
+    if (document.activeElement !== status) anunciar([...status.children].map((e) => e.textContent).join(' '), 'backup');
+  };
 
   // Com o armazenamento bloqueado, só o acesso já lança erro.
   let armazem = null;
@@ -54,6 +59,7 @@
       falar([r.erro || 'Pronto: voltaram os dados de antes da importação.'], !!r.erro);
       desenharDesfazer();
       volta(resultado);
+      dizer();
     }));
     desfazer.appendChild(acoes);
   }
@@ -87,7 +93,7 @@
     acoes.append(
       botao('Substituir e aplicar', 'button-primary', () => {
         const r = bkAplicar(armazem, backup, Date.now());
-        if (r.erro) { falar([r.erro], true); return; }
+        if (r.erro) { falar([r.erro], true); dizer(); return; }
         const volta = guardarFoco(revisao);
         revisao.innerHTML = '';
         falar(['Backup aplicado.', ...avisos]);
@@ -100,8 +106,9 @@
         status.appendChild(links);
         desenharDesfazer();
         volta(resultado);
+        dizer();
       }),
-      botao('Cancelar', 'button-muted', () => { revisao.innerHTML = ''; falar(['Importação cancelada. Nada foi mudado.']); importar.focus(); })
+      botao('Cancelar', 'button-muted', () => { revisao.innerHTML = ''; falar(['Importação cancelada. Nada foi mudado.']); importar.focus(); dizer(); })
     );
     revisao.appendChild(acoes);
     titulo.focus({ preventScroll: true });
@@ -112,10 +119,11 @@
     const agora = Date.now();
     const { arquivo, avisos } = bkExportar(armazem, agora);
     revisao.innerHTML = '';
-    if (!arquivo) { falar(['Não há nada salvo neste aparelho para exportar.', ...avisos], true); return; }
+    if (!arquivo) { falar(['Não há nada salvo neste aparelho para exportar.', ...avisos], true); dizer(); return; }
     const nome = bkNomeArquivo(agora);
     baixar(nome, JSON.stringify(arquivo, null, 2));
     falar(['Arquivo ' + nome + ' criado. Procure em Downloads (no iPhone, no app Arquivos).', ...avisos]);
+    dizer();
   };
 
   // Sem filtro de tipo no seletor: alguns celulares escondem um .json recebido por mensagem.
@@ -128,7 +136,7 @@
     try { lido = arquivo.size > BK_MAX_CHARS * 2 ? { erro: BK_NAO_E } : bkLer(await arquivo.text()); }
     catch (e) { lido = { erro: 'Não consegui abrir o arquivo. Nada foi mudado.' }; }
     revisao.innerHTML = '';
-    if (lido.erro) { falar([lido.erro], true); return; }
+    if (lido.erro) { falar([lido.erro], true); dizer(); return; }
     falar([]);
     desenharRevisao(lido.backup);
   };

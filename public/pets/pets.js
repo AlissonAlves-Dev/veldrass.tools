@@ -115,7 +115,8 @@ function render(){
   try{ localStorage.setItem(PET_STORE,JSON.stringify(pets)); }catch(e){}
   const missing=pets.map((p,i)=>!p.rarity?'escolha a raridade do Pet '+(i+1)
     :p.keys.length<PETS[p.rarity].bonusCount?'marque os '+PETS[p.rarity].bonusCount+' status do Pet '+(i+1):'').filter(Boolean);
-  if(missing.length){ el.innerHTML='<h2>Resultado</h2><p class="hint">Para comparar, '+missing.join(' e ')+'.</p>'; return; }
+  if(missing.length){ el.innerHTML='<h2>Resultado</h2><p class="hint">Para comparar, '+missing.join(' e ')+'.</p>';
+    anunciarMudanca('resultado',el.textContent,el.querySelector('p').textContent); return; }
   const [a,b]=pets.map(p=>petPve(p,S.active)), [x,y]=pets.map(p=>petArena(p,S.active));
   const pve=pveWinner(a,b), pvp=pvpWinner(x,y);
   let h='<h2>Resultado</h2><div class="verdicts">'
@@ -131,6 +132,8 @@ function render(){
   const volta=guardarFoco(el);
   el.innerHTML=h;
   volta(()=>el.querySelector('summary'));
+  const melhor=v=>v.win?'Pet '+v.win:'empate';
+  anunciarMudanca('resultado',el.textContent,'Melhor no PvE: '+melhor(pve)+'. Melhor no PvP: '+melhor(pvp)+'.');
   setTimeout(renderUpgrade,30); // o ranking dos status é mais lento: mostra o vencedor antes
 }
 let timer=null; function schedule(){ clearTimeout(timer); timer=setTimeout(render,120); }

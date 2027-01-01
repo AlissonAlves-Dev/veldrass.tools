@@ -229,11 +229,12 @@ function updateHero(states) {
   document.querySelector("#hero-countdown-label").textContent = view.label;
 }
 
-// O aviso fica sempre disponível ao leitor de tela, que fala o texto novo. Escondido antes, ele podia não falar.
-// Depois de sumir, esvazia: o texto velho não fica na página, e o mesmo aviso é falado de novo.
+// O aviso flutuante é só visual: quem fala é o anunciador da página.
+// Depois de sumir, esvazia: o texto velho não fica na página.
 function showToast(message) {
   window.clearTimeout(toastTimer);
   toast.textContent = message;
+  anunciar(message);
   toast.classList.add("visible");
   toastTimer = window.setTimeout(() => {
     toast.classList.remove("visible");
@@ -393,7 +394,11 @@ function updateTabTitle(states) {
 
 function updateClockNotice(usingDeviceClock) {
   const notice = document.querySelector("#clock-notice");
-  if (notice) notice.hidden = !usingDeviceClock;
+  if (!notice) return;
+  // O aviso aparece já com o texto: o leitor de tela só fica sabendo pelo anunciador.
+  // No mesmo assunto do aviso flutuante, para a falta de servidor ser falada uma vez só.
+  if (usingDeviceClock && notice.hidden) anunciar(notice.textContent);
+  notice.hidden = !usingDeviceClock;
 }
 
 function render() {

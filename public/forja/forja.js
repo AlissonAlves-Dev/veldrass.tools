@@ -60,6 +60,7 @@ function desenharResumo(p) {
     '<div class="tile"><span>Valor dos itens feitos</span><b>' + fmtN(p.venda) + '</b></div></div>' +
     '<p class="hint">Cada sessão da forja faz um só tipo de receita e dura até ' + FORJA.sessaoMaxHoras + ' h: fundir as barras e fazer as peças são sessões separadas. Isso dá cerca de ' + fmtN(p.sessoes) + ' sessões. ' +
     'O tempo já conta a fundição de cada barra. O valor é o valor base dos itens no jogo, e o gasto em materiais é ' + fmtN(p.gasto) + ' (pelo mesmo valor).</p>';
+  anunciarMudanca('resultado', $('resumo').textContent, 'Do nível ' + estado.nivel + ' ao ' + estado.alvo + ': ' + fmtN(total) + ' XP e ' + forjaHoras(p.segundos) + ' de forja.');
 }
 
 function desenharEtapas(p) {
@@ -140,7 +141,7 @@ function marcarNiveis() {
 
 function desenhar() {
   estado.nivel = limpar(estado.nivel, 1, FORJA_NIVEL_MAX - 1, 1);
-  if (estado.alvo <= estado.nivel) { marcarNiveis(); $('resumo').innerHTML = '<h2>Quanto falta</h2><p class="hint">Escolha um nível desejado maior que o atual.</p>'; ['etapas', 'materiais'].forEach(i => { $(i).innerHTML = ''; }); desenharMetodos(''); return; }
+  if (estado.alvo <= estado.nivel) { marcarNiveis(); $('resumo').innerHTML = '<h2>Quanto falta</h2><p class="hint">Escolha um nível desejado maior que o atual.</p>'; anunciarMudanca('resultado', $('resumo').textContent, 'Escolha um nível desejado maior que o atual.'); ['etapas', 'materiais'].forEach(i => { $(i).innerHTML = ''; }); desenharMetodos(''); return; }
   const p = forjaPlano({ nivel: estado.nivel, xpAtual: xpNoNivel(), alvo: estado.alvo, estrategia: estado.estrategia, fixoId: estado.fixoId, extra: estado.extra });
   desenharResumo(p); desenharEtapas(p); desenharMateriais(p);
   desenharMetodos(forjaEscolher(estado.estrategia, estado.fixoId, estado.nivel, estado.extra).id);

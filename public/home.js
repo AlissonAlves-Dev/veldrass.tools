@@ -48,7 +48,10 @@
       .slice(0, 2);
     escrever("depois", "Depois: " + seguintes.map((item) => `${primeiroNome(item.boss)} às ${horaCurta.format(item.em)}`).join(" e "));
 
-    elemento("aviso").hidden = servidor !== null;
+    const aviso = elemento("aviso");
+    // O aviso aparece já com o texto: o leitor de tela só fica sabendo pelo anunciador.
+    if (servidor === null && aviso.hidden) anunciar(aviso.textContent);
+    aviso.hidden = servidor !== null;
   }
 
   clockHandlers.update = mostrar;

@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
 
 const ler = (nome) => readFileSync(new URL('./public/' + nome, import.meta.url), 'utf8');
-const fonte = ['bosses.js', 'boss-core.js', 'home.js'].map(ler).join('\n;\n');
+const fonte = ['anuncio.js', 'bosses.js', 'boss-core.js', 'home.js'].map(ler).join('\n;\n');
 const html = ler('index.html');
 
 const MIN = 60000;

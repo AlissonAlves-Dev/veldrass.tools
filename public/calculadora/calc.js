@@ -270,11 +270,16 @@ function renderSummary(act,oth,now,test,fNow,fTest,petOn){
     h+='<p class="hint">Pet '+PETS[S.petRarity].nome+' nível efetivo '+fmt(now.r.petEffLv)+' (vida '+fmt(now.r.petMaxHp)+', defesa '+fmt(now.r.petOwnDef)+'): '
       +(dead.length?dead.map(([id,f])=>'com “'+scHtml(id)+'” ele morre em '+(f.petLifeH*60<1?'menos de 1 min':'~'+fmt(f.petLifeH*60)+' min')+', depois de ~'+fmt(f.petLifeFoods,1)+' comidas').join('; ')+'. Pet morto não volta na mesma caçada.':'aguenta toda a caçada.')+'</p>'; }
   el.innerHTML=h;
+  // O anunciador fala só o veredito. Com pontos a mais, o excesso vem na frente e o motivo fica de fora.
+  const sobra=id=>Math.max(0,S[id].atk+S[id].def+S[id].hp+S[id].pas-earned());
+  const excesso=['A','B'].filter(sobra).map(id=>scName(id)+': '+sobra(id)+(sobra(id)===1?' ponto':' pontos')+' de atributo a mais do que você tem.').join(' ');
+  const dito=q=>el.querySelector(q).textContent.replace(/[“”]/g,'');
+  anunciarMudanca('resultado',el.textContent+excesso,(excesso?excesso+' ':'')+dito('.big')+'.'+(excesso?'':' '+dito('.why')));
 }
 
 // ---------- faixa do celular ----------
 // O resultado preso no pé da tela estreita (o CSS a esconde no computador). Some com o veredito e a barra de XP à vista.
-// Digitando, encosta no teclado; se não der para saber onde o teclado está, se esconde. Sem aria-live: o resumo já anuncia.
+// Digitando, encosta no teclado; se não der para saber onde o teclado está, se esconde. Não é anunciada: o veredito o anunciador já fala.
 function renderStrip(act,oth,now,test,fNow,fTest){
   const el=document.getElementById('faixa'); if(!el) return;
   const t=stripText(scName(act),scName(oth),now,test,fNow,fTest);
@@ -457,7 +462,7 @@ function initState(linked){
 function wireButtons(){
   const b1=document.getElementById('btnShare'), b2=document.getElementById('btnReset'); if(!b1||!b2||typeof location==='undefined') return;
   b1.onclick=async()=>{ const url=location.href.split('#')[0]+await shareHash();
-    const done=()=>{ b1.textContent='Link copiado!'; setTimeout(()=>b1.textContent='Copiar link com meus valores',2000); };
+    const done=()=>{ b1.textContent='Link copiado!'; anunciar('Link copiado!'); setTimeout(()=>b1.textContent='Copiar link com meus valores',2000); };
     if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(done).catch(()=>prompt('Copie o link:',url)); else prompt('Copie o link:',url); };
   b2.hidden=viewingLink; // vendo um link, "restaurar" apagaria os dados do próprio usuário
   b2.onclick=()=>{ if(!confirm('Apagar os seus valores atuais e voltar aos padrões? Os builds salvos continuam.')) return; try{ localStorage.removeItem(STORE); }catch(e){} if(typeof apagarRascunho==='function') apagarRascunho(); openOwn(); };
@@ -494,6 +499,7 @@ const button=(text,cls,onClick)=>{ const b=document.createElement('button'); b.t
 function buildLinkBanner(){
   const el=document.getElementById('linkbanner'); if(!el||!viewingLink) return; el.hidden=false;
   el.innerHTML='<p><strong>Você está vendo os valores de um link.</strong> Os seus dados continuam guardados e o que você mudar aqui não é salvo.</p>';
+  anunciar(el.textContent); // o aviso aparece já com o texto: o leitor de tela só fica sabendo pelo anunciador
   el.append(button('Voltar aos meus dados','button-primary',openOwn),
     button('Usar estes valores como meus','button-muted',()=>{
       // Guarda os dados atuais antes de substituir, para dar para voltar.
@@ -509,7 +515,7 @@ function buildSaves(){
   const ok=button('Salvar valores atuais','button-primary',null); ok.id='save-ok'; ok.type='submit'; form.append(name,ok);
   form.onsubmit=ev=>{ ev.preventDefault(); const n=name.value.trim()||'Build de '+new Date().toLocaleString('pt-BR');
     if(readSaves().some(x=>x.name===n)&&!confirm('Já existe "'+n+'". Substituir?')) return;
-    if(addSave(n,snapshot())) buildSaves(); };
+    if(addSave(n,snapshot())){ buildSaves(); anunciar('Build salvo: '+n+'.'); } };
   box.appendChild(form);
   readSaves().forEach(item=>{
     const r=document.createElement('div'); r.className='save-row';
@@ -517,7 +523,7 @@ function buildSaves(){
     r.append(label,
       button('Carregar','button-muted',()=>{ if(!confirm('Carregar "'+item.name+'"? Os valores atuais da calculadora serão substituídos.')) return;
         try{ localStorage.setItem(STORE,JSON.stringify(item.data)); }catch(e){ return; } openOwn(); }),
-      button('Excluir','button-muted',()=>{ if(confirm('Excluir "'+item.name+'"?')&&writeSaves(readSaves().filter(x=>x.name!==item.name))) buildSaves(); }));
+      button('Excluir','button-muted',()=>{ if(confirm('Excluir "'+item.name+'"?')&&writeSaves(readSaves().filter(x=>x.name!==item.name))){ buildSaves(); anunciar('Build excluído: '+item.name+'.'); } }));
     box.appendChild(r);
   });
   box.insertAdjacentHTML('beforeend','<p class="hint">Os builds ficam só neste navegador. Para levar tudo a outro aparelho, faça um <a href="/#backup">backup na página inicial</a>.</p>');

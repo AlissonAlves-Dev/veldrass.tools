@@ -66,6 +66,11 @@ button:focus-visible, a:focus-visible {
 }
 
 /* O conteúdo é uma coluna como a de fora: sem isso, as margens entre as seções se juntariam. */
+/* Fora da tela, mas ao alcance do leitor de tela. */
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+/* O anunciador fica no fim do body: preso ao topo, não aumenta a altura da página. */
+#anuncio { top: 0; left: 0; margin: 0; }
+
 .app-shell > main { display: flex; flex-direction: column; flex: 1 0 auto; }
 #conteudo:focus { outline: none; } /* é o destino do "pular para o conteúdo", não um controle */
 

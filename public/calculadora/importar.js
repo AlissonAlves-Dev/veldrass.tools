@@ -328,7 +328,8 @@ function impRevisao(onde, { dados, erros, avisos }, aoCancelar) {
   campo('Pontos na Passiva', 'pas', atual.pas);
 
   const alvo = impEl('p', { class: 'hint' }, 'Os pontos vão para o conjunto ativo da calculadora (' + (String(atual.name || '').trim() || 'Build ' + id) + '). O outro não muda.');
-  const conferencia = impEl('div', { class: 'imp-conf', 'aria-live': 'polite' });
+  const conferencia = impEl('div', { class: 'imp-conf' });
+  let conferido = null; // o que a conferência mostrava: na primeira vez não se anuncia
   const aproximado = impEl('label', { class: 'imp-aprox' });
   const marca = impEl('input', { type: 'checkbox' });
   aproximado.append(marca, impEl('span', {}, 'Usar valor aproximado (aplicar mesmo sem fechar)'));
@@ -358,6 +359,9 @@ function impRevisao(onde, { dados, erros, avisos }, aoCancelar) {
     conferencia.appendChild(impEl('p', { class: 'hint' }, 'Com esses valores: ' + r.linhas.map((l) => l.nome + ' ' + fmt(l.calc) + (l.ok ? ' ✓' : ' (no jogo ' + fmt(l.jogo) + ')')).join(' · ')));
     if (!r.ok) conferencia.appendChild(impEl('div', { class: 'warn' }, 'A conta não fecha. Causas prováveis: encanto de Dano % (preencha acima) ou de Defesa %, amuleto com ataque, que a calculadora não modela, ou uma das telas copiada depois de trocar equipamento ou pontos.'));
     aproximado.hidden = r.ok;
+    const erradas = r.linhas.filter((l) => !l.ok).map((l) => l.nome + ' ' + fmt(l.calc) + ', no jogo ' + fmt(l.jogo)).join('; ');
+    if (conferido !== null && conferido !== conferencia.textContent) anunciar(r.ok ? 'A conta fecha com o jogo.' : 'A conta não fecha: ' + erradas + '.', 'conferencia');
+    conferido = conferencia.textContent;
     aplicar.disabled = erros.length > 0 || (!r.ok && !marca.checked);
   }
   marca.onchange = atualizar;
