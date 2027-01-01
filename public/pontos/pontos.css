@@ -1,6 +1,6 @@
 /* Dicas de pontos: complementa o ferramentas.css. */
 .calc-go { margin-top: 14px; min-height: 44px; padding: 0 22px; }
-.calc-go:disabled { opacity: 0.55; cursor: default; }
+.calc-go:disabled { cursor: default; }
 .pontos-cartao { margin-top: 18px; padding: 16px 18px; border: 1px solid var(--line); border-radius: 14px; background: rgba(255, 255, 255, 0.025); }
 .pontos-cartao h3, #bestiario h3, #regras h3 { margin: 6px 0 4px; font-size: 1.05rem; }
 #bestiario h3, #regras h3 { margin-top: 18px; }

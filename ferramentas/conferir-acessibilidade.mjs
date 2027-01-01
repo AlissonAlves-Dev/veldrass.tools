@@ -1,13 +1,15 @@
 // Confere, nos mesmos estados do comparar-visual.mjs, se dá para usar o site com leitor de tela e só com teclado:
 // campo, botão ou link sem nome; <label> solto; dois campos com o mesmo nome no mesmo grupo; coisa que se clica e o
 // teclado não alcança; linha de tabela sem cabeçalho; e os botões que abrem campos (▸) respondendo a Enter e espaço.
-// Depois, o foco em cada ação que redesenha um pedaço da tela, o que o leitor de tela fala ao digitar, clicar e abrir,
+// O contraste de cada texto é medido nos mesmos estados, também com o mouse em cima, na faixa do celular e no aviso
+// flutuante. Depois, o foco em cada ação que redesenha um pedaço da tela, o que o leitor de tela fala ao digitar, clicar e abrir,
 // o link de pular e o cabeçalho e o rodapé fora do <main>.
 // Uso: node ferramentas/conferir-acessibilidade.mjs [--pasta public] [--so calc]
 // --pasta aceita uma pasta ou uma referência do git (--pasta main mostra como estava). Precisa do Chrome (ou CHROME=caminho).
 // Sai com código 1 se achar algum problema.
 import { join } from 'node:path';
 import { CENARIOS } from './cenarios.mjs';
+import { contraste, contrasteComMouse } from './contraste.mjs';
 import { abrirCenario, espera, fechar, pasta, raiz } from './navegador.mjs';
 
 const arg = (nome, padrao) => { const i = process.argv.indexOf('--' + nome); return i > 0 ? process.argv[i + 1] : padrao; };
@@ -305,6 +307,33 @@ async function conferirEstrutura(pagina) {
   return achados;
 }
 
+// ---------- contraste ----------
+const CONTRASTE = { pagina: 'na página', mouse: 'com o mouse em cima', faixa: 'na faixa do celular', aviso: 'no aviso flutuante' };
+const contas = Object.fromEntries(Object.keys(CONTRASTE).map((k) => [k, { medidos: 0, reprovados: 0 }]));
+const reprovados = new Map(); // o mesmo texto no mesmo lugar, com as mesmas cores, aparece uma vez na lista
+// De cada cor de texto, o par de menor folga: é daí que saem os fundos do contraste.test.mjs.
+const justos = new Map();
+function anotar(onde, cenario, largura, medidos) {
+  contas[onde].medidos += medidos.length;
+  for (const m of medidos) if (!justos.has(m.fg) || m.razao / m.min < justos.get(m.fg).razao / justos.get(m.fg).min) justos.set(m.fg, { ...m, onde: `${cenario} ${largura} px, ${m.sel}` });
+  for (const m of medidos.filter((x) => x.razao < x.min)) {
+    contas[onde].reprovados++;
+    const chave = [onde, m.sel, m.fg, m.bg].join(' ');
+    if (!reprovados.has(chave)) reprovados.set(chave, `${m.razao.toFixed(2)} (mínimo ${m.min}) ${m.fg} sobre ${m.bg}, ${CONTRASTE[onde]}: ${cenario} ${largura} px, ${m.sel} "${m.texto.slice(0, 30)}"`);
+  }
+}
+
+// A faixa só aparece no celular, com o resumo fora da vista, e muda quando se está digitando.
+async function conferirFaixa(pagina, cenario, largura) {
+  await pagina.enviar('Emulation.setDeviceMetricsOverride', { width: largura, height: 800, deviceScaleFactor: 1, mobile: largura <= 500 });
+  for (const codigo of ['document.activeElement.blur(); scrollTo(0, 0)', `document.querySelector('#c-level')?.focus()`]) {
+    await pagina.rodar(codigo);
+    await pagina.rodar('dispatchEvent(new Event("resize"))');
+    await espera(300);
+    if (await pagina.rodar(`!!document.querySelector('#faixa:not([hidden])') && document.querySelector('#faixa').offsetHeight > 0`)) anotar('faixa', cenario, largura, await contraste(pagina, largura, '#faixa'));
+  }
+}
+
 const versao = pasta(arg('pasta', join(raiz, 'public')), 'conferir');
 const paginas = new Map();
 const falhas = [];
@@ -328,6 +357,11 @@ try {
         achados.push(...teclado.achados);
       }
       p.campos = Math.max(p.campos, doc.campos);
+      await pagina.rodar('document.activeElement.blur()');
+      anotar('pagina', cenario.nome, largura, await contraste(pagina, largura));
+      anotar('mouse', cenario.nome, largura, await contrasteComMouse(pagina, largura));
+      if (rota === '/calculadora/' && largura <= 760) await conferirFaixa(pagina, cenario.nome, largura);
+      if (await pagina.rodar(`!!document.querySelector('.toast.visible')`)) anotar('aviso', cenario.nome, largura, await contraste(pagina, largura, '.toast.visible'));
       // De cada tipo, fica a lista do estado em que há mais: é a contagem da página.
       for (const tipo of Object.keys(TIPOS)) {
         const lista = [...new Map(achados.filter(([t]) => t === tipo).map(([, n, texto]) => [n, texto])).values()];
@@ -387,6 +421,13 @@ for (const [rota, p] of paginas) for (const [tipo, titulo] of Object.entries(TIP
   const lista = p.achados.get(tipo);
   if (lista.length) console.log(`\n${rota} · ${titulo}:\n  ${lista.slice(0, 8).join('\n  ')}${lista.length > 8 ? `\n  … e mais ${lista.length - 8}` : ''}`);
 }
+console.log('\nContraste (textos medidos / reprovados):');
+for (const [k, titulo] of Object.entries(CONTRASTE)) console.log(`  ${titulo.padEnd(22)}${String(contas[k].medidos).padStart(6)} / ${contas[k].reprovados}`);
+if (reprovados.size) console.log(`  ${[...reprovados.values()].slice(0, 25).join('\n  ')}${reprovados.size > 25 ? `\n  … e mais ${reprovados.size - 25}` : ''}`);
+console.log('  mais justos, por cor do texto:');
+for (const m of [...justos.values()].sort((a, b) => a.razao / a.min - b.razao / b.min).slice(0, 7)) console.log(`    ${m.razao.toFixed(2)}  ${m.fg} sobre ${m.bg}  ${m.onde}`);
+const semContraste = Object.values(contas).reduce((s, c) => s + c.reprovados, 0);
+total += semContraste;
 console.log(`\nAções com o foco conferido: ${acoes}. Falhas de foco, de anúncio ou de estrutura: ${falhas.length}.`);
 console.log(total || falhas.length ? `${total + falhas.length} problema(s).` : 'Nenhum problema.');
 process.exit(total || falhas.length ? 1 : 0);

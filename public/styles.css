@@ -1,6 +1,7 @@
 :root {
   --ink: #edf1f5;
   --muted: #9aa8b6;
+  --faint: #8795a3; /* rodapé e dicas: o cinza mais apagado que ainda passa de 4,5 no fundo mais claro */
   --deep: #090d13;
   --surface: #111923;
   --surface-2: #172230;
@@ -230,7 +231,11 @@ h2 { font-size: clamp(1.55rem, 3vw, 2rem); }
 .button svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .button-primary { color: #141006; background: linear-gradient(135deg, var(--gold-soft), var(--gold)); }
 .button-muted { border-color: var(--line); background: #17222e; }
-.button[disabled] { opacity: 0.55; cursor: not-allowed; transform: none; }
+/* Desligado: cinza sólido e borda tracejada. Com opacidade, "Calcular" e "Aplicar" ficavam ilegíveis. */
+.button:disabled, .button[aria-disabled="true"] { border: 1px dashed rgba(178, 196, 212, 0.35); color: var(--muted); background: #1a2430; cursor: not-allowed; transform: none; }
+::placeholder { color: var(--muted); opacity: 1; }
+/* Ícones no traço dos da home, na cor do texto em volta. */
+.ico { width: 1.15em; height: 1.15em; vertical-align: -0.2em; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; flex: none; }
 
 .roster { padding-top: 42px; }
 
@@ -294,7 +299,7 @@ footer {
   gap: 18px;
   margin-top: auto;
   padding: 30px 2px 4px;
-  color: #72808e;
+  color: var(--faint);
   font-size: 0.78rem;
   text-align: center;
 }

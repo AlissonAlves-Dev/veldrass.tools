@@ -21,7 +21,7 @@ self.addEventListener("notificationclick", (event) => {
 });
 const PREFIX = "boss-watch-local-";
 // <gerado> por ferramentas/gerar-sw.mjs: não edite à mão; rode `npm run paginas`.
-const CACHE_NAME = PREFIX + "7d2af7c8d664";
+const CACHE_NAME = PREFIX + "1dae958d125e";
 const APP_SHELL = [
   "./",
   "./alerts-tick.js",

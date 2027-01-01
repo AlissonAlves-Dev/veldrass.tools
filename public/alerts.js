@@ -32,6 +32,8 @@ function alertText({ boss, opensAt }, nowMs) {
 }
 
 // ---------- tela ----------
+// O mesmo sino de paginas/conteudo/watch.html.
+const ALERT_SINO = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"/></svg>';
 // Endereço do servidor de envio (push/README.md). Vazio: a opção "com o site fechado" não aparece.
 const PUSH_URL = "https://veldrass-alertas.veldrass-tools.workers.dev";
 const ALERT_STORE = "veldrass-boss-alerts-v1";
@@ -121,7 +123,7 @@ function renderAlertStatus() {
   const status = document.querySelector("#alert-status");
   const summary = document.querySelector("#alert-summary");
   summary.textContent = !alertPrefs.on ? "desligados"
-    : !alertPrefs.bosses.length || !alertPrefs.leads.length ? "marque 🔔 nos cards dos bosses e o momento do aviso"
+    : !alertPrefs.bosses.length || !alertPrefs.leads.length ? "marque Avisar nos cards dos bosses e o momento do aviso"
     : `ligados para ${alertPrefs.bosses.length} boss(es)`;
   if (!("Notification" in window)) {
     status.textContent = "Este navegador não mostra notificações. No iPhone, adicione o site à tela de início e abra por lá. O aviso na tela continua funcionando.";
@@ -196,7 +198,7 @@ function setupAlerts() {
     input.type = "checkbox";
     input.checked = checked;
     input.addEventListener("change", () => { onChange(input.checked); save(); });
-    wrap.append(input, document.createTextNode(label));
+    wrap.append(input, typeof label === "string" ? document.createTextNode(label) : label);
     document.querySelector(parent).appendChild(wrap);
     return input;
   };
@@ -212,7 +214,9 @@ function setupAlerts() {
   }
   // A escolha dos bosses fica no card de cada um. Marcar um já liga os alertas.
   bosses.forEach((boss) => {
-    const input = check("#boss-" + boss.id, "🔔 Avisar", alertPrefs.bosses.includes(boss.id), (on) => {
+    const rotulo = document.createElement("span");
+    rotulo.innerHTML = ALERT_SINO + " Avisar";
+    const input = check("#boss-" + boss.id, rotulo, alertPrefs.bosses.includes(boss.id), (on) => {
       alertPrefs.bosses = toggle(alertPrefs.bosses, boss.id, on);
       if (on && !alertPrefs.on) { alertPrefs.on = true; main.checked = true; turnOn(); }
     });

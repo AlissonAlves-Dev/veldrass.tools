@@ -88,6 +88,7 @@ function buildChar(){
   const card=document.createElement('div'); card.id='classcard'; advBox(el,'O que a sua classe faz (regras do jogo)').appendChild(card);
   stripe(el);
 }
+const ICONE_CADEADO='<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
 const SHOW_ELITE=false; // classe elite ainda não existe no jogo; mude para true quando for lançada
 // O que o painel de Status do jogo deve mostrar (cenário ativo, com o pet): serve para o usuário conferir o que preencheu.
 function renderPanelCheck(d){
@@ -101,7 +102,7 @@ function renderPanelCheck(d){
 }
 function renderClassCard(a){
   const el=document.getElementById('classcard'); if(!el) return; const c=CLS();
-  const pct=x=>fmt(x,1)+'%', L='<span class="lock" title="Valor fixo do jogo (não editável)">🔒</span>';
+  const pct=x=>fmt(x,1)+'%', L='<span class="lock" title="Valor fixo do jogo (não editável)">'+ICONE_CADEADO+'</span>';
   el.innerHTML='<div class="ccard"><div class="chead"><b>'+c.nome+'</b>'+(SHOW_ELITE?'<span class="tag">'+L+'elite: '+c.elite+'</span>':'')+'<span class="tag">'+L+'arma: '+c.arma+'</span></div>'
    +'<table class="fixed"><tr><th>Modificador</th><th>Valor</th></tr>'
    +'<tr><td role="rowheader">'+L+'Eficiência de ataque</td><td>× '+fmt(c.eff,2)+'</td></tr>'
@@ -472,7 +473,7 @@ function renderRules(){
   const mk=(t,v)=>'<tr><td role="rowheader">'+t+'</td><td>'+v+'</td></tr>';
   const data=document.querySelector('.footer-note time')?.textContent; // a data que o npm run paginas gravou no rodapé
   const cls=Object.values(CLASSES).map(c=>mk(c.nome+' — eficiência / dano recebido / HP / passiva','× '+fmt(c.eff,2)+' / × '+fmt(c.taken,2)+' / '+c.hpBase+' + '+c.hpLvl+' por nível / '+c.passiva.nome+' '+c.passiva.chance+'%')).join('');
-  el.innerHTML='<details><summary>🔒 Regras fixas do jogo usadas nos cálculos (somente leitura)</summary><table class="rules">'
+  el.innerHTML='<details><summary>'+ICONE_CADEADO+' Regras fixas do jogo usadas nos cálculos (somente leitura)</summary><table class="rules">'
    +mk('Chance de acerto',fmt(RULES.hit*100)+'%')+mk('Duração base da ação',fmt(RULES.actionBaseMs/1000,1)+' s (mínimo '+fmt(RULES.actionMinMs/1000,1)+' s)')
    +mk('Espera base entre encontros',RULES.searchBaseSec+' s (redução máxima '+RULES.maxEfficiency+'%)')+mk('Monstros por encontro',RULES.encounterMin+' a '+RULES.encounterMax)
    +mk('Caçada máxima',RULES.maxHuntHours+' h')+mk('Bônus de dano por nível de skill de combate','+'+fmt(RULES.skillPerLevel*100,1)+'%')

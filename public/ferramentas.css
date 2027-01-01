@@ -81,7 +81,7 @@
 .calc-page input:focus-visible,
 .calc-page select:focus-visible { outline: 2px solid var(--gold-soft); outline-offset: 1px; }
 .big { margin: 4px 0; font-size: 1.6rem; font-weight: 800; color: var(--entry); }
-.hint { margin: 8px 0 0; color: #7f8e9c; font-size: 0.8rem; }
+.hint { margin: 8px 0 0; color: var(--faint); font-size: 0.8rem; }
 
 .calc-grid table { width: 100%; border-collapse: collapse; }
 .calc-grid th, .calc-grid td {
