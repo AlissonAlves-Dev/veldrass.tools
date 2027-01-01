@@ -1,13 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-import { runInNewContext } from 'node:vm';
+import { carregar } from './ferramentas/modulos.mjs';
 
-const read = (file) => readFileSync(new URL('./public/' + file, import.meta.url), 'utf8');
-const f = runInNewContext(
-  ['forja/data.js', 'forja/forja-core.js'].map(read).join('\n') +
-  ';({ FORJA, forjaLimite, forjaAcumulado, forjaEficiencia, forjaCusto, forjaMetodo, forjaPlano, forjaLibera, forjaEscolher, forjaHoras });'
-);
+const f = await carregar(['forja/data.js', 'forja/forja-core.js'], {
+  nomes: 'FORJA, forjaLimite, forjaAcumulado, forjaEficiencia, forjaCusto, forjaMetodo, forjaPlano, forjaLibera, forjaEscolher, forjaHoras'
+});
 
 test('XP por nível: confere com a fórmula do jogo (139 × 1,09887^(nível−1))', () => {
   assert.equal(f.forjaLimite(1), 139);

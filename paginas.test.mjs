@@ -1,9 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
-import { runInNewContext, Script } from 'node:vm';
+import { Script } from 'node:vm';
 import { lerTexto, montar } from './ferramentas/gerar-paginas.mjs';
 import { SITE } from './paginas/site.mjs';
+import { carregar } from './ferramentas/modulos.mjs';
 
 const publico = new URL('./public/', import.meta.url);
 const paginas = montar();
@@ -108,20 +109,20 @@ test('páginas: as 6 páginas carregam o registro do service worker', () => {
   }
 });
 
-test('páginas: o registro liga o /sw.js depois do carregamento', () => {
-  const rodar = (navigator) => {
+test('páginas: o registro liga o /sw.js depois do carregamento', async () => {
+  const rodar = async (navigator) => {
     const aoCarregar = [];
     const window = { addEventListener: (tipo, fn) => tipo === 'load' && aoCarregar.push(fn) };
-    runInNewContext(lerTexto('public/registrar-sw.js'), { window, navigator, console });
+    await carregar(['registrar-sw.js'], { globais: { window, navigator, console } });
     return aoCarregar;
   };
   const registros = [];
-  const aoCarregar = rodar({ serviceWorker: { register: async (...args) => registros.push(args) } });
+  const aoCarregar = await rodar({ serviceWorker: { register: async (...args) => registros.push(args) } });
   assert.deepEqual(registros, []);
   aoCarregar.forEach((fn) => fn());
   // Mesmo endereço e sem escopo próprio: é o registro que quem instalou o app já tem.
   assert.equal(JSON.stringify(registros), '[["/sw.js"]]');
-  assert.deepEqual(rodar({}), []); // navegador sem service worker: não faz nada
+  assert.deepEqual(await rodar({}), []); // navegador sem service worker: não faz nada
 });
 
 test('páginas: só o registrar-sw.js registra o service worker', () => {

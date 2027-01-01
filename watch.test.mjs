@@ -2,12 +2,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { runInNewContext } from 'node:vm';
+import { carregar } from './ferramentas/modulos.mjs';
 
 const ler = (nome) => readFileSync(new URL('./public/' + nome, import.meta.url), 'utf8');
-const nucleo = ['bosses.js', 'boss-core.js', 'watch/watch-core.js'].map(ler).join('\n;\n');
-const tela = nucleo + '\n;\n' + ['foco.js', 'anuncio.js', 'watch/agenda-core.js', 'watch/share-core.js', 'alerts.js', 'app.js'].map(ler).join('\n;\n');
-const c = runInNewContext(nucleo + ';({ bosses, getBossState, pickFeatured, parseView, orderStates, filterNotice, CYCLE_DURATION });');
+const NUCLEO = ['bosses.js', 'boss-core.js', 'watch/watch-core.js'];
+const TELA = [...NUCLEO, 'foco.js', 'anuncio.js', 'watch/agenda-core.js', 'watch/share-core.js', 'alerts.js', 'app.js'];
+const c = await carregar(NUCLEO, { nomes: 'bosses, getBossState, pickFeatured, parseView, orderStates, filterNotice, CYCLE_DURATION' });
 
 const MIN = 60000;
 const NIVEIS = [10, 20, 30, 45, 70];
@@ -162,7 +162,7 @@ async function abrir({ salvo = {}, hora = HORA, copia = 'nova' } = {}) {
     return true;
   };
   let ultimoBlob = null;
-  const app = runInNewContext(tela + ';({ render })', {
+  const app = await carregar(TELA, { nomes: 'render', globais: {
     document: doc,
     window: { setTimeout: (fn) => esperas.push(fn), clearTimeout: (n) => { if (n) esperas[n - 1] = () => {}; }, setInterval: () => 0, addEventListener: () => {} },
     navigator: copia === 'nova' ? { clipboard: { writeText: async (texto) => { copiados.push(texto); } } } : {},
@@ -174,7 +174,7 @@ async function abrir({ salvo = {}, hora = HORA, copia = 'nova' } = {}) {
     fetch: async () => ({ ok: true, json: async () => ({ timestamp: hora }) }),
     console: { error: () => {} },
     AbortController
-  });
+  } });
   await new Promise((r) => setImmediate(r));
   return {
     doc, $, copiados, arquivos,

@@ -1,13 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-import { runInNewContext } from 'node:vm';
+import { carregar } from './ferramentas/modulos.mjs';
 
-const read = (file) => readFileSync(new URL('./public/' + file, import.meta.url), 'utf8');
-const c = runInNewContext(
-  ['calculadora/data.js', 'calculadora/calc-core.js', 'calculadora/boss.js', 'pets/pets-core.js'].map(read).join('\n') +
-  ';({ S, petPve, rankStats, fusionAdvice, inheritChance, itemsToMaxStars, petArena, arenaFighter, maxOpponent, pvpWinner, pveWinner });'
-);
+const c = await carregar(['calculadora/data.js', 'calculadora/calc-core.js', 'calculadora/boss.js', 'pets/pets-core.js'], {
+  nomes: 'S, petPve, rankStats, fusionAdvice, inheritChance, itemsToMaxStars, petArena, arenaFighter, maxOpponent, pvpWinner, pveWinner'
+});
 const pet = (keys, level = 60) => ({ rarity: 'Legendary', level, stars: 5, keys });
 const forte = pet(['attack', 'defense', 'critical_chance_percent', 'attack_speed_percent', 'attack_skill']);
 const fraco = { rarity: 'Uncommon', level: 1, stars: 0, keys: ['defense', 'defense_skill'] };

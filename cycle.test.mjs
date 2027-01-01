@@ -1,14 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-import { runInNewContext } from 'node:vm';
+import { carregar } from './ferramentas/modulos.mjs';
 
 // Carrega o núcleo, sem depender do navegador nem instalar bibliotecas.
-const core = readFileSync(new URL('./public/boss-core.js', import.meta.url), 'utf8');
-const data = readFileSync(new URL('./public/bosses.js', import.meta.url), 'utf8');
-const { bosses, getBossState, pickFeatured, cycle, viewState } = runInNewContext(
-  data + core + ';({ bosses, getBossState, pickFeatured, cycle: CYCLE_DURATION, viewState });'
-);
+const { bosses, getBossState, pickFeatured, CYCLE_DURATION: cycle, viewState } = await carregar(['bosses.js', 'boss-core.js'], {
+  nomes: 'bosses, getBossState, pickFeatured, CYCLE_DURATION, viewState'
+});
 const statesAt = (nowMs) => bosses.map((boss) => ({ boss, state: getBossState(boss, nowMs) }));
 
 test('cinco referências em 2026 e ciclo de 490 minutos', () => {

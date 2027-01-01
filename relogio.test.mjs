@@ -1,14 +1,12 @@
 // O relógio do boss-core.js com rede e tempo falsos: latência, falha, volta da rede e ritmo de consulta.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-import { runInNewContext } from 'node:vm';
+import { carregar } from './ferramentas/modulos.mjs';
 
-const fonte = readFileSync(new URL('./public/boss-core.js', import.meta.url), 'utf8');
 const HORA = Date.parse('2026-12-30T12:00:00-03:00');
 
 // Carrega um relógio novo. "servidor" diz como a próxima consulta a /api/time responde.
-function abrir() {
+async function abrir() {
   const mundo = {
     agora: 1000, // performance.now()
     servidor: { hora: HORA, demora: 0, erro: null, status: 200 },
@@ -19,7 +17,7 @@ function abrir() {
     pagina: { hidden: false }
   };
   const ouvir = (tipo, fn) => { mundo.ouvintes[tipo] = fn; };
-  const relogio = runInNewContext(fonte + `;({ consultar: syncServerClock, agora: getServerNow, falhou: () => syncFailed, telas: clockHandlers, manter: keepClockSynced })`, {
+  const nucleo = await carregar(['boss-core.js'], { nomes: 'syncServerClock, getServerNow, syncFailed, clockHandlers, keepClockSynced', globais: {
     window: {
       setTimeout: () => 0,
       clearTimeout: () => {},
@@ -37,7 +35,8 @@ function abrir() {
       if (erro) throw new TypeError(erro);
       return { ok: status === 200, json: async () => ({ timestamp: hora }) };
     }
-  });
+  } });
+  const relogio = { consultar: nucleo.syncServerClock, agora: nucleo.getServerNow, falhou: () => nucleo.syncFailed, telas: nucleo.clockHandlers, manter: nucleo.keepClockSynced };
   relogio.telas.update = () => mundo.avisos.push('desenhar');
   relogio.telas.offline = (temReferencia) => mundo.avisos.push(temReferencia ? 'mantém' : 'aparelho');
   return { mundo, relogio };
@@ -46,14 +45,14 @@ function abrir() {
 // Espera a consulta disparada por um timer ou evento terminar.
 const assentar = () => new Promise((r) => setImmediate(r));
 
-test('relógio: sem resposta ainda, não há hora nem falha', () => {
-  const { relogio } = abrir();
+test('relógio: sem resposta ainda, não há hora nem falha', async () => {
+  const { relogio } = await abrir();
   assert.equal(relogio.agora(), null);
   assert.equal(relogio.falhou(), false);
 });
 
 test('relógio: soma metade da ida e volta e anda pelo tempo da página', async () => {
-  const { mundo, relogio } = abrir();
+  const { mundo, relogio } = await abrir();
   mundo.servidor.demora = 800;
   await relogio.consultar();
   assert.equal(relogio.agora(), HORA + 400);
@@ -63,7 +62,7 @@ test('relógio: soma metade da ida e volta e anda pelo tempo da página', async 
 });
 
 test('relógio: sem servidor avisa uma vez, redesenha a cada tentativa e se recupera', async () => {
-  const { mundo, relogio } = abrir();
+  const { mundo, relogio } = await abrir();
   mundo.servidor.erro = 'sem rede';
   await relogio.consultar();
   await relogio.consultar();
@@ -77,7 +76,7 @@ test('relógio: sem servidor avisa uma vez, redesenha a cada tentativa e se recu
 });
 
 test('relógio: com referência, falha mantém a hora anterior', async () => {
-  const { mundo, relogio } = abrir();
+  const { mundo, relogio } = await abrir();
   await relogio.consultar();
   mundo.avisos.length = 0;
   for (const ruim of [{ erro: 'sem rede' }, { erro: null, status: 500 }, { status: 200, hora: 'ontem' }]) {
@@ -90,7 +89,7 @@ test('relógio: com referência, falha mantém a hora anterior', async () => {
 });
 
 test('relógio: resposta lenta vale na primeira vez e é ignorada depois', async () => {
-  const { mundo, relogio } = abrir();
+  const { mundo, relogio } = await abrir();
   mundo.servidor.demora = 6000;
   await relogio.consultar();
   assert.equal(relogio.agora(), HORA + 3000);
@@ -102,13 +101,13 @@ test('relógio: resposta lenta vale na primeira vez e é ignorada depois', async
 });
 
 test('relógio: não faz duas consultas ao mesmo tempo', async () => {
-  const { mundo, relogio } = abrir();
+  const { mundo, relogio } = await abrir();
   await Promise.all([relogio.consultar(), relogio.consultar()]);
   assert.equal(mundo.consultas, 1);
 });
 
 test('relógio: tenta a cada 30 s até ter hora, depois a cada 5 min, só com a aba visível', async () => {
-  const { mundo, relogio } = abrir();
+  const { mundo, relogio } = await abrir();
   relogio.manter();
   assert.deepEqual([...mundo.intervalos.keys()].sort((a, b) => a - b), [30000, 300000]);
   const disparar = async (fn) => { fn(); await assentar(); return mundo.consultas; };

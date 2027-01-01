@@ -1,14 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { runInNewContext } from 'node:vm';
+import { carregar } from './ferramentas/modulos.mjs';
 
 // Carrega só os dados e o núcleo da calculadora (sem DOM), no mesmo escopo, como no navegador.
-const read = (file) => readFileSync(new URL('./public/calculadora/' + file, import.meta.url), 'utf8');
-const c = runInNewContext(
-  read('data.js') + read('calc-core.js') +
-  ';({ S, CLASSES, RULES, DATA, MARK, derive, simulate, metrics, earned, marksCost, marksWarnings, dmgAfterDef, countFoods, petFoodsOver, PETS, PET_BONUS, petBonusValues, petEffLevel, applyPet, petReducedDamage, buildVerdict, barHighlights, stripText, keyboardTop });'
-);
+const c = await carregar(['calculadora/data.js', 'calculadora/calc-core.js'], {
+  nomes: 'S, CLASSES, RULES, DATA, MARK, derive, simulate, metrics, earned, marksCost, marksWarnings, dmgAfterDef, countFoods, petFoodsOver, PETS, PET_BONUS, petBonusValues, petEffLevel, applyPet, petReducedDamage, buildVerdict, barHighlights, stripText, keyboardTop'
+});
 
 // Mesma calibração da interface: ajusta a espera extra para o cenário A bater com os abates/h do painel.
 // Espera extra fixa por ciclo (a calculadora não calibra mais pelo cenário ativo).

@@ -1,13 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-import { runInNewContext } from 'node:vm';
+import { carregar } from './ferramentas/modulos.mjs';
 
-const read = (file) => readFileSync(new URL('./public/calculadora/' + file, import.meta.url), 'utf8');
-const c = runInNewContext(
-  read('data.js') + read('calc-core.js') + read('boss.js') +
-  ';({ S, BOSSES, FOODS, bossHitAfterDefense, bossFoodNeeded });'
-);
+const c = await carregar(['calculadora/data.js', 'calculadora/calc-core.js', 'calculadora/boss.js'], {
+  nomes: 'S, BOSSES, FOODS, bossHitAfterDefense, bossFoodNeeded'
+});
 
 test('dados: 5 bosses e 12 comidas conferem com o config/game.php', () => {
   assert.equal(Object.keys(c.BOSSES).length, 5);
