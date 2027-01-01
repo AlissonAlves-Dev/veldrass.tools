@@ -57,7 +57,7 @@ export const SITE = {
       marca: { nome: 'Boss Watch · Veldrass', lema: 'Horário de Brasília' },
       trechos: ['relogio', 'nota', 'aviso'],
       estilos: ['/watch/watch.css'],
-      scripts: ['/bosses.js', '/boss-core.js', '/watch/watch-core.js', '/watch/agenda-core.js', '/alerts.js', '/app.js']
+      scripts: ['/bosses.js', '/boss-core.js', '/watch/watch-core.js', '/watch/agenda-core.js', '/watch/share-core.js', '/alerts.js', '/app.js']
     },
     {
       nome: 'calculadora',

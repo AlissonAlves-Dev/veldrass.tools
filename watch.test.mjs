@@ -1,4 +1,4 @@
-// Ordem, filtro e agenda do Boss Watch: as contas de watch-core.js e a tela de app.js com um documento falso.
+// Ordem, filtro, agenda e compartilhamento do Boss Watch: as contas de watch-core.js e a tela de app.js com um documento falso.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -6,7 +6,7 @@ import { runInNewContext } from 'node:vm';
 
 const ler = (nome) => readFileSync(new URL('./public/' + nome, import.meta.url), 'utf8');
 const nucleo = ['bosses.js', 'boss-core.js', 'watch/watch-core.js'].map(ler).join('\n;\n');
-const tela = nucleo + '\n;\n' + ['watch/agenda-core.js', 'alerts.js', 'app.js'].map(ler).join('\n;\n');
+const tela = nucleo + '\n;\n' + ['watch/agenda-core.js', 'watch/share-core.js', 'alerts.js', 'app.js'].map(ler).join('\n;\n');
 const c = runInNewContext(nucleo + ';({ bosses, getBossState, pickFeatured, parseView, orderStates, filterNotice, CYCLE_DURATION });');
 
 const MIN = 60000;
@@ -114,6 +114,8 @@ function documento() {
       append(...filhos) { filhos.forEach((f) => el.appendChild(f)); },
       contains(outro) { for (; outro; outro = outro.parentElement) if (outro === el) return true; return false; },
       focus() { doc.activeElement = el; },
+      select() { doc.activeElement = el; },
+      click() { el.disparar('click'); },
       setAttribute(nome, valor) { el.atributos[nome] = valor; },
       addEventListener(tipo, fn) { (ouvintes[tipo] ||= []).push(fn); },
       // O evento sobe pelos pais, como o "change" que o aviso do filtro escuta.
@@ -132,6 +134,7 @@ function documento() {
   const radios = (nome, valores) => valores.map((valor) => Object.assign(novo(), { nome, value: valor }));
   const grupos = { 'timer-mode': radios('timer-mode', ['entry', 'battle']), 'boss-order': radios('boss-order', ['spawn', 'level']) };
   Object.assign(doc, {
+    body: novo(),
     createElement: () => novo(),
     createTextNode: () => novo(),
     querySelector: (seletor) => porId.get(seletor.slice(1)) || novo(seletor.slice(1)),
@@ -140,14 +143,31 @@ function documento() {
   return { doc, grupos, $: (id) => doc.querySelector('#' + id) };
 }
 
-async function abrir({ salvo = {}, hora = HORA } = {}) {
+// `copia` diz como o navegador copia: 'nova' (área de transferência), 'antiga' (campo e comando) ou 'nenhuma'.
+async function abrir({ salvo = {}, hora = HORA, copia = 'nova' } = {}) {
   const guardado = new Map(Object.entries(salvo).map(([k, v]) => [k, JSON.stringify(v)]));
   const mundo = { agora: 1000 };
   const { doc, grupos, $ } = documento();
+  const copiados = [], arquivos = [], esperas = [];
+  const criar = doc.createElement;
+  doc.createElement = (marca) => {
+    const el = criar();
+    if (marca === 'a') el.click = () => arquivos.push({ nome: el.download, ...ultimoBlob });
+    return el;
+  };
+  doc.execCommand = () => {
+    if (copia !== 'antiga') return false;
+    copiados.push(doc.activeElement.value);
+    return true;
+  };
+  let ultimoBlob = null;
   const app = runInNewContext(tela + ';({ render })', {
     document: doc,
-    window: { setTimeout: () => 0, clearTimeout: () => {}, setInterval: () => 0, addEventListener: () => {} },
-    navigator: {},
+    window: { setTimeout: (fn) => esperas.push(fn), clearTimeout: (n) => { if (n) esperas[n - 1] = () => {}; }, setInterval: () => 0, addEventListener: () => {} },
+    navigator: copia === 'nova' ? { clipboard: { writeText: async (texto) => { copiados.push(texto); } } } : {},
+    TextEncoder,
+    Blob: class { constructor(partes, { type }) { ultimoBlob = { texto: partes.join(''), tipo: type }; } },
+    URL: { createObjectURL: () => 'blob:1', revokeObjectURL: () => {} },
     localStorage: { getItem: (k) => guardado.get(k) ?? null, setItem: (k, v) => guardado.set(k, String(v)) },
     performance: { now: () => mundo.agora },
     fetch: async () => ({ ok: true, json: async () => ({ timestamp: hora }) }),
@@ -156,7 +176,11 @@ async function abrir({ salvo = {}, hora = HORA } = {}) {
   });
   await new Promise((r) => setImmediate(r));
   return {
-    doc, $,
+    doc, $, copiados, arquivos,
+    esperar: () => esperas.splice(0).forEach((fn) => fn()), // roda o que estava marcado para depois
+    // Clica e espera a cópia, que é assíncrona.
+    async clicar(el) { el.disparar('click'); await new Promise((r) => setImmediate(r)); },
+    copiarCard: (id) => $('boss-' + id).children.find((f) => f.className === 'boss-copy'),
     cards: () => $('boss-grid').children.map((card) => card.id.slice('boss-'.length)),
     visiveis: () => $('boss-grid').children.filter((card) => !card.hidden).map((card) => card.id.slice('boss-'.length)),
     salvo: () => JSON.parse(guardado.get('veldrass-boss-view-v1') || 'null'),
@@ -301,4 +325,90 @@ test('tela: à meia-noite o "Amanhã" vira "Hoje"', async () => {
   p.passar(MIN);
   assert.equal(p.agenda()[0].titulo, 'Hoje, sex, 1 de jan');
   assert.equal(p.agenda()[0].linhas[0].li, primeiraDeAmanha);
+});
+
+const seg = (iso) => Date.parse(iso) / 1000;
+
+test('tela: o card copia o próximo horário do boss e avisa "Copiado"', async () => {
+  const p = await abrir();
+  const botao = p.copiarCard('morvanna');
+  assert.equal(botao.textContent, 'Copiar horário');
+  assert.equal(botao.atributos['aria-label'], 'Copiar horário de Morvanna, Senhora do Lamaçal');
+  await p.clicar(botao);
+  const t = seg('2026-12-31T18:10:00-03:00');
+  assert.deepEqual(p.copiados, [`**Morvanna, Senhora do Lamaçal** (nível 45, Pântano Negro): entrada abre <t:${t}:t> (<t:${t}:R>) e fica aberta 10 min`]);
+  assert.equal(p.$('toast').textContent, 'Copiado: horário de Morvanna. Cole no Discord.');
+
+  p.passar(40 * MIN); // 18:13: entrada aberta, copia a que está aberta
+  await p.clicar(botao);
+  assert.match(p.copiados[1], /entrada aberta desde <t:\d+:t>, fecha <t:\d+:R>$/);
+  p.passar(10 * MIN); // 18:23: em batalha, copia a próxima
+  await p.clicar(botao);
+  assert.match(p.copiados[2], new RegExp(`<t:${t + 490 * 60}:t>`));
+});
+
+test('tela: o aviso "Copiado" fica ao alcance do leitor de tela e esvazia depois de sumir', async () => {
+  const p = await abrir();
+  await p.clicar(p.copiarCard('darius'));
+  const aviso = p.$('toast');
+  assert.equal('aria-hidden' in aviso.atributos, false);
+  assert.equal(aviso.classList.nomes.has('visible'), true);
+  p.esperar();
+  assert.equal(aviso.classList.nomes.has('visible'), false);
+  p.esperar();
+  assert.equal(aviso.textContent, '');
+  assert.doesNotMatch(ler('watch/index.html'), /id="toast"[^>]*aria-hidden/);
+});
+
+test('tela: a linha da agenda copia aquele horário e mantém o foco quando a lista muda', async () => {
+  const p = await abrir();
+  const segunda = p.agenda()[0].linhas[1].li; // Darius, 19:40
+  assert.match(segunda.html, /aria-label="Copiar horário de Darius, 19:40"/);
+  const botao = segunda.querySelector('.agenda-copy');
+  await p.clicar(botao);
+  assert.match(p.copiados[0], new RegExp(`^\\*\\*Darius Blackmane\\*\\*.*<t:${seg('2026-12-31T19:40:00-03:00')}:t>`));
+
+  botao.focus();
+  p.passar(47 * MIN); // a primeira linha fecha e sai
+  assert.equal(p.agenda()[0].linhas[0].li, segunda);
+  assert.equal(p.doc.activeElement, botao);
+});
+
+test('tela: copiar a agenda e baixar o .ics levam os horários da lista, com o filtro', async () => {
+  const p = await abrir();
+  p.nivel(45, false);
+  await p.clicar(p.$('agenda-copy'));
+  const linhas = p.copiados[0].split('\n');
+  assert.equal(linhas.length, 13); // título e 12 horários
+  assert.equal(p.copiados[0].includes('Morvanna'), false);
+  assert.equal(p.$('toast').textContent, 'Copiado: 12 horários. Cole no Discord.');
+
+  await p.clicar(p.$('agenda-ics'));
+  const [arquivo] = p.arquivos;
+  assert.equal(arquivo.nome, 'bosses-veldrass.ics');
+  assert.equal(arquivo.tipo, 'text/calendar;charset=utf-8');
+  assert.equal(arquivo.texto.match(/BEGIN:VEVENT/g).length, 12);
+  assert.equal(arquivo.texto.includes('Morvanna'), false);
+  assert.equal(p.$('toast').textContent, 'Baixando bosses-veldrass.ics com 12 horários.');
+});
+
+test('tela: sem nível marcado, os botões da agenda somem', async () => {
+  const p = await abrir();
+  assert.equal(p.$('agenda-share').hidden, false);
+  NIVEIS.forEach((n) => p.nivel(n, false));
+  assert.equal(p.$('agenda-share').hidden, true);
+});
+
+test('tela: sem área de transferência, copia pelo jeito antigo, e se nem assim der, avisa', async () => {
+  const antigo = await abrir({ copia: 'antiga' });
+  const botao = antigo.copiarCard('gorak');
+  botao.focus();
+  await antigo.clicar(botao);
+  assert.match(antigo.copiados[0], /^\*\*Gorak, o Caçador\*\*/);
+  assert.equal(antigo.doc.activeElement, botao);
+  assert.equal(antigo.doc.body.children.length, 0); // o campo temporário não fica na página
+
+  const nenhum = await abrir({ copia: 'nenhuma' });
+  await nenhum.clicar(nenhum.copiarCard('gorak'));
+  assert.equal(nenhum.$('toast').textContent, 'Não deu para copiar neste navegador.');
 });

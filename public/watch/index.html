@@ -148,6 +148,11 @@
       <section id="agenda" class="agenda" aria-labelledby="agenda-title">
         <div class="section-heading"><h2 id="agenda-title">Próximas 24 horas</h2></div>
         <p class="agenda-note">Horário de Brasília em que a entrada abre. Ela fica aberta por 10 minutos.<span id="agenda-filtered" hidden> Só os níveis marcados acima.</span></p>
+        <div id="agenda-share" class="agenda-share" hidden>
+          <button id="agenda-copy" class="button button-muted" type="button">Copiar para o Discord</button>
+          <button id="agenda-ics" class="button button-muted" type="button">Baixar para o calendário</button>
+          <p class="agenda-note">Os dois levam os horários da lista. O arquivo do calendário (.ics) lembra 5 min antes.</p>
+        </div>
         <p id="agenda-empty" class="agenda-empty">Sincronizando horário…</p>
         <div id="agenda-list" class="agenda-list"></div>
       </section>
@@ -163,11 +168,12 @@
       </footer>
     </main>
 
-    <div id="toast" class="toast" role="status" aria-live="polite" aria-hidden="true"></div>
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
     <script src="/bosses.js" defer></script>
     <script src="/boss-core.js" defer></script>
     <script src="/watch/watch-core.js" defer></script>
     <script src="/watch/agenda-core.js" defer></script>
+    <script src="/watch/share-core.js" defer></script>
     <script src="/alerts.js" defer></script>
     <script src="/app.js" defer></script>
     <script src="/registrar-sw.js" defer></script>
