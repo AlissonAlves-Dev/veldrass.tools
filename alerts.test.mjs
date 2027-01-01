@@ -1,9 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { carregar, recorte } from './ferramentas/modulos.mjs';
+import { carregar } from './ferramentas/modulos.mjs';
 
-// Só o pedaço sem tela do alerts.js.
-const { dueAlerts, alertText } = await carregar([], { recortes: [recorte('alerts.js', { ate: '// ---------- tela' })], nomes: 'dueAlerts, alertText' });
+// O alerts.js não toca na tela ao carregar: o teste usa só as contas.
+const { dueAlerts, alertText } = await carregar(['alerts.js'], { nomes: 'dueAlerts, alertText' });
 
 const MIN = 60000;
 const opensAt = 1000 * 490 * MIN;

@@ -1,7 +1,7 @@
 "use strict";
 
 // Ordem e filtro por nível dos cards do Boss Watch. Não toca na tela (coberto por watch.test.mjs).
-// Carregado depois de boss-core.js, de onde vem getPriority, e antes de app.js.
+// getPriority vem do boss-core.js, ainda script comum, carregado antes.
 
 const VIEW_STORE = "veldrass-boss-view-v1";
 
@@ -43,3 +43,5 @@ function filterNotice(list, hidden, alerts) {
     show: (nothing ? hiddenBosses : warned).map((boss) => boss.level)
   };
 }
+
+export { orderStates, filterNotice, parseView, VIEW_STORE };

@@ -1,8 +1,11 @@
 "use strict";
 
-// Os dados vêm de bosses.js; o ciclo e o relógio, de boss-core.js; a ordem e o filtro, de watch/watch-core.js;
-// as contas da agenda, de watch/agenda-core.js;
-// o texto do Discord e o .ics, de watch/share-core.js. Todos são carregados antes deste arquivo.
+// Os dados vêm de bosses.js e o ciclo e o relógio, de boss-core.js: ainda são scripts comuns, carregados antes deste módulo.
+
+import { setupAlerts, checkAlerts, alertTitle, alertPrefs } from "./alerts.js";
+import { orderStates, filterNotice, parseView, VIEW_STORE } from "./watch/watch-core.js";
+import { agendaEvents, agendaDays, agendaWhen } from "./watch/agenda-core.js";
+import { bossShortName, discordBoss, discordAgenda, agendaIcs, ICS_NAME } from "./watch/share-core.js";
 
 const dateFormatter = new Intl.DateTimeFormat("pt-BR", {
   timeZone: "America/Sao_Paulo",
@@ -434,3 +437,4 @@ function render() {
   updateTabTitle(states);
 }
 
+export { render }; // só para o teste
