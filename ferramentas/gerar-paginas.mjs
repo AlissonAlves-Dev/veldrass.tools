@@ -4,6 +4,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { SITE } from '../paginas/site.mjs';
+import { CLASSICOS } from './modulos.mjs';
 
 const raiz = new URL('../', import.meta.url);
 // No Windows o Git entrega os arquivos com CRLF; a montagem trabalha sempre com LF.
@@ -65,7 +66,8 @@ function montarPagina(site, pagina, data) {
     conteudo: preencher(lerTexto(`paginas/conteudo/${nome}.html`), icones),
     rodape: preencher(lerTexto('paginas/rodape.html'), { nota: notaDoRodape(nome, trecho('nota'), dadosDoJogo, data), ferramenta }),
     aviso: trecho('aviso'),
-    scripts: scripts.map((src) => `    <script src="${src}" defer></script>\n`).join('')
+    // O que ainda é script comum vai com defer; o que já é módulo, com type="module" (que também espera o HTML).
+    scripts: scripts.map((src) => `    <script src="${src}" ${CLASSICOS.has(src.slice(1)) ? 'defer' : 'type="module"'}></script>\n`).join('')
   });
 }
 

@@ -34,7 +34,8 @@ export const SITE = {
   // Marca do topo; cada página pode trocar o que precisar.
   marca: { nome: 'Veldrass Tools', lema: 'Ferramentas para jogadores' },
 
-  // estilos: além do styles.css, que vai em todas. scripts: na ordem em que têm de rodar.
+  // estilos: além do styles.css, que vai em todas. scripts: na ordem em que têm de rodar; a ordem vale para os comuns
+  // (os de CLASSICOS, em ferramentas/modulos.mjs), que têm de vir antes dos módulos que usam os globais deles.
   // trechos: partes que só algumas páginas têm, em conteudo/<nome>.<trecho>.html
   // (relogio: no topo; nota: no rodapé; aviso: depois do conteúdo).
   // ferramenta: começo do rodapé; só a home, que fala do site todo, usa o plural.

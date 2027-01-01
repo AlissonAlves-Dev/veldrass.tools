@@ -1,7 +1,7 @@
 "use strict";
 
 // As contas da agenda de 24 h do Boss Watch. Não toca na tela (coberto por agenda.test.mjs).
-// Carregado depois de boss-core.js, de onde vêm o ciclo e as durações, e antes de app.js.
+// O ciclo e as durações vêm do boss-core.js, ainda script comum, carregado antes.
 
 const AGENDA_HORIZON = 24 * 60 * MINUTE;
 
@@ -52,3 +52,5 @@ function agendaWhen(opensAt, nowMs) {
     ? `em ${agendaDuration(opensAt - nowMs)}`
     : `aberta, fecha em ${agendaDuration(opensAt + ENTRY_DURATION - nowMs)}`;
 }
+
+export { agendaEvents, agendaDays, agendaWhen };

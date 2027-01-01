@@ -8,13 +8,12 @@ export const PUBLICO = new URL('../public/', import.meta.url);
 
 // A lista de exceções: os scripts de página que ainda não viraram módulo. Cada PR tira os seus, e no fim ela fica vazia.
 export const CLASSICOS = new Set([
-  'alerts.js', 'anuncio.js', 'app.js', 'backup-core.js', 'backup.js', 'boss-core.js', 'bosses.js', 'foco.js', 'home.js', 'registrar-sw.js',
+  'anuncio.js', 'backup-core.js', 'backup.js', 'boss-core.js', 'bosses.js', 'foco.js', 'home.js', 'registrar-sw.js',
   'calculadora/boss.js', 'calculadora/calc-core.js', 'calculadora/calc.js', 'calculadora/data.js', 'calculadora/importar-core.js',
   'calculadora/importar-guia.js', 'calculadora/importar.js', 'calculadora/salvo.js',
   'forja/data.js', 'forja/forja-core.js', 'forja/forja.js',
   'pets/pets-core.js', 'pets/pets.js',
-  'pontos/pontos-core.js', 'pontos/pontos.js',
-  'watch/agenda-core.js', 'watch/share-core.js', 'watch/watch-core.js'
+  'pontos/pontos-core.js', 'pontos/pontos.js'
 ]);
 // Rodam fora das páginas (service worker e worker do relógio) e continuam scripts comuns.
 export const WORKERS = new Set(['sw.js', 'alerts-tick.js']);
