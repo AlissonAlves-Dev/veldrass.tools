@@ -49,7 +49,7 @@ input[readonly] { opacity: 0.8; }
 .chead { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 8px; font-size: 1.15rem; font-family: Georgia, "Times New Roman", serif; }
 .ccard th, .ccard td { font-size: 0.86rem; padding: 5px 8px; }
 .ccard .sub { margin-top: 8px; color: var(--muted); font-size: 0.8rem; }
-.lock { margin-right: 5px; color: var(--gold); font-size: 0.78rem; }
+.lock { margin-right: 5px; font-size: 0.78rem; }
 .rules td { padding: 5px 10px; font-size: 0.86rem; }
 
 /* ---------- Blocos "Avançado" (campos opcionais recolhidos) ---------- */
