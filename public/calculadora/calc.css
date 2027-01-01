@@ -171,7 +171,6 @@ input[readonly] { opacity: 0.8; }
 .imp-erro { font-weight: 700; }
 .imp-aprox { display: flex; align-items: center; gap: 8px; min-height: 44px; margin: 8px 0; font-size: 0.86rem; }
 .calc-page .imp-aprox input[type="checkbox"] { width: auto; min-height: 0; }
-.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 #savesbox .hint a { color: var(--gold-soft); text-underline-offset: 3px; }
 
 /* ---------- Telas menores ---------- */

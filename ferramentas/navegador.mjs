@@ -123,7 +123,7 @@ export async function parada(pagina) {
 }
 
 // Uma aba nova já no estado do cenário, com a versão pedida de public/.
-export async function abrirCenario(cenario, { pasta: servir, largura = 1280, css = '' }) {
+export async function abrirCenario(cenario, { pasta: servir, largura = 1280, css = '', antes = '' }) {
   servindo.pasta = servir;
   servindo.hora = cenario.hora || HORA;
   servindo.semHora = !!cenario.semHora;
@@ -132,7 +132,7 @@ export async function abrirCenario(cenario, { pasta: servir, largura = 1280, css
   await pagina.enviar('Network.enable');
   await pagina.enviar('Network.setBypassServiceWorker', { bypass: true });
   await pagina.enviar('Emulation.setTimezoneOverride', { timezoneId: 'America/Sao_Paulo' });
-  await pagina.enviar('Page.addScriptToEvaluateOnNewDocument', { source: preparoFixo(servindo.hora, cenario.dados || {}, css) });
+  await pagina.enviar('Page.addScriptToEvaluateOnNewDocument', { source: preparoFixo(servindo.hora, cenario.dados || {}, css) + antes });
   await pagina.enviar('Emulation.setDeviceMetricsOverride', { width: largura, height: 800, deviceScaleFactor: 1, mobile: largura <= 500 });
   await pagina.enviar('Page.navigate', { url: origem + cenario.url });
   await espera(300);

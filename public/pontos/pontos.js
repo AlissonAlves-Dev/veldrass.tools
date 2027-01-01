@@ -15,6 +15,7 @@ const caixa = (parent, label, control) => { const r = document.createElement('di
 const lista = (id, opcoes, valor, aoMudar) => { const s = document.createElement('select'); s.id = id; opcoes.forEach(([v, t]) => s.add(new Option(t, v))); s.value = valor; s.onchange = () => aoMudar(s.value); return s; };
 const numero = (id, valor, min, max, aoMudar) => { const i = document.createElement('input'); i.type = 'number'; i.id = id; i.min = min; i.max = max; i.value = valor; i.oninput = () => aoMudar(Number(i.value)); return i; };
 const custoMarcas = m => marksCost({ marks: m });
+const ditoAloc = a => nomeAloc(a).replace(/ · /g, ', '); // para o anunciador
 
 function desenharSetup() {
   const el = $('setup'), c = CLASSES[S.cls];
@@ -87,13 +88,14 @@ async function calcular() {
     $('pve').innerHTML = '<h2>Caçada (PvE)</h2><p class="hint">Calculando…</p>'; $('bestiario').innerHTML = '';
     passo('sem marcas');
     const semMarcas = await pontosOtimizar(emptyMarks(), op);
+    let comSalvas = null;
     let html = '<h2>Caçada (PvE) · ' + (HUNTNAMES[form.hunt] || form.hunt) + ' · nível ' + form.nivel + '</h2>'
       + '<p class="hint">Estimativa para ' + RULES.maxHuntHours + ' h de caçada, com os seus itens, skills, pet e comida. O critério é: não morrer, XP/h máximo (diferença menor que 0,5% é igual) e, entre essas, a menor comida.</p>'
       + cartaoPve('Sem considerar o Bestiário', 'Sem nenhuma marca.', semMarcas);
     $('pve').innerHTML = html;
     if (temSalvas) {
       passo('com as suas marcas');
-      const comSalvas = await pontosOtimizar(salvo.marcas, op);
+      comSalvas = await pontosOtimizar(salvo.marcas, op);
       // Só acrescenta: o que já está na tela (e o foco nele) fica.
       $('pve').insertAdjacentHTML('beforeend', cartaoPve('Com as marcas que você já tem', 'As marcas salvas na calculadora (' + custoMarcas(salvo.marcas) + ' pontos).', comSalvas));
     }
@@ -114,6 +116,9 @@ async function calcular() {
     b += '<details class="marcas-uma"><summary>Marcas que mais valem a pena (uma a uma)</summary>' + (top.length ? tabelaMarcas(top) : '<p class="hint">Nenhuma marca muda o resultado nesta caçada.</p>') + '</details>';
     $('bestiario').innerHTML = b;
     prog.textContent = 'Pronto.';
+    const melhor = (comSalvas || semMarcas).recomendada;
+    anunciar((comSalvas ? 'Com as suas marcas, a melhor distribuição é ' : 'A melhor distribuição é ') + ditoAloc(melhor.aloc) + ': ' + fmt(melhor.xpH) + ' XP por hora.'
+      + (melhor.deathsH > PONTOS.mortesMax ? ' O personagem morre.' : ''), 'resultado');
   } catch (e) {
     console.error(e); prog.textContent = 'Algo deu errado no cálculo. Recarregue a página.';
   } finally { ocupado = false; botao.disabled = false; volta(); }
@@ -129,6 +134,7 @@ function desenharPvp(r) {
   h += '<p class="hint">É a melhor contra outras distribuições do mesmo personagem. Contra jogadores com itens bem melhores, o resultado pode ser outro.</p>';
   el.innerHTML = h + botaoPvp(true);
   $('pvpgo').onclick = calcularPvp;
+  anunciar('Arena: ' + ditoAloc(m.aloc) + ' vence ' + fmt(m.campo * 100, 0) + '% das lutas.', 'pvp');
 }
 const botaoPvp = de => '<button type="button" id="pvpgo" class="button ' + (de ? 'button-muted' : 'button-primary') + ' calc-go">' + (de ? 'Recalcular PvP' : 'Calcular PvP') + '</button><p class="hint" id="pvpprog" role="status"></p>';
 async function calcularPvp() {

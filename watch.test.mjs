@@ -6,7 +6,7 @@ import { runInNewContext } from 'node:vm';
 
 const ler = (nome) => readFileSync(new URL('./public/' + nome, import.meta.url), 'utf8');
 const nucleo = ['bosses.js', 'boss-core.js', 'watch/watch-core.js'].map(ler).join('\n;\n');
-const tela = nucleo + '\n;\n' + ['foco.js', 'watch/agenda-core.js', 'watch/share-core.js', 'alerts.js', 'app.js'].map(ler).join('\n;\n');
+const tela = nucleo + '\n;\n' + ['foco.js', 'anuncio.js', 'watch/agenda-core.js', 'watch/share-core.js', 'alerts.js', 'app.js'].map(ler).join('\n;\n');
 const c = runInNewContext(nucleo + ';({ bosses, getBossState, pickFeatured, parseView, orderStates, filterNotice, CYCLE_DURATION });');
 
 const MIN = 60000;
@@ -138,7 +138,8 @@ function documento() {
     createElement: () => novo(),
     createTextNode: () => novo(),
     querySelector: (seletor) => porId.get(seletor.slice(1)) || novo(seletor.slice(1)),
-    querySelectorAll: (seletor) => grupos[/name="([^"]+)"/.exec(seletor)[1]]
+    querySelectorAll: (seletor) => grupos[/name="([^"]+)"/.exec(seletor)[1]],
+    getElementById: (id) => porId.get(id) || (id === 'anuncio' ? novo(id) : null)
   });
   return { doc, grupos, $: (id) => doc.querySelector('#' + id) };
 }
@@ -357,7 +358,12 @@ test('tela: o aviso "Copiado" fica ao alcance do leitor de tela e esvazia depois
   assert.equal(aviso.classList.nomes.has('visible'), false);
   p.esperar();
   assert.equal(aviso.textContent, '');
-  assert.doesNotMatch(ler('watch/index.html'), /id="toast"[^>]*aria-hidden/);
+  // Quem fala é o anunciador da página: o aviso flutuante, se também fosse anunciado, sairia duas vezes.
+  await p.clicar(p.copiarCard('darius'));
+  p.esperar(); // a pausa
+  p.esperar(); // o texto entra depois de esvaziar
+  assert.equal(p.$('anuncio').textContent, 'Copiado: horário de Darius. Cole no Discord.');
+  assert.match(ler('watch/index.html'), /<div id="toast" class="toast"><\/div>/);
 });
 
 test('tela: a linha da agenda copia aquele horário e mantém o foco quando a lista muda', async () => {
