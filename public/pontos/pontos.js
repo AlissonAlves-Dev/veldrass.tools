@@ -39,7 +39,7 @@ function atualizarPontos() {
 
 // ---------- resultado PvE ----------
 function linhaBuild(nome, r, estoque) {
-  return '<tr><td>' + nome + '</td><td>' + nomeAloc(r.aloc) + '</td><td>' + fmt(r.xpH) + '</td><td class="' + (r.foods > estoque ? 'neg' : '') + '">' + fmt(Math.ceil(r.foods)) + '</td><td class="' + (r.deathsH > PONTOS.mortesMax ? 'neg' : '') + '">' + (r.deathsH > PONTOS.mortesMax ? fmt(r.deathsH, 1) + '/h' : 'não') + '</td></tr>';
+  return '<tr><td role="rowheader">' + nome + '</td><td>' + nomeAloc(r.aloc) + '</td><td>' + fmt(r.xpH) + '</td><td class="' + (r.foods > estoque ? 'neg' : '') + '">' + fmt(Math.ceil(r.foods)) + '</td><td class="' + (r.deathsH > PONTOS.mortesMax ? 'neg' : '') + '">' + (r.deathsH > PONTOS.mortesMax ? fmt(r.deathsH, 1) + '/h' : 'não') + '</td></tr>';
 }
 function cartaoPve(titulo, nota, r, op = {}) {
   const rec = r.recomendada, a = rec.aloc, P = r.pontos, degrau = pontosDegrau(r.lista), tudo = r.tudoAtaque;
@@ -59,7 +59,7 @@ function cartaoPve(titulo, nota, r, op = {}) {
     + linhaBuild('<b>Recomendada</b>', rec, r.estoque) + (r.economica ? linhaBuild('Mais barata', r.economica, r.estoque) : '') + linhaBuild('Tudo em ataque', tudo, r.estoque) + base + '</table></div>';
   const curva = pontosCurva(r.lista);
   h += '<details><summary>Como o XP/h muda com o ataque</summary><div class="forja-wrap"><table><tr><th>Pontos em ataque</th><th>O resto em defesa</th><th>XP/h</th><th>Comidas (8 h)</th></tr>'
-    + curva.map(x => '<tr><td>' + x.aloc.atk + '</td><td>' + x.aloc.def + '</td><td>' + fmt(x.xpH) + '</td><td>' + fmt(Math.ceil(x.foods)) + '</td></tr>').join('')
+    + curva.map(x => '<tr><td role="rowheader">' + x.aloc.atk + '</td><td>' + x.aloc.def + '</td><td>' + fmt(x.xpH) + '</td><td>' + fmt(Math.ceil(x.foods)) + '</td></tr>').join('')
     + '</table></div><p class="hint">Só aparecem os pontos em que o XP/h sobe. A cada degrau os monstros caem em um golpe a menos.</p></details></div>';
   return h;
 }
@@ -68,13 +68,13 @@ const scNome = id => (salvo.atuais.find(x => x.id === id) || {}).nome || 'Build 
 // ---------- Bestiário ----------
 function tabelaMarcas(itens) {
   return '<div class="forja-wrap"><table><tr><th>Monstro</th><th>Marca</th><th>XP/h</th><th>Comida</th><th>Custo</th></tr>'
-    + itens.map(i => '<tr><td>' + nm(i.monstro) + '</td><td>' + labelOf(i.tipo) + ' nv' + i.nivel + ' (+' + String(MARK[i.tipo][i.nivel]).replace('.', ',') + '%)</td><td>' + (i.ganhoXp < PONTOS.ganhoMinimoXp ? '—' : pct(i.ganhoXp)) + '</td><td>' + (i.economia < PONTOS.economiaMinima ? '—' : '−' + fmt(i.economia, 0) + '%') + '</td><td>' + i.custo + '</td></tr>').join('') + '</table></div>';
+    + itens.map(i => '<tr><td role="rowheader">' + nm(i.monstro) + '</td><td>' + labelOf(i.tipo) + ' nv' + i.nivel + ' (+' + String(MARK[i.tipo][i.nivel]).replace('.', ',') + '%)</td><td>' + (i.ganhoXp < PONTOS.ganhoMinimoXp ? '—' : pct(i.ganhoXp)) + '</td><td>' + (i.economia < PONTOS.economiaMinima ? '—' : '−' + fmt(i.economia, 0) + '%') + '</td><td>' + i.custo + '</td></tr>').join('') + '</table></div>';
 }
 
 // ---------- PvE completo ----------
 async function calcular() {
   if (ocupado) return; ocupado = true;
-  const botao = $('calcular'), prog = $('progresso'); botao.disabled = true;
+  const botao = $('calcular'), prog = $('progresso'), volta = guardarFoco($('setup')); botao.disabled = true; // desligado, ele perde o foco
   const cena = {};
   try {
     S.level = form.nivel; S.hunt = form.hunt; S.huntFood = form.food; S.stock = form.stock; resetMarks(); applyPet();
@@ -94,8 +94,8 @@ async function calcular() {
     if (temSalvas) {
       passo('com as suas marcas');
       const comSalvas = await pontosOtimizar(salvo.marcas, op);
-      html += cartaoPve('Com as marcas que você já tem', 'As marcas salvas na calculadora (' + custoMarcas(salvo.marcas) + ' pontos).', comSalvas);
-      $('pve').innerHTML = html;
+      // Só acrescenta: o que já está na tela (e o foco nele) fica.
+      $('pve').insertAdjacentHTML('beforeend', cartaoPve('Com as marcas que você já tem', 'As marcas salvas na calculadora (' + custoMarcas(salvo.marcas) + ' pontos).', comSalvas));
     }
     passo('quais marcas valem mais');
     const rank = await pontosMarcasRanking(semMarcas.recomendada.aloc);
@@ -116,7 +116,7 @@ async function calcular() {
     prog.textContent = 'Pronto.';
   } catch (e) {
     console.error(e); prog.textContent = 'Algo deu errado no cálculo. Recarregue a página.';
-  } finally { ocupado = false; botao.disabled = false; }
+  } finally { ocupado = false; botao.disabled = false; volta(); }
 }
 
 // ---------- PvP ----------
@@ -125,19 +125,19 @@ function desenharPvp(r) {
   let h = '<h2>Arena (PvP)</h2><p class="hint">Na Grand Arena a passiva da classe e as marcas do Bestiário não valem: só contam ataque, defesa e vida. Cada distribuição luta (melhor de 3) contra todas as outras do seu personagem, com os seus itens e pet.</p>';
   h += '<p class="big">' + nomeAloc(m.aloc) + '</p><p class="why">Vence ' + fmt(m.campo * 100, 0) + '% das lutas contra as outras distribuições. Ataque ' + fmt(m.ataque) + ' · defesa ' + fmt(m.defesa) + ' · vida ' + fmt(m.vida) + '.</p>';
   h += '<div class="forja-wrap"><table><tr><th>Pontos</th><th>Ataque</th><th>Defesa</th><th>Vida</th><th>Vence as outras</th></tr>'
-    + r.lista.slice(0, 6).map(x => '<tr><td>' + nomeAloc(x.aloc) + '</td><td>' + fmt(x.ataque) + '</td><td>' + fmt(x.defesa) + '</td><td>' + fmt(x.vida) + '</td><td>' + fmt(x.campo * 100, 0) + '%</td></tr>').join('') + '</table></div>';
+    + r.lista.slice(0, 6).map(x => '<tr><td role="rowheader">' + nomeAloc(x.aloc) + '</td><td>' + fmt(x.ataque) + '</td><td>' + fmt(x.defesa) + '</td><td>' + fmt(x.vida) + '</td><td>' + fmt(x.campo * 100, 0) + '%</td></tr>').join('') + '</table></div>';
   h += '<p class="hint">É a melhor contra outras distribuições do mesmo personagem. Contra jogadores com itens bem melhores, o resultado pode ser outro.</p>';
   el.innerHTML = h + botaoPvp(true);
   $('pvpgo').onclick = calcularPvp;
 }
 const botaoPvp = de => '<button type="button" id="pvpgo" class="button ' + (de ? 'button-muted' : 'button-primary') + ' calc-go">' + (de ? 'Recalcular PvP' : 'Calcular PvP') + '</button><p class="hint" id="pvpprog" role="status"></p>';
 async function calcularPvp() {
-  if (ocupado) return; ocupado = true; const botao = $('pvpgo'); botao.disabled = true; $('pvpprog').textContent = 'Calculando as lutas…';
+  if (ocupado) return; ocupado = true; const botao = $('pvpgo'), volta = guardarFoco($('pvp')); botao.disabled = true; $('pvpprog').textContent = 'Calculando as lutas…';
   try {
     S.level = form.nivel; S.hunt = form.hunt; resetMarks(); applyPet();
     desenharPvp(await pontosPvp());
   } catch (e) { console.error(e); $('pvpprog').textContent = 'Algo deu errado no cálculo. Recarregue a página.'; botao.disabled = false; }
-  finally { ocupado = false; }
+  finally { ocupado = false; volta(() => $('pvp').querySelector('h2')); }
 }
 function desenharPvpInicial() {
   $('pvp').innerHTML = '<h2>Arena (PvP)</h2><p class="hint">Descubra como distribuir os pontos para as lutas da Grand Arena. Leva alguns segundos.</p>' + botaoPvp(false);
@@ -146,7 +146,7 @@ function desenharPvpInicial() {
 
 // ---------- regras de bolso ----------
 function desenharRegras() {
-  const c = CLASSES, lv = [25, 50, 75, 100, 125, 150, 200].map(n => '<tr><td>' + n + '</td><td>' + Math.floor(n / RULES.levelsPerStep) * RULES.pointsPerStep + '</td></tr>').join('');
+  const c = CLASSES, lv = [25, 50, 75, 100, 125, 150, 200].map(n => '<tr><td role="rowheader">' + n + '</td><td>' + Math.floor(n / RULES.levelsPerStep) * RULES.pointsPerStep + '</td></tr>').join('');
   $('regras').innerHTML = '<h2>Regras de bolso</h2><ul class="pts-nota">'
     + '<li><b>Caçada: o ataque tem degraus.</b> O que importa é em quantos golpes cada monstro cai. Passou do ponto em que ele cai em um golpe a menos, ataque extra não rende XP. Ache esse ponto (a calculadora mostra em "Golpes para matar cada monstro") e ponha o resto em defesa.</li>'
     + '<li><b>O resto, em defesa.</b> Nos testes com as três classes, defesa foi sempre igual ou melhor que vida ou passiva para poupar comida. Cada ponto de defesa tira dano de todo golpe; a vida só acrescenta ' + RULES.hpPerPoint + ' HP e a passiva só ' + String(RULES.passivePerPoint).replace('.', ',') + '% de chance por ponto.</li>'

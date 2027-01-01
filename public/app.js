@@ -140,6 +140,7 @@ function createAgendaRow({ boss, opensAt }) {
 // A agenda segue o filtro dos cards. Não é região anunciada: o leitor de tela não fala a cada minuto.
 function renderAgenda(nowMs) {
   const days = agendaDays(agendaEvents(bosses, nowMs, bossView.hidden), nowMs);
+  const volta = guardarFoco(document.querySelector("#agenda-list")); // a linha que passou sai da lista
   syncChildren(document.querySelector("#agenda-list"), days, (day) => day.key, createAgendaDay, (element, day) => {
     writeText(element.querySelector("h3"), day.title);
     syncChildren(element.querySelector("ol"), day.events, (event) => event.key, createAgendaRow, (row, event) => {
@@ -152,6 +153,7 @@ function renderAgenda(nowMs) {
   empty.hidden = days.length > 0;
   document.querySelector("#agenda-filtered").hidden = !bossView.hidden.length;
   document.querySelector("#agenda-share").hidden = !days.length;
+  volta(() => document.querySelector("#agenda-title"));
 }
 
 // O filtro só esconde o card e a linha da agenda. Destaque, título da aba e alertas continuam com todos os bosses.

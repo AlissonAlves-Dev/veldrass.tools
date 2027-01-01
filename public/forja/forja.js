@@ -64,16 +64,16 @@ function desenharResumo(p) {
 
 function desenharEtapas(p) {
   // Cada faixa tem dois passos: fundir as barras e depois fazer a peça (ou só fundir, ou só fazer, conforme o método).
-  const linha = (passo, qtd, seg, xp) => '<tr><td></td><td>' + passo + '</td><td>' + qtd + '</td><td>' + forjaHoras(seg) + '</td><td>' + fmtN(xp) + '</td></tr>';
+  const linha = (passo, qtd, seg, xp) => '<tr><td></td><td role="rowheader">' + passo + '</td><td>' + qtd + '</td><td>' + forjaHoras(seg) + '</td><td>' + fmtN(xp) + '</td></tr>';
   const linhas = p.etapas.map(e => {
     const m = e.metodo, exemplos = m.ex.slice(0, 2).join(' / ');
-    let h = '<tr class="faixa"><td>' + e.de + ' → ' + e.ate + '</td><td colspan="4">' + forjaRotulo(m) + '</td></tr>';
+    let h = '<tr class="faixa"><td role="rowheader">' + e.de + ' → ' + e.ate + '</td><td colspan="4">' + forjaRotulo(m) + '</td></tr>';
     if (m.tipo === 'barra') return h + linha('Fundir <b>' + nomeItem(m.id.replace('barra:', '') + '_bar') + '</b>', fmtN(e.fabricacoes) + ' barras', e.segPeca, e.xpPeca);
     if (e.nBarras) h += linha('1. Fundir <b>' + nomeItem(e.barraItem) + '</b>', fmtN(e.nBarras) + ' barras', e.segBarras, e.xpBarras);
     h += linha((e.nBarras ? '2. ' : '') + 'Fazer <b>' + exemplos + '</b>', fmtN(e.fabricacoes) + ' peças', e.segPeca, e.xpPeca);
-    return h + '<tr class="total"><td></td><td>Total da faixa</td><td></td><td>' + forjaHoras(e.segundos) + '</td><td>' + fmtN(e.xp) + '</td></tr>';
+    return h + '<tr class="total"><td></td><td role="rowheader">Total da faixa</td><td></td><td>' + forjaHoras(e.segundos) + '</td><td>' + fmtN(e.xp) + '</td></tr>';
   }).join('');
-  $('etapas').innerHTML = '<h2>Roteiro</h2><p class="hint">O que fazer em cada faixa de níveis na estratégia escolhida: primeiro as barras, depois a peça. O tempo e o XP de cada passo já consideram a sua eficiência.</p><div class="forja-wrap"><table><tr><th>Níveis</th><th>Passo</th><th>Quantidade</th><th>Tempo</th><th>XP</th></tr>' + linhas + '<tr class="total geral"><td></td><td>Total</td><td></td><td>' + forjaHoras(p.segundos) + '</td><td>' + fmtN(p.xp) + '</td></tr></table></div>';
+  $('etapas').innerHTML = '<h2>Roteiro</h2><p class="hint">O que fazer em cada faixa de níveis na estratégia escolhida: primeiro as barras, depois a peça. O tempo e o XP de cada passo já consideram a sua eficiência.</p><div class="forja-wrap"><table><tr><th>Níveis</th><th>Passo</th><th>Quantidade</th><th>Tempo</th><th>XP</th></tr>' + linhas + '<tr class="total geral"><td></td><td role="rowheader">Total</td><td></td><td>' + forjaHoras(p.segundos) + '</td><td>' + fmtN(p.xp) + '</td></tr></table></div>';
 }
 
 function desenharMateriais(p) {
@@ -81,8 +81,8 @@ function desenharMateriais(p) {
   const ordem = Object.keys(FORJA.itens), itens = Object.entries(p.mats).sort((a, b) => ordem.indexOf(a[0]) - ordem.indexOf(b[0]));
   const linhas = itens.map(([k, q]) => {
     const barra = k.endsWith('_ore') ? k.replace('_ore', '_bar') : '';
-    return '<tr><td>' + nomeItem(k) + '</td><td>' + fmtN(q) + '</td></tr>' +
-      (p.barras[barra] ? '<tr class="barra"><td>↳ ' + nomeItem(barra) + '</td><td>' + fmtN(p.barras[barra]) + '</td></tr>' : '');
+    return '<tr><td role="rowheader">' + nomeItem(k) + '</td><td>' + fmtN(q) + '</td></tr>' +
+      (p.barras[barra] ? '<tr class="barra"><td role="rowheader">↳ ' + nomeItem(barra) + '</td><td>' + fmtN(p.barras[barra]) + '</td></tr>' : '');
   }).join('');
   $('materiais').innerHTML = '<h2>Materiais necessários</h2><p class="hint">Minério, carvão e madeira (ou galho e pedra) para todas as fabricações do roteiro. Embaixo de cada minério está quantas barras ele vira. A madeira e o carvão são só os da peça e da fundição, sem as barras.</p>' +
     '<div class="forja-wrap"><table><tr><th>Material</th><th>Quantidade</th></tr>' + linhas + '</table></div>';
@@ -94,7 +94,7 @@ const METODOS_VISIVEIS = 5;
 function desenharMetodos(usadoId) {
   const livres = forjaDisponiveis(estado.nivel).map(m => ({ m, c: forjaCusto(m, estado.nivel, estado.extra) }));
   const maisRapido = Math.max(...livres.map(x => x.c.xph)), maisPoupa = Math.max(...livres.filter(x => x.c.xpPorMinerio).map(x => x.c.xpPorMinerio));
-  const linhas = livres.sort((a, b) => b.c.xph - a.c.xph).map(({ m, c }, i) => '<tr class="' + (m.id === usadoId ? 'usado ' : '') + (i >= METODOS_VISIVEIS ? 'extra' : '') + '"' + (i >= METODOS_VISIVEIS && !metodosAbertos ? ' hidden' : '') + '><td>' + forjaRotulo(m) +
+  const linhas = livres.sort((a, b) => b.c.xph - a.c.xph).map(({ m, c }, i) => '<tr class="' + (m.id === usadoId ? 'usado ' : '') + (i >= METODOS_VISIVEIS ? 'extra' : '') + '"' + (i >= METODOS_VISIVEIS && !metodosAbertos ? ' hidden' : '') + '><td role="rowheader">' + forjaRotulo(m) +
     (c.xph === maisRapido ? '<span class="tag">mais rápido</span>' : '') + (c.xpPorMinerio === maisPoupa ? '<span class="tag">poupa minério</span>' : '') +
     '<small>nível ' + m.nivel + (m.ex.length ? ' · ' + m.ex.slice(0, 2).join(' / ') : '') + '</small></td><td>' + fmtN(c.xph) + '</td><td>' + (c.xpPorMinerio ? nf1.format(c.xpPorMinerio) : '—') +
     '</td><td>' + (c.minerios || '—') + '</td><td>' + fmtN(c.s) + ' s</td><td>' + fmtN(c.venda) + '</td><td>' + fmtN(c.gasto) + '</td></tr>').join('');
@@ -128,7 +128,7 @@ function desenharDicas() {
 function desenharNiveis() {
   let linhas = '';
   for (let L = 1; L <= FORJA_NIVEL_MAX; L++) {
-    linhas += '<tr id="nv' + L + '"><td>' + L + '</td><td>' + fmtN(forjaLimite(L)) + '</td><td>' + fmtN(forjaAcumulado(L)) + '</td><td>' + forjaLibera(L).join(', ') + '</td></tr>';
+    linhas += '<tr id="nv' + L + '"><td role="rowheader">' + L + '</td><td>' + fmtN(forjaLimite(L)) + '</td><td>' + fmtN(forjaAcumulado(L)) + '</td><td>' + forjaLibera(L).join(', ') + '</td></tr>';
   }
   $('niveis').innerHTML = '<h2>XP de cada nível</h2><p class="hint">"XP para subir" é o que falta para ir do nível da linha ao seguinte. "Acumulado" é o total desde o nível 1 até chegar ao nível da linha.</p>' +
     '<div class="scroll"><table><thead><tr><th>Nível</th><th>XP para subir</th><th>Acumulado</th><th>Libera</th></tr></thead><tbody>' + linhas + '</tbody></table></div>';

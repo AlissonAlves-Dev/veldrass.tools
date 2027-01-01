@@ -227,7 +227,13 @@ function setupAlerts() {
     await askPermission();
     deliverAlerts([{ id: "teste", text: "Este é um teste de alerta do Boss Watch." }]);
   });
-  document.querySelector("#alert-dismiss").addEventListener("click", () => { pendingAlerts = []; renderAlertBanner(); });
+  // O aviso some com o botão dentro: o foco vai para o bloco dos alertas, logo abaixo.
+  document.querySelector("#alert-dismiss").addEventListener("click", () => {
+    const volta = guardarFoco(document.querySelector("#alert-banner"));
+    pendingAlerts = [];
+    renderAlertBanner();
+    volta(() => document.querySelector("#alert-switches").closest("details").querySelector("summary"));
+  });
   // Depois de recarregar, o primeiro clique em qualquer lugar libera o som.
   document.addEventListener("pointerdown", () => { if (alertPrefs.on && alertPrefs.sound) unlockAudio(); });
   renderAlertStatus();

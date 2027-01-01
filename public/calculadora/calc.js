@@ -12,6 +12,7 @@ function advBox(parent,title){
 function renderPetBonuses(){
   const box=document.getElementById('petbonus'); if(!box) return;
   const p=PETS[S.petRarity]||PETS.none, eff=petEffLevel(), vals=petBonusValues(S.petRarity,eff,S.petKeys), full=S.petKeys.length>=p.bonusCount;
+  const volta=guardarFoco(box);
   box.innerHTML='';
   const info=document.createElement('p'); info.className='hint';
   info.textContent=p.bonusCount?('Nível efetivo '+eff+'. Marque os '+p.bonusCount+' bônus que o seu pet '+p.nome.toLowerCase()+' tem ('+S.petKeys.length+'/'+p.bonusCount+').'):'Sem pet: não há bônus.';
@@ -21,10 +22,11 @@ function renderPetBonuses(){
     const row=document.createElement('label'); row.className='row pet-check';
     const val=on?'+'+fmt(vals[k]||0,2)+b.unit:'';
     row.innerHTML='<span>'+b.nome+'</span><span class="pet-val">'+val+'</span>';
-    const c=document.createElement('input'); c.type='checkbox'; c.checked=on; c.disabled=!p.bonusCount||(!on&&full);
+    const c=document.createElement('input'); c.id='pb-'+k; c.type='checkbox'; c.checked=on; c.disabled=!p.bonusCount||(!on&&full);
     c.onchange=()=>{ S.petKeys=c.checked?[...S.petKeys,k]:S.petKeys.filter(x=>x!==k); applyPet(); renderPetBonuses(); schedule(); };
     row.appendChild(c); box.appendChild(row);
   });
+  volta();
 }
 function petChanged(){ S.petStars=Number(S.petStars)||0; applyPet(); renderPetBonuses(); }
 function numRow(parent,label,key,step=1,min=0,suffix='',onChange=null){
@@ -66,7 +68,7 @@ function buildChar(){
   const r=document.createElement('div'); r.className='row'; r.style.gridTemplateColumns='1fr 1fr'; r.innerHTML='<label for="c-cls">Classe</label>';
   const sel=document.createElement('select'); sel.id='c-cls';
   sel.innerHTML=Object.entries(CLASSES).map(([k,v])=>'<option value="'+k+'">'+v.nome+'</option>').join(''); sel.value=S.cls;
-  sel.onchange=()=>{ S.cls=sel.value; buildChar(); buildScenarios(); render(); };
+  sel.onchange=()=>{ const volta=guardarFoco(el); S.cls=sel.value; buildChar(); buildScenarios(); render(); volta(); };
   r.appendChild(sel); el.appendChild(r);
     const h=document.createElement('p'); h.className='hint'; h.style.margin='12px 0 14px'; h.textContent='Preencha os valores do personagem sem o pet: o pet é marcado em "Seu pet" e a calculadora soma sozinha. O painel de Status do jogo já inclui o pet. Nos campos com ▸, clique no nome para somar equipamento por equipamento.'; el.appendChild(h);
   const c=CLS();
@@ -94,7 +96,7 @@ function renderPanelCheck(d){
   const rows=[['Vida',fmt(d.maxHp)],['Ataque',fmt(d.D)],['Defesa',fmt(d.effDef)],['Velocidade de ataque',pc(S.atkSpeed+S.petSpeed)],
     ['Dano crítico',pc(S.critMult+S.petCritDmg)],['Chance crítica',pc(S.critChance+S.petCrit)],['Passiva',pc(d.passivePct)]];
   el.innerHTML='<div class="ccard"><div class="chead"><b>Seu painel deve mostrar</b></div><table class="fixed">'
-    +rows.map(([n,v])=>'<tr><td>'+n+'</td><td>'+v+'</td></tr>').join('')
+    +rows.map(([n,v])=>'<tr><td role="rowheader">'+n+'</td><td>'+v+'</td></tr>').join('')
     +'</table><div class="sub">Compare com Estatísticas → Poder, no jogo, usando os pontos do conjunto ativo. Se algum número não bater, revise o campo.</div></div>';
 }
 function renderClassCard(a){
@@ -102,12 +104,12 @@ function renderClassCard(a){
   const pct=x=>fmt(x,1)+'%', L='<span class="lock" title="Valor fixo do jogo (não editável)">🔒</span>';
   el.innerHTML='<div class="ccard"><div class="chead"><b>'+c.nome+'</b>'+(SHOW_ELITE?'<span class="tag">'+L+'elite: '+c.elite+'</span>':'')+'<span class="tag">'+L+'arma: '+c.arma+'</span></div>'
    +'<table class="fixed"><tr><th>Modificador</th><th>Valor</th></tr>'
-   +'<tr><td>'+L+'Eficiência de ataque</td><td>× '+fmt(c.eff,2)+'</td></tr>'
-   +'<tr><td>'+L+'Dano recebido</td><td>× '+fmt(c.taken,2)+'</td></tr>'
-   +'<tr><td>'+L+'HP base</td><td>'+c.hpBase+' + '+c.hpLvl+' por nível → '+fmt(a.hpBase)+' no nível '+S.level+'</td></tr>'
-   +'<tr><td>'+L+'Skill de arma</td><td>'+c.skill+' (XP de skill × '+fmt(c.skillMod,2)+')</td></tr>'
-   +'<tr><td>'+L+'Pontos de atributo</td><td>'+earned()+' ('+RULES.pointsPerStep+' a cada '+RULES.levelsPerStep+' níveis)</td></tr>'
-   +'<tr><td>'+L+'Passiva: '+c.passiva.nome+' (base)</td><td>'+pct(c.passiva.chance)+'</td></tr>'
+   +'<tr><td role="rowheader">'+L+'Eficiência de ataque</td><td>× '+fmt(c.eff,2)+'</td></tr>'
+   +'<tr><td role="rowheader">'+L+'Dano recebido</td><td>× '+fmt(c.taken,2)+'</td></tr>'
+   +'<tr><td role="rowheader">'+L+'HP base</td><td>'+c.hpBase+' + '+c.hpLvl+' por nível → '+fmt(a.hpBase)+' no nível '+S.level+'</td></tr>'
+   +'<tr><td role="rowheader">'+L+'Skill de arma</td><td>'+c.skill+' (XP de skill × '+fmt(c.skillMod,2)+')</td></tr>'
+   +'<tr><td role="rowheader">'+L+'Pontos de atributo</td><td>'+earned()+' ('+RULES.pointsPerStep+' a cada '+RULES.levelsPerStep+' níveis)</td></tr>'
+   +'<tr><td role="rowheader">'+L+'Passiva: '+c.passiva.nome+' (base)</td><td>'+pct(c.passiva.chance)+'</td></tr>'
    +'</table><div class="sub">'+c.passiva.desc+'</div></div>';
 }
 function buildHunt(){
@@ -115,7 +117,7 @@ function buildHunt(){
   const r=document.createElement('div'); r.className='row'; r.innerHTML='<label for="c-hunt">Caçada</label>';
   const sel=document.createElement('select'); sel.id='c-hunt'; sel.style.width='100%';
   Object.keys(DATA.hunts).forEach(k=>{const o=document.createElement('option');o.value=k;o.textContent=HUNTNAMES[k]||DATA.hunts[k].name;sel.appendChild(o)});
-  sel.value=S.hunt; sel.onchange=()=>{S.hunt=sel.value; resetMarks(); S.boostMon=''; fixTarget(); buildHunt(); buildScenarios(); schedule();};
+  sel.value=S.hunt; sel.onchange=()=>{ const volta=guardarFoco(el); S.hunt=sel.value; resetMarks(); S.boostMon=''; fixTarget(); buildHunt(); buildScenarios(); schedule(); volta(); };
   r.style.gridTemplateColumns='1fr 1fr'; r.appendChild(sel); el.appendChild(r);
   numRow(el,'Eficiência de Caça % (skill)','huntEff',0.1);
   // item alvo
@@ -144,14 +146,14 @@ const escHtml=t=>t.replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const scHtml=id=>escHtml(scName(id));
 function buildScenario(id){
   const sc=S[id], el=document.getElementById('sc'+id); const on=S.active===id; el.classList.toggle('sc-on',on);
-  el.innerHTML=`<div class="sc-head"><div class="sc-title"><h2><span>3.</span></h2><small class="sc-state">${on?'Ativo':'Inativo'}</small></div></div>`;
+  el.innerHTML=`<div class="sc-head"><div class="sc-title"><h2><span>3.</span></h2><small class="sc-state" id="scstate-${id}">${on?'Ativo':'Inativo'}</small></div></div>`;
   const nameIn=document.createElement('input'); nameIn.type='text'; nameIn.className='sc-name'; nameIn.maxLength=SC_NAME_MAX; nameIn.value=sc.name||''; nameIn.placeholder='Build '+id;
   // Os dois cartões têm campos com os mesmos nomes: o grupo diz ao leitor de tela de qual conjunto é cada um.
   const grid=document.createElement('div'); grid.id='pts'+id; grid.setAttribute('role','group');
   const nomearGrupo=()=>grid.setAttribute('aria-label','Pontos de '+scName(id)); nomearGrupo();
-  nameIn.setAttribute('aria-label','Nome do conjunto de pontos '+id); nameIn.oninput=()=>{ sc.name=nameIn.value; nomearGrupo(); schedule(); }; el.querySelector('h2').appendChild(nameIn);
+  nameIn.setAttribute('aria-label','Nome do conjunto de pontos '+id); nameIn.oninput=()=>{ sc.name=nameIn.value; nomearGrupo(); schedule(); }; el.querySelector('h2').appendChild(nameIn); el.querySelector('h2').setAttribute('aria-describedby','scstate-'+id);
   if(S.active!==id){ const b=document.createElement('button'); b.type='button'; b.className='button button-muted sc-activate'; b.textContent='Ativar';
-    b.onclick=()=>{ S.active=id; buildScenarios(); render(); }; el.querySelector('.sc-head').appendChild(b); }
+    b.onclick=()=>{ const volta=guardarFoco(el); S.active=id; buildScenarios(); render(); volta(()=>el.querySelector('h2')); }; el.querySelector('.sc-head').appendChild(b); }
   [['Ataque','atk'],['Defesa','def'],['Vida','hp'],['Passiva ('+CLS().passiva.nome+')','pas']].forEach(([l,k])=>{
     const r=document.createElement('div'); r.className='row'; r.innerHTML=`<label for="pt${id}-${k}">${l}</label>`;
     const i=document.createElement('input'); i.id='pt'+id+'-'+k; i.type='number'; i.min=0; i.value=sc[k]; i.oninput=()=>{sc[k]=Math.max(0,parseInt(i.value)||0); updatePts(id); schedule()}; r.appendChild(i); grid.appendChild(r);
@@ -170,7 +172,7 @@ function buildMarks(){
   const HEAD={dmg:'Dano',xp:'XP',cc:'Crít.',cd:'D.crít.',ds:'Defesa',sp:'Vel. atq.'};
   t.innerHTML='<tr><th>Monstro</th>'+MARK_TYPES.map(ty=>`<th>${HEAD[ty]}<small class="th-sub">+${MARK[ty].slice(1).join(' / ').replaceAll('.',',')}%</small></th>`).join('')+'<th>Etapa</th></tr>';
   monsKeys().forEach(m=>{
-    const tr=document.createElement('tr'); tr.innerHTML=`<td class="mark-name">${nm(m)}</td>`;
+    const tr=document.createElement('tr'); tr.innerHTML=`<td class="mark-name" role="rowheader">${nm(m)}</td>`;
     MARK_TYPES.forEach(ty=>{
       const td=document.createElement('td'); td.dataset.label=HEAD[ty]+' (+'+MARK[ty].slice(1).join('/').replaceAll('.',',')+'%)'; const s=document.createElement('select');
       s.innerHTML=MARK[ty].map((v,i)=>`<option value="${i}">${i===0?'—':'nv'+i}</option>`).join(''); s.value=sc.marks[m][ty]; s.setAttribute('aria-label',nm(m)+': '+labelOf(ty));
@@ -235,7 +237,7 @@ function renderSummary(act,oth,now,test,fNow,fTest,petOn){
   else if(food) why+=' “'+scHtml(oth)+'” gasta '+fmt(Math.abs(food))+' comidas a '+(food>0?'mais':'menos')+' em '+H+' h.';
   // As colunas seguem os cartões (A à esquerda, B à direita); quem muda de lado é o destaque do ativo.
   const sides=(a,b)=>act==='A'?[a,b]:[b,a]; // recebe (ativo, inativo)
-  const line=(label,a,b,d=0)=>'<tr><td>'+label+'</td>'+sides(a,b).map(v=>'<td>'+fmt(v,d)+'</td>').join('')+'</tr>';
+  const line=(label,a,b,d=0)=>'<tr><td role="rowheader">'+label+'</td>'+sides(a,b).map(v=>'<td>'+fmt(v,d)+'</td>').join('')+'</tr>';
   const head=id=>'<th>'+scHtml(id)+'<small class="th-sub">'+(id===act?'ativo':'inativo')+'</small></th>';
   const group=label=>'<tr class="group"><th colspan="3">'+label+'</th></tr>';
   // Barras A x B: XP por hora e comidas da caçada. Ouro e horas por item andam quase junto com o XP: ficam em texto.
@@ -259,7 +261,7 @@ function renderSummary(act,oth,now,test,fNow,fTest,petOn){
     +line('XP',now.xpH*H,test.xpH*H)+line('Ouro (solto + loot NPC)',now.totalGoldH*H,test.totalGoldH*H)+line('Abates',now.killsH*H,test.killsH*H)
     +line('Comidas do jogador ('+FOODS[S.huntFood].name+')',Math.ceil(fNow.player*H),Math.ceil(fTest.player*H))
     +(petOn?line('Comidas do pet (até ele morrer)',Math.ceil(fNow.pet),Math.ceil(fTest.pet)):'')
-    +'<tr><td>Comidas necessárias (estoque: '+fmt(S.stock)+')</td>'+sides(need(fNow),need(fTest)).join('')+'</tr>'
+    +'<tr><td role="rowheader">Comidas necessárias (estoque: '+fmt(S.stock)+')</td>'+sides(need(fNow),need(fTest)).join('')+'</tr>'
     +line('Horas que o estoque dura (máx. '+H+')',lasts(fNow),lasts(fTest),1)+'</table>';
   [[act,fNow],[oth,fTest]].forEach(([id,f])=>{
     if(f.deaths>0) h+='<div class="warn">Com “'+scHtml(id)+'” o personagem morre. Use uma comida que cure mais, ou aumente defesa ou vida.</div>';
@@ -362,7 +364,7 @@ function render(){
   const fHead=id=>'<th>'+scHtml(id)+'<small class="th-sub">'+(id===act?'ativo':'inativo')+'</small></th>';
   let h='<table class="comidas on-'+act+'"><tr><th>Comida</th><th>Cura</th>'+fHead('A')+fHead('B')+'</tr>';
   Object.entries(FOODS).forEach(([k,fd])=>{ const a=foodsOf('A',k).total8, c=foodsOf('B',k).total8;
-    h+=`<tr${k===S.huntFood?' class="sel"':''}><td>${fd.name}</td><td>${fd.heal}</td><td>${fmt(Math.ceil(a))}</td><td>${fmt(Math.ceil(c))}</td></tr>`; });
+    h+=`<tr${k===S.huntFood?' class="sel"':''}><td role="rowheader">${fd.name}</td><td>${fd.heal}</td><td>${fmt(Math.ceil(a))}</td><td>${fmt(Math.ceil(c))}</td></tr>`; });
   h+='</table>';
   document.querySelector('#results').innerHTML=h;
   renderSummary(act,oth,M[act],M[oth],act==='A'?fA:fB,act==='A'?fB:fA,petOn);
@@ -381,7 +383,7 @@ function render(){
       let gap='—'; if(n>1){ const need=hp/(n-1); const base=(need/(1+dm/100))/(dv.skillMult*CLS().eff*(1+S.dmgPct/100))-(S.weapon+S.petAtk+sc.atk); gap=base<=0?'0':'+'+Math.ceil(base)+' pts de ataque'; if(n-1<1) gap='—'; }
       return [`<td>${n} <span class="tag">${fmt(d)}/golpe</span></td>`,`<td>${gap}</td>`]; };
     const a=cell(S.A,A.dv), b=cell(S.B,B.dv);
-    g+=`<tr><td>${nm(m)}</td><td>${fmt(hp)}</td><td>${fmt(w,0)}%</td>${a[0]}${a[1]}${b[0]}${b[1]}</tr>`;
+    g+=`<tr><td role="rowheader">${nm(m)}</td><td>${fmt(hp)}</td><td>${fmt(w,0)}%</td>${a[0]}${a[1]}${b[0]}${b[1]}</tr>`;
   });
   g+='</table><p class="hint">A conta não inclui golpes críticos nem o splash, e já considera a marca de dano de cada monstro.</p>';
   document.querySelector('#hits').innerHTML=g; renderBoss(); saveState();
@@ -462,7 +464,7 @@ function wireButtons(){
 }
 function renderRules(){
   const el=document.getElementById('rulesbox'); if(!el) return;
-  const mk=(t,v)=>'<tr><td>'+t+'</td><td>'+v+'</td></tr>';
+  const mk=(t,v)=>'<tr><td role="rowheader">'+t+'</td><td>'+v+'</td></tr>';
   const data=document.querySelector('.footer-note time')?.textContent; // a data que o npm run paginas gravou no rodapé
   const cls=Object.values(CLASSES).map(c=>mk(c.nome+' — eficiência / dano recebido / HP / passiva','× '+fmt(c.eff,2)+' / × '+fmt(c.taken,2)+' / '+c.hpBase+' + '+c.hpLvl+' por nível / '+c.passiva.nome+' '+c.passiva.chance+'%')).join('');
   el.innerHTML='<details><summary>🔒 Regras fixas do jogo usadas nos cálculos (somente leitura)</summary><table class="rules">'
@@ -500,11 +502,11 @@ function buildLinkBanner(){
       viewingLink=false; saveState(); openOwn(); }));
 }
 function buildSaves(){
-  const el=document.getElementById('savesbox'); if(!el) return; const open=!!el.querySelector('details[open]'); el.innerHTML='';
+  const el=document.getElementById('savesbox'); if(!el) return; const open=!!el.querySelector('details[open]'), volta=guardarFoco(el); el.innerHTML='';
   const box=advBox(el,'Meus builds salvos'), wrap=box.parentElement; wrap.classList.add('adv-section'); wrap.open=open;
   const form=document.createElement('form'); form.className='save-form';
-  const name=document.createElement('input'); name.maxLength=60; name.placeholder='Nome do build (ex.: Mago da Fortaleza)'; name.setAttribute('aria-label','Nome do build');
-  const ok=button('Salvar valores atuais','button-primary',null); ok.type='submit'; form.append(name,ok);
+  const name=document.createElement('input'); name.id='save-name'; name.maxLength=60; name.placeholder='Nome do build (ex.: Mago da Fortaleza)'; name.setAttribute('aria-label','Nome do build');
+  const ok=button('Salvar valores atuais','button-primary',null); ok.id='save-ok'; ok.type='submit'; form.append(name,ok);
   form.onsubmit=ev=>{ ev.preventDefault(); const n=name.value.trim()||'Build de '+new Date().toLocaleString('pt-BR');
     if(readSaves().some(x=>x.name===n)&&!confirm('Já existe "'+n+'". Substituir?')) return;
     if(addSave(n,snapshot())) buildSaves(); };
@@ -519,6 +521,7 @@ function buildSaves(){
     box.appendChild(r);
   });
   box.insertAdjacentHTML('beforeend','<p class="hint">Os builds ficam só neste navegador. Para levar tudo a outro aparelho, faça um <a href="/#backup">backup na página inicial</a>.</p>');
+  volta(()=>wrap.querySelector('summary'));
 }
 
 // ---------- comida para world boss ----------
@@ -541,7 +544,7 @@ function renderBoss(){
   const r=Object.fromEntries(ids.map(id=>[id,bossFoodNeeded(S.bossKey,id,S.bossN,S.huntFood)]));
   const head=id=>'<th>'+scHtml(id)+'<small class="th-sub">'+(id===act?'ativo':'inativo')+'</small></th>';
   let h='<h3>Quantidade para os '+BOSS_BATTLE_SEC/60+' min de luta</h3><table class="comidas on-'+act+'"><tr><th>Comida</th><th>Cura</th>'+ids.map(head).join('')+'</tr>';
-  Object.values(FOODS).forEach(f=>{ h+='<tr><td>'+f.name+'</td><td>'+f.heal+'</td>'+ids.map(id=>'<td>'+fmt(Math.ceil(r[id].total/f.heal))+'</td>').join('')+'</tr>'; });
+  Object.values(FOODS).forEach(f=>{ h+='<tr><td role="rowheader">'+f.name+'</td><td>'+f.heal+'</td>'+ids.map(id=>'<td>'+fmt(Math.ceil(r[id].total/f.heal))+'</td>').join('')+'</tr>'; });
   h+='</table>';
   ids.forEach(id=>{ if(r[id].maxHit>=r[id].maxHp) h+='<div class="warn">'+scHtml(id)+': um único golpe pode tirar toda a vida. Comida não adianta, aumente defesa ou vida.</div>'; });
   h+='<p class="hint">Estimativa, usando só a comida da linha. Golpes de alvo único acertam você em 1 de '+fmt(Math.max(1,Math.floor(S.bossN)||1))+' (participantes); golpes em área acertam todos. Não inclui comida do pet, resistência a veneno/fogo nem regeneração.</p>';

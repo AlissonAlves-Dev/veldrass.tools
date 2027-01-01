@@ -26,7 +26,7 @@ function buildPet(i){
   // Os dois pets têm campos com os mesmos nomes: o grupo diz ao leitor de tela de qual é cada um.
   el.setAttribute('role','group'); el.setAttribute('aria-label','Pet '+(i+1));
   row(el,'Raridade',select('rarity'+i,[['','Escolha…'],...RARITIES.map(k=>[k,PETS[k].nome])],pet.rarity,v=>{
-    pets[i]=cleanPet({...pet,rarity:v}); buildPet(i); schedule(); document.getElementById('rarity'+i).focus(); }));
+    pets[i]=cleanPet({...pet,rarity:v}); buildPet(i); schedule(); document.getElementById('rarity'+i).focus({preventScroll:true}); }));
   if(!pet.rarity){ el.insertAdjacentHTML('beforeend','<p class="hint">Escolha a raridade para ver os status.</p>'); return; }
   const level=document.createElement('input'); level.type='number'; level.id='level'+i; level.min=1; level.value=pet.level;
   level.oninput=()=>{ pet.level=Math.floor(num(level.value,1000)??0); paint(); schedule(); };
@@ -45,7 +45,7 @@ function buildPet(i){
   reset.onclick=()=>{ pet.keys=[]; checks.forEach(x=>{ x.c.checked=false; }); paint(); schedule(); };
   el.appendChild(reset);
   function paint(){
-    reset.disabled=!pet.keys.length;
+    reset.setAttribute('aria-disabled',!pet.keys.length); // com disabled, quem usa o teclado perderia o foco
     const p=PETS[pet.rarity], eff=pet.level+pet.stars*10, vals=petBonusValues(pet.rarity,eff,pet.keys), full=pet.keys.length>=p.bonusCount;
     info.textContent='Nível efetivo '+eff+' · vida '+fmt(p.baseHp+eff*p.hpPerLevel)+'. Marque os '+p.bonusCount+' status do pet ('+pet.keys.length+'/'+p.bonusCount+').';
     checks.forEach(x=>{ const on=pet.keys.includes(x.k); x.val.textContent=on?'+'+fmt(vals[x.k]||0,2)+x.b.unit:''; x.c.disabled=!on&&full; });
@@ -65,7 +65,7 @@ function buildSetup(){
 }
 
 const verdict=(title,win,why)=>'<div class="verdict"><span>'+title+'</span><b>'+(win?'Pet '+win:'Empate')+'</b><small>'+why+'</small></div>';
-const line=(label,a,b,d=0,suffix='')=>'<tr><td>'+label+'</td><td>'+fmt(a,d)+suffix+'</td><td>'+fmt(b,d)+suffix+'</td></tr>';
+const line=(label,a,b,d=0,suffix='')=>'<tr><td role="rowheader">'+label+'</td><td>'+fmt(a,d)+suffix+'</td><td>'+fmt(b,d)+suffix+'</td></tr>';
 const head='<table><tr><th></th><th>Pet 1</th><th>Pet 2</th></tr>';
 
 let goal='pve'; const wanted=['',''], rankCache=new Map();
@@ -84,7 +84,7 @@ function renderUpgrade(){
   el.hidden=pets.some(p=>!p.rarity||p.keys.length<PETS[p.rarity].bonusCount);
   if(el.hidden) return;
   el.innerHTML='<h2>Upgrade e fusão</h2>';
-  row(el,'Foco do pet',select('goal',[['pve','PvE (caçada)'],['pvp','PvP (arena)']],goal,v=>{ goal=v; wanted.fill(''); renderUpgrade(); document.getElementById('goal').focus(); }));
+  row(el,'Foco do pet',select('goal',[['pve','PvE (caçada)'],['pvp','PvP (arena)']],goal,v=>{ goal=v; wanted.fill(''); renderUpgrade(); document.getElementById('goal').focus({preventScroll:true}); }));
   const grid=document.createElement('div'); grid.className='verdicts'; el.appendChild(grid);
   pets.forEach((pet,i)=>{
     const other=pets[1-i], next=NEXT_RARITY[pet.rarity], rank=ranking(), adv=fusionAdvice(pet,rank);
@@ -96,7 +96,7 @@ function renderUpgrade(){
     box.innerHTML=h;
     if(!next){ box.insertAdjacentHTML('beforeend','<p>Lendário é a raridade máxima: não há fusão.</p>'); return; }
     if(!adv.missing.includes(wanted[i])) wanted[i]=adv.missing[0];
-    row(box,'Status para migrar',select('wanted'+i,adv.missing.map((k,n)=>[k,statName(k)+(n?'':' (recomendado)')]),wanted[i],v=>{ wanted[i]=v; renderUpgrade(); document.getElementById('wanted'+i).focus(); }));
+    row(box,'Status para migrar',select('wanted'+i,adv.missing.map((k,n)=>[k,statName(k)+(n?'':' (recomendado)')]),wanted[i],v=>{ wanted[i]=v; renderUpgrade(); document.getElementById('wanted'+i).focus({preventScroll:true}); }));
     const keep=rank.map(r=>r.k).filter(k=>pet.keys.includes(k)).slice(0,pet.keys.length-1);
     h='<p>Para garantir, o segundo pet deve ser da mesma espécie, '+PETS[pet.rarity].nome+', 5★, com <b>'+statName(wanted[i])+'</b> e os outros status iguais aos deste (por exemplo: '+list(keep)+'). Assim a chance é de 100%.</p>';
     const chance=inheritChance(pet.keys,other.keys,wanted[i]);
@@ -128,7 +128,9 @@ function render(){
     +line('Vida do pet',a.petHp,b.petHp)+line('Defesa do próprio pet',a.petDef,b.petDef)+'</table></details>';
   [a,b].forEach((r,i)=>{ if(r.petLifeH<RULES.maxHuntHours) h+='<div class="warn">O Pet '+(i+1)+' morre em ~'+fmt(r.petLifeH*60)+' min desta caçada. Morto, ele perde os bônus, e o XP/h acima considera o pet vivo.</div>'; });
   h+='<p class="hint">PvE: não inclui masmorra, world boss nem a caçada solo do pet.</p>';
+  const volta=guardarFoco(el);
   el.innerHTML=h;
+  volta(()=>el.querySelector('summary'));
   setTimeout(renderUpgrade,30); // o ranking dos status é mais lento: mostra o vencedor antes
 }
 let timer=null; function schedule(){ clearTimeout(timer); timer=setTimeout(render,120); }
