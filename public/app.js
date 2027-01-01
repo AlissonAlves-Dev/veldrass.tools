@@ -1,7 +1,7 @@
 "use strict";
 
-// Os dados vêm de bosses.js; o ciclo e o relógio, de boss-core.js; a ordem e o filtro, de watch/watch-core.js.
-// Os três são carregados antes deste arquivo.
+// Os dados vêm de bosses.js; o ciclo e o relógio, de boss-core.js; a ordem e o filtro, de watch/watch-core.js;
+// as contas da agenda, de watch/agenda-core.js. Todos são carregados antes deste arquivo.
 
 const dateFormatter = new Intl.DateTimeFormat("pt-BR", {
   timeZone: "America/Sao_Paulo",
@@ -94,13 +94,67 @@ function updateFilterNotice() {
   document.querySelector("#filter-notice").classList.toggle("on", Boolean(shownNotice));
 }
 
-// O filtro só esconde o card. Destaque, título da aba e alertas continuam com todos os bosses.
+// Deixa os filhos iguais à lista, mexendo só no que entrou ou saiu. A lista e os filhos estão na mesma ordem.
+function syncChildren(parent, items, keyOf, create, update) {
+  const keys = items.map(keyOf);
+  [...parent.children].forEach((child) => { if (!keys.includes(child.dataset.key)) child.remove(); });
+  items.forEach((item, index) => {
+    let child = parent.children[index];
+    if (child?.dataset.key !== keys[index]) {
+      child = create(item);
+      child.dataset.key = keys[index];
+      parent.insertBefore(child, parent.children[index] ?? null);
+    }
+    update(child, item);
+  });
+}
+
+// Só troca o texto que mudou: a agenda fica parada entre um minuto e outro.
+function writeText(element, text) {
+  if (element.textContent !== text) element.textContent = text;
+}
+
+function createAgendaDay() {
+  const day = document.createElement("div");
+  day.className = "agenda-day";
+  day.innerHTML = "<h3></h3><ol></ol>";
+  return day;
+}
+
+function createAgendaRow({ boss, opensAt }) {
+  const row = document.createElement("li");
+  row.className = "agenda-row";
+  row.innerHTML = `
+    <time datetime="${new Date(opensAt).toISOString()}">${shortTimeFormatter.format(new Date(opensAt))}</time>
+    <span class="agenda-boss"><strong>${boss.name.split(/[ ,]/)[0]}</strong><small>Nível ${boss.level}, ${boss.location}</small></span>
+    <span class="agenda-left"></span>`;
+  return row;
+}
+
+// A agenda segue o filtro dos cards. Não é região anunciada: o leitor de tela não fala a cada minuto.
+function renderAgenda(nowMs) {
+  const days = agendaDays(agendaEvents(bosses, nowMs, bossView.hidden), nowMs);
+  syncChildren(document.querySelector("#agenda-list"), days, (day) => day.key, createAgendaDay, (element, day) => {
+    writeText(element.querySelector("h3"), day.title);
+    syncChildren(element.querySelector("ol"), day.events, (event) => event.key, createAgendaRow, (row, event) => {
+      row.classList.toggle("open", event.opensAt <= nowMs);
+      writeText(row.querySelector(".agenda-left"), agendaWhen(event.opensAt, nowMs));
+    });
+  });
+  const empty = document.querySelector("#agenda-empty");
+  writeText(empty, "Nenhum boss nos níveis marcados.");
+  empty.hidden = days.length > 0;
+  document.querySelector("#agenda-filtered").hidden = !bossView.hidden.length;
+}
+
+// O filtro só esconde o card e a linha da agenda. Destaque, título da aba e alertas continuam com todos os bosses.
 function applyFilter() {
   bosses.forEach((boss) => {
     document.querySelector(`#boss-${boss.id}`).hidden = bossView.hidden.includes(boss.level);
     document.querySelector(`#level-${boss.level}`).checked = !bossView.hidden.includes(boss.level);
   });
   updateFilterNotice();
+  render(); // a agenda muda junto, sem esperar o próximo segundo
 }
 
 function saveBossView() {
@@ -272,6 +326,7 @@ function render() {
     updateCard(boss, state);
   });
   arrangeCards(states);
+  renderAgenda(nowMs);
 
   updateHero(states);
   checkAlerts(states, nowMs);

@@ -80,6 +80,7 @@
           </svg>
           <span>Instalar app</span>
           </button>
+          <a class="agenda-link" href="#agenda">Ver as próximas 24 horas</a>
         </div>
       </section>
 
@@ -144,6 +145,13 @@
         <div id="boss-grid" class="boss-grid"></div>
       </section>
 
+      <section id="agenda" class="agenda" aria-labelledby="agenda-title">
+        <div class="section-heading"><h2 id="agenda-title">Próximas 24 horas</h2></div>
+        <p class="agenda-note">Horário de Brasília em que a entrada abre. Ela fica aberta por 10 minutos.<span id="agenda-filtered" hidden> Só os níveis marcados acima.</span></p>
+        <p id="agenda-empty" class="agenda-empty">Sincronizando horário…</p>
+        <div id="agenda-list" class="agenda-list"></div>
+      </section>
+
       <footer>
         <p class="footer-note">
           Ciclo: 10 min de entrada · 10 min de batalha · 7h50 de espera. Reinícios do servidor podem exigir ajuste.
@@ -159,6 +167,7 @@
     <script src="/bosses.js" defer></script>
     <script src="/boss-core.js" defer></script>
     <script src="/watch/watch-core.js" defer></script>
+    <script src="/watch/agenda-core.js" defer></script>
     <script src="/alerts.js" defer></script>
     <script src="/app.js" defer></script>
     <script src="/registrar-sw.js" defer></script>
