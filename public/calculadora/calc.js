@@ -29,8 +29,8 @@ function renderPetBonuses(){
 function petChanged(){ S.petStars=Number(S.petStars)||0; applyPet(); renderPetBonuses(); }
 function numRow(parent,label,key,step=1,min=0,suffix='',onChange=null){
   const row=document.createElement('div'); row.className='row';
-  row.innerHTML=`<label>${label}</label>`;
-  const i=document.createElement('input'); i.type='number'; i.step=step; i.min=min; i.value=S[key]; i.dataset.key=key;
+  row.innerHTML=`<label for="c-${key}">${label}</label>`;
+  const i=document.createElement('input'); i.id='c-'+key; i.type='number'; i.step=step; i.min=min; i.value=S[key]; i.dataset.key=key;
   i.oninput=()=>{ S[key]=parseFloat(i.value)||0; if(onChange) onChange(); schedule(); };
   row.appendChild(i); parent.appendChild(row);
 }
@@ -44,25 +44,27 @@ const PARTS_BASE={critChance:2};
 const partsSum=key=>PARTS[key].reduce((a,[slot])=>a+(Number((S.parts[key]||{})[slot])||0),PARTS_BASE[key]||0);
 function numRowParts(parent,label,key,step=1,min=0){
   const row=document.createElement('div'); row.className='row';
-  const lab=document.createElement('label'); lab.className='partlabel'; lab.title='Clique para digitar o valor de cada equipamento';
-  const i=document.createElement('input'); i.type='number'; i.step=step; i.min=min; i.value=S[key];
-  const box=document.createElement('div'); box.className='parts';
-  const paint=()=>{ const on=!!S.partsOn[key]; lab.textContent=(on?'▾ ':'▸ ')+label; box.hidden=!on; i.readOnly=on; i.title=on?'Soma dos equipamentos abaixo':''; };
+  // O nome abre os campos por equipamento: é um botão, para o teclado chegar nele. O campo do total leva o mesmo nome.
+  const lab=document.createElement('button'); lab.type='button'; lab.className='partlabel'; lab.title='Clique para digitar o valor de cada equipamento';
+  const i=document.createElement('input'); i.type='number'; i.step=step; i.min=min; i.value=S[key]; i.setAttribute('aria-label',label);
+  const box=document.createElement('div'); box.className='parts'; box.id='parts-'+key; box.setAttribute('role','group'); box.setAttribute('aria-label',label);
+  lab.setAttribute('aria-controls',box.id); lab.setAttribute('aria-label',label); // o ▸ fica na tela e fora do nome
+  const paint=()=>{ const on=!!S.partsOn[key]; lab.textContent=(on?'▾ ':'▸ ')+label; lab.setAttribute('aria-expanded',on); box.hidden=!on; i.readOnly=on; i.title=on?'Soma dos equipamentos abaixo':''; };
   i.oninput=()=>{ S[key]=parseFloat(i.value)||0; schedule(); };
   lab.onclick=()=>{ S.partsOn[key]=!S.partsOn[key]; if(S.partsOn[key]){ S[key]=partsSum(key); i.value=S[key]; } paint(); stripe(parent); schedule(); };
-  if(PARTS_BASE[key]){ const r=document.createElement('div'); r.className='row'; r.innerHTML='<label>Base do personagem (fixa)</label>';
-    const p=document.createElement('input'); p.type='number'; p.value=PARTS_BASE[key]; p.readOnly=true; r.appendChild(p); box.appendChild(r); }
+  if(PARTS_BASE[key]){ const r=document.createElement('div'); r.className='row'; r.innerHTML='<label for="b-'+key+'">Base do personagem (fixa)</label>';
+    const p=document.createElement('input'); p.id='b-'+key; p.type='number'; p.value=PARTS_BASE[key]; p.readOnly=true; r.appendChild(p); box.appendChild(r); }
   PARTS[key].forEach(([slot,name])=>{
-    const r=document.createElement('div'); r.className='row'; r.innerHTML='<label>'+name+'</label>';
-    const p=document.createElement('input'); p.type='number'; p.step=step; p.min=min; p.value=(S.parts[key]||{})[slot]||0;
+    const r=document.createElement('div'); r.className='row'; r.innerHTML='<label for="p-'+key+'-'+slot+'">'+name+'</label>';
+    const p=document.createElement('input'); p.id='p-'+key+'-'+slot; p.type='number'; p.step=step; p.min=min; p.value=(S.parts[key]||{})[slot]||0;
     p.oninput=()=>{ (S.parts[key]=S.parts[key]||{})[slot]=parseFloat(p.value)||0; S[key]=partsSum(key); i.value=S[key]; schedule(); };
     r.appendChild(p); box.appendChild(r); });
   row.appendChild(lab); row.appendChild(i); parent.appendChild(row); parent.appendChild(box); paint();
 }
 function buildChar(){
   const el=document.getElementById('char'); el.innerHTML='<h2>1. Seu personagem</h2>';
-  const r=document.createElement('div'); r.className='row'; r.style.gridTemplateColumns='1fr 1fr'; r.innerHTML='<label>Classe</label>';
-  const sel=document.createElement('select');
+  const r=document.createElement('div'); r.className='row'; r.style.gridTemplateColumns='1fr 1fr'; r.innerHTML='<label for="c-cls">Classe</label>';
+  const sel=document.createElement('select'); sel.id='c-cls';
   sel.innerHTML=Object.entries(CLASSES).map(([k,v])=>'<option value="'+k+'">'+v.nome+'</option>').join(''); sel.value=S.cls;
   sel.onchange=()=>{ S.cls=sel.value; buildChar(); buildScenarios(); render(); };
   r.appendChild(sel); el.appendChild(r);
@@ -110,27 +112,27 @@ function renderClassCard(a){
 }
 function buildHunt(){
   const el=document.getElementById('huntbox'); el.innerHTML='<h2>2. Onde você caça</h2>';
-  const r=document.createElement('div'); r.className='row'; r.innerHTML='<label>Caçada</label>';
-  const sel=document.createElement('select'); sel.style.width='100%';
+  const r=document.createElement('div'); r.className='row'; r.innerHTML='<label for="c-hunt">Caçada</label>';
+  const sel=document.createElement('select'); sel.id='c-hunt'; sel.style.width='100%';
   Object.keys(DATA.hunts).forEach(k=>{const o=document.createElement('option');o.value=k;o.textContent=HUNTNAMES[k]||DATA.hunts[k].name;sel.appendChild(o)});
   sel.value=S.hunt; sel.onchange=()=>{S.hunt=sel.value; resetMarks(); S.boostMon=''; fixTarget(); buildHunt(); buildScenarios(); schedule();};
   r.style.gridTemplateColumns='1fr 1fr'; r.appendChild(sel); el.appendChild(r);
   numRow(el,'Eficiência de Caça % (skill)','huntEff',0.1);
   // item alvo
   const drops=new Set(); monsKeys().forEach(m=>DATA.monsters[m].drops.forEach(d=>drops.add(d.key)));
-  const t=document.createElement('div'); t.className='row'; t.style.gridTemplateColumns='1fr 1fr'; t.innerHTML='<label>Item alvo (ex.: chave)</label>';
-  const ts=document.createElement('select'); ts.innerHTML=[...drops].map(k=>`<option value="${k}">${inm(k)}</option>`).join(''); ts.value=S.target; ts.onchange=()=>{S.target=ts.value;schedule()}; t.appendChild(ts); el.appendChild(t);
+  const t=document.createElement('div'); t.className='row'; t.style.gridTemplateColumns='1fr 1fr'; t.innerHTML='<label for="c-target">Item alvo (ex.: chave)</label>';
+  const ts=document.createElement('select'); ts.id='c-target'; ts.innerHTML=[...drops].map(k=>`<option value="${k}">${inm(k)}</option>`).join(''); ts.value=S.target; ts.onchange=()=>{S.target=ts.value;schedule()}; t.appendChild(ts); el.appendChild(t);
   selRow(el,'Comida que você usa','huntFood',Object.entries(FOODS).map(([k,f])=>[k,f.name+' (cura '+f.heal+')']),()=>{ S.heal=FOODS[S.huntFood].heal; });
   const adv=advBox(el,'Avançado: bônus, boost do dia e estoque');
   [['+ poção de batalha %','potionEff'],['+ amuleto/outros %','amuletEff'],
    ['Bônus global de XP % (poção etc.)','xpGlobal'],['Taxa de loot (1 = normal)','lootRate',0.1]].forEach(a=>numRow(adv,a[0],a[1],a[2]||1));
   // monstro do dia
-  const b=document.createElement('div'); b.className='row'; b.style.gridTemplateColumns='1fr 1fr'; b.innerHTML='<label>Monstro do dia (boost)</label>';
-  const bs=document.createElement('select'); bs.innerHTML='<option value="">— nenhum —</option>'+monsKeys().map(k=>`<option value="${k}">${nm(k)}</option>`).join('');
+  const b=document.createElement('div'); b.className='row'; b.style.gridTemplateColumns='1fr 1fr'; b.innerHTML='<label for="c-boost">Monstro do dia (boost)</label>';
+  const bs=document.createElement('select'); bs.id='c-boost'; bs.innerHTML='<option value="">— nenhum —</option>'+monsKeys().map(k=>`<option value="${k}">${nm(k)}</option>`).join('');
   bs.value=S.boostMon; bs.onchange=()=>{S.boostMon=bs.value;schedule()}; b.appendChild(bs); adv.appendChild(b);
   numRow(adv,'Boost: XP % (5–10)','boostXp'); numRow(adv,'Boost: loot % (10–20)','boostLoot');
   const f=document.createElement('div'); f.className='row'; f.style.gridTemplateColumns='1fr auto';
-  f.innerHTML='<label>Contar fragmentos de fusão no ouro/h (loteria)</label>'; const c=document.createElement('input'); c.type='checkbox'; c.checked=S.fragments; c.style.width='auto'; c.onchange=()=>{S.fragments=c.checked;schedule()}; f.appendChild(c); adv.appendChild(f);
+  f.innerHTML='<label for="c-fragments">Contar fragmentos de fusão no ouro/h (loteria)</label>'; const c=document.createElement('input'); c.id='c-fragments'; c.type='checkbox'; c.checked=S.fragments; c.style.width='auto'; c.onchange=()=>{S.fragments=c.checked;schedule()}; f.appendChild(c); adv.appendChild(f);
   numRow(adv,'Estoque de comida','stock');
   const h=document.createElement('p'); h.className='hint'; h.textContent='A eficiência de Caça encurta a espera entre um encontro e outro.'; el.appendChild(h); stripe(el);
 }
@@ -144,13 +146,15 @@ function buildScenario(id){
   const sc=S[id], el=document.getElementById('sc'+id); const on=S.active===id; el.classList.toggle('sc-on',on);
   el.innerHTML=`<div class="sc-head"><div class="sc-title"><h2><span>3.</span></h2><small class="sc-state">${on?'Ativo':'Inativo'}</small></div></div>`;
   const nameIn=document.createElement('input'); nameIn.type='text'; nameIn.className='sc-name'; nameIn.maxLength=SC_NAME_MAX; nameIn.value=sc.name||''; nameIn.placeholder='Build '+id;
-  nameIn.setAttribute('aria-label','Nome do conjunto de pontos '+id); nameIn.oninput=()=>{ sc.name=nameIn.value; schedule(); }; el.querySelector('h2').appendChild(nameIn);
+  // Os dois cartões têm campos com os mesmos nomes: o grupo diz ao leitor de tela de qual conjunto é cada um.
+  const grid=document.createElement('div'); grid.id='pts'+id; grid.setAttribute('role','group');
+  const nomearGrupo=()=>grid.setAttribute('aria-label','Pontos de '+scName(id)); nomearGrupo();
+  nameIn.setAttribute('aria-label','Nome do conjunto de pontos '+id); nameIn.oninput=()=>{ sc.name=nameIn.value; nomearGrupo(); schedule(); }; el.querySelector('h2').appendChild(nameIn);
   if(S.active!==id){ const b=document.createElement('button'); b.type='button'; b.className='button button-muted sc-activate'; b.textContent='Ativar';
     b.onclick=()=>{ S.active=id; buildScenarios(); render(); }; el.querySelector('.sc-head').appendChild(b); }
-  const grid=document.createElement('div'); grid.id='pts'+id;
   [['Ataque','atk'],['Defesa','def'],['Vida','hp'],['Passiva ('+CLS().passiva.nome+')','pas']].forEach(([l,k])=>{
-    const r=document.createElement('div'); r.className='row'; r.innerHTML=`<label>${l}</label>`;
-    const i=document.createElement('input'); i.type='number'; i.min=0; i.value=sc[k]; i.oninput=()=>{sc[k]=Math.max(0,parseInt(i.value)||0); updatePts(id); schedule()}; r.appendChild(i); grid.appendChild(r);
+    const r=document.createElement('div'); r.className='row'; r.innerHTML=`<label for="pt${id}-${k}">${l}</label>`;
+    const i=document.createElement('input'); i.id='pt'+id+'-'+k; i.type='number'; i.min=0; i.value=sc[k]; i.oninput=()=>{sc[k]=Math.max(0,parseInt(i.value)||0); updatePts(id); schedule()}; r.appendChild(i); grid.appendChild(r);
   });
   el.appendChild(grid);
   const pts=document.createElement('div'); pts.className='pts'; pts.id='ptsinfo'+id; el.appendChild(pts);
@@ -169,11 +173,11 @@ function buildMarks(){
     const tr=document.createElement('tr'); tr.innerHTML=`<td class="mark-name">${nm(m)}</td>`;
     MARK_TYPES.forEach(ty=>{
       const td=document.createElement('td'); td.dataset.label=HEAD[ty]+' (+'+MARK[ty].slice(1).join('/').replaceAll('.',',')+'%)'; const s=document.createElement('select');
-      s.innerHTML=MARK[ty].map((v,i)=>`<option value="${i}">${i===0?'—':'nv'+i}</option>`).join(''); s.value=sc.marks[m][ty];
+      s.innerHTML=MARK[ty].map((v,i)=>`<option value="${i}">${i===0?'—':'nv'+i}</option>`).join(''); s.value=sc.marks[m][ty]; s.setAttribute('aria-label',nm(m)+': '+labelOf(ty));
       s.onchange=()=>{sc.marks[m][ty]=+s.value; updateMarks(); schedule()}; td.appendChild(s); tr.appendChild(td);
     });
     const td=document.createElement('td'); td.dataset.label='Etapa'; const s=document.createElement('select');
-    s.innerHTML=STAGEXP.map((v,i)=>`<option value="${i}">${i}${v?` (+${v}% XP)`:''}</option>`).join(''); s.value=sc.marks[m].stage; s.onchange=()=>{sc.marks[m].stage=+s.value;schedule()}; td.appendChild(s); tr.appendChild(td);
+    s.innerHTML=STAGEXP.map((v,i)=>`<option value="${i}">${i}${v?` (+${v}% XP)`:''}</option>`).join(''); s.value=sc.marks[m].stage; s.setAttribute('aria-label',nm(m)+': Etapa'); s.onchange=()=>{sc.marks[m].stage=+s.value;schedule()}; td.appendChild(s); tr.appendChild(td);
     t.appendChild(tr);
   });
   body.appendChild(t);
@@ -519,8 +523,8 @@ function buildSaves(){
 
 // ---------- comida para world boss ----------
 function selRow(parent,label,key,opts,onChange){
-  const r=document.createElement('div'); r.className='row'; r.style.gridTemplateColumns='1fr 1fr'; r.innerHTML=`<label>${label}</label>`;
-  const sel=document.createElement('select'); sel.innerHTML=opts.map(([v,t])=>`<option value="${v}">${t}</option>`).join(''); sel.value=S[key];
+  const r=document.createElement('div'); r.className='row'; r.style.gridTemplateColumns='1fr 1fr'; r.innerHTML=`<label for="s-${key}">${label}</label>`;
+  const sel=document.createElement('select'); sel.id='s-'+key; sel.innerHTML=opts.map(([v,t])=>`<option value="${v}">${t}</option>`).join(''); sel.value=S[key];
   sel.onchange=()=>{ S[key]=sel.value; if(onChange) onChange(); schedule(); }; r.appendChild(sel); parent.appendChild(r);
 }
 // ---------- comida para World Boss ----------
