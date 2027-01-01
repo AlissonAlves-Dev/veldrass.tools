@@ -31,3 +31,29 @@
 .filter-notice p { margin: 0; font-size: 0.86rem; font-weight: 700; }
 .filter-notice.on { margin-bottom: 16px; padding: 10px 14px; border: 1px solid rgba(214, 170, 85, 0.45); border-radius: 10px; color: var(--gold-soft); background: rgba(214, 170, 85, 0.08); }
 .filter-notice .button { flex: 0 0 auto; }
+
+/* Próximas 24 horas */
+.agenda-link { display: inline-flex; align-items: center; min-height: 44px; color: var(--gold-soft); font-size: 0.9rem; font-weight: 700; text-underline-offset: 3px; }
+.agenda-link:hover { color: var(--ink); }
+.agenda { padding-top: 42px; }
+.agenda .section-heading { margin-bottom: 8px; }
+.agenda-note, .agenda-empty { margin: 0 0 14px; color: var(--muted); font-size: 0.84rem; }
+.agenda-list { padding: 0 20px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); }
+.agenda-list:empty { display: none; }
+.agenda-day h3 { padding: 16px 0 6px; color: var(--gold-soft); font-size: 1rem; }
+.agenda-day ol { margin: 0; padding: 0; list-style: none; }
+.agenda-row { display: grid; grid-template-columns: 4.4rem minmax(0, 1fr) auto; align-items: center; column-gap: 16px; padding: 9px 0; border-top: 1px solid var(--line); }
+.agenda-row time { font-size: 1.3rem; font-weight: 750; font-variant-numeric: tabular-nums; }
+.agenda-boss strong, .agenda-boss small { display: block; line-height: 1.35; }
+.agenda-boss small { color: var(--muted); font-size: 0.8rem; }
+.agenda-left { font-size: 0.86rem; font-variant-numeric: tabular-nums; text-align: right; }
+.agenda-row.open time, .agenda-row.open .agenda-left { color: var(--entry); }
+
+/* Em tela estreita o "em X" vai para baixo do horário, e o nome ganha a largura. */
+@media (max-width: 560px) {
+  .agenda-list { padding: 0 14px; }
+  .agenda-row { grid-template-columns: 4.8rem minmax(0, 1fr); column-gap: 12px; }
+  .agenda-row time { grid-area: 1 / 1; font-size: 1.15rem; }
+  .agenda-left { grid-area: 2 / 1; color: var(--muted); font-size: 0.74rem; text-align: left; }
+  .agenda-boss { grid-area: 1 / 2 / 3 / 3; }
+}

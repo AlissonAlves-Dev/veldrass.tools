@@ -1,4 +1,4 @@
-// Ordem e filtro do Boss Watch: as contas de watch-core.js e a tela de app.js com um documento falso.
+// Ordem, filtro e agenda do Boss Watch: as contas de watch-core.js e a tela de app.js com um documento falso.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -6,7 +6,7 @@ import { runInNewContext } from 'node:vm';
 
 const ler = (nome) => readFileSync(new URL('./public/' + nome, import.meta.url), 'utf8');
 const nucleo = ['bosses.js', 'boss-core.js', 'watch/watch-core.js'].map(ler).join('\n;\n');
-const tela = nucleo + '\n;\n' + ['alerts.js', 'app.js'].map(ler).join('\n;\n');
+const tela = nucleo + '\n;\n' + ['watch/agenda-core.js', 'alerts.js', 'app.js'].map(ler).join('\n;\n');
 const c = runInNewContext(nucleo + ';({ bosses, getBossState, pickFeatured, parseView, orderStates, filterNotice, CYCLE_DURATION });');
 
 const MIN = 60000;
@@ -83,8 +83,9 @@ function documento() {
       },
       get id() { return id; },
       set id(valor) { id = valor; porId.set(valor, el); },
-      // Só os ids interessam: é o que createBossCards põe na grade.
+      // Cria só o que tem id, como os cards da grade; o resto fica guardado em `html`.
       set innerHTML(html) {
+        el.html = html;
         el.children = [];
         for (const [, filho] of html.matchAll(/id="([^"]+)"/g)) { const e = novo(); e.id = filho; el.appendChild(e); }
       },
@@ -99,6 +100,16 @@ function documento() {
         filho.parentElement = el;
         el.children.push(filho);
         return filho;
+      },
+      insertBefore(filho, referencia) {
+        if (!referencia) return el.appendChild(filho);
+        filho.parentElement = el;
+        el.children.splice(el.children.indexOf(referencia), 0, filho);
+        return filho;
+      },
+      remove() {
+        el.parentElement.children.splice(el.parentElement.children.indexOf(el), 1);
+        el.parentElement = null;
       },
       append(...filhos) { filhos.forEach((f) => el.appendChild(f)); },
       contains(outro) { for (; outro; outro = outro.parentElement) if (outro === el) return true; return false; },
@@ -153,6 +164,13 @@ async function abrir({ salvo = {}, hora = HORA } = {}) {
     nivel(numero, ligado) { const caixa = $('level-' + numero); caixa.checked = ligado; caixa.disparar('change'); },
     ligarAlertas(ligado) { const caixa = $('alert-switches').children[0].children[0]; caixa.checked = ligado; caixa.disparar('change'); },
     passar(ms) { mundo.agora += ms; app.render(); },
+    agenda: () => $('agenda-list').children.map((dia) => ({
+      titulo: dia.querySelector('h3').textContent,
+      linhas: dia.querySelector('ol').children.map((li) => ({
+        li,
+        texto: `${/>(\d\d:\d\d)</.exec(li.html)[1]} ${/<strong>([^<]+)/.exec(li.html)[1]}, ${li.querySelector('.agenda-left').textContent}`
+      }))
+    })),
     avisos: () => $('alert-banner').querySelector('ul').children.map((li) => li.textContent)
   };
 }
@@ -228,4 +246,59 @@ test('tela: com tudo escondido, os alertas continuam chegando dos cinco bosses',
   for (let minuto = 0; minuto < 490; minuto++) p.passar(MIN); // um ciclo inteiro: cada boss abre uma vez
   const nomes = p.avisos().map((texto) => texto.split(/[ ,]/)[0]).sort();
   assert.deepEqual(nomes, ['Azrakar', 'Darius', 'Gorak', 'Morvanna', 'Varkhan']);
+});
+
+test('tela: a agenda lista as próximas 24 h por dia, com o quanto falta', async () => {
+  const p = await abrir();
+  const [hoje, amanha] = p.agenda();
+  assert.equal(hoje.titulo, 'Hoje, qui, 31 de dez');
+  assert.equal(amanha.titulo, 'Amanhã, sex, 1 de jan');
+  assert.deepEqual(hoje.linhas.map((l) => l.texto),
+    ['18:10 Morvanna, em 37 min', '19:40 Darius, em 2 h 07', '20:50 Azrakar, em 3 h 17', '21:58 Gorak, em 4 h 25']);
+  assert.equal(amanha.linhas.length, 11);
+  assert.equal(p.$('agenda-empty').hidden, true);
+  assert.equal(p.$('agenda-filtered').hidden, true);
+});
+
+test('tela: a agenda aproveita as linhas e só mexe no que entrou ou saiu', async () => {
+  const p = await abrir();
+  const linhas = () => p.agenda().flatMap((dia) => dia.linhas);
+  const antes = linhas().map((l) => l.li);
+  p.passar(MIN);
+  assert.deepEqual(linhas().map((l) => l.li), antes);
+  assert.equal(linhas()[0].texto, '18:10 Morvanna, em 36 min');
+
+  p.passar(36 * MIN); // 18:10: a entrada abre
+  assert.equal(linhas()[0].texto, '18:10 Morvanna, aberta, fecha em 10 min');
+  assert.equal(linhas()[0].li.classList.nomes.has('open'), true);
+  assert.equal(linhas()[0].li, antes[0]);
+
+  p.passar(10 * MIN); // 18:20: fecha, sai da lista, e as outras continuam as mesmas
+  assert.equal(linhas()[0].li, antes[1]);
+  assert.equal(linhas().includes(antes[0]), false);
+});
+
+test('tela: a agenda segue o filtro, e sem nível marcado diz isso', async () => {
+  const p = await abrir();
+  p.nivel(45, false);
+  const textos = () => p.agenda().flatMap((dia) => dia.linhas.map((l) => l.texto));
+  assert.equal(textos().some((t) => t.includes('Morvanna')), false);
+  assert.equal(textos().length, 12);
+  assert.equal(p.$('agenda-filtered').hidden, false);
+  p.nivel(45, true);
+  assert.equal(textos().length, 15);
+  assert.match(textos()[0], /Morvanna/); // volta para o lugar, na frente
+  NIVEIS.forEach((n) => p.nivel(n, false));
+  assert.deepEqual(p.agenda(), []);
+  assert.equal(p.$('agenda-empty').hidden, false);
+  assert.equal(p.$('agenda-empty').textContent, 'Nenhum boss nos níveis marcados.');
+});
+
+test('tela: à meia-noite o "Amanhã" vira "Hoje"', async () => {
+  const p = await abrir({ hora: Date.parse('2026-12-31T23:59:30-03:00') });
+  assert.deepEqual(p.agenda().map((dia) => dia.titulo), ['Amanhã, sex, 1 de jan']); // nada mais abre hoje
+  const primeiraDeAmanha = p.agenda()[0].linhas[0].li;
+  p.passar(MIN);
+  assert.equal(p.agenda()[0].titulo, 'Hoje, sex, 1 de jan');
+  assert.equal(p.agenda()[0].linhas[0].li, primeiraDeAmanha);
 });

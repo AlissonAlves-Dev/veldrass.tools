@@ -19,6 +19,7 @@
           </svg>
           <span>Instalar app</span>
           </button>
+          <a class="agenda-link" href="#agenda">Ver as próximas 24 horas</a>
         </div>
       </section>
 
@@ -81,4 +82,11 @@
           <button id="filter-show" class="button button-muted" type="button" hidden></button>
         </div>
         <div id="boss-grid" class="boss-grid"></div>
+      </section>
+
+      <section id="agenda" class="agenda" aria-labelledby="agenda-title">
+        <div class="section-heading"><h2 id="agenda-title">Próximas 24 horas</h2></div>
+        <p class="agenda-note">Horário de Brasília em que a entrada abre. Ela fica aberta por 10 minutos.<span id="agenda-filtered" hidden> Só os níveis marcados acima.</span></p>
+        <p id="agenda-empty" class="agenda-empty">Sincronizando horário…</p>
+        <div id="agenda-list" class="agenda-list"></div>
       </section>
