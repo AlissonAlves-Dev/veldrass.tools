@@ -28,6 +28,8 @@ const INICIO = '// <gerado> por ferramentas/gerar-dados.mjs a partir do código 
 const FIM = '// </gerado>';
 const BLOCO = /^\/\/ <gerado>.*\n[\s\S]*?^\/\/ <\/gerado>\n/gm;
 const CABECALHO_FORJA = '// Gerado por ferramentas/gerar-dados.mjs a partir do código do jogo. Não edite à mão; rode `npm run dados`.';
+// A forja é um módulo: a página importa FORJA dele. O vm, que avalia os dados aqui, não aceita a linha de export.
+const EXPORTA_FORJA = 'export { FORJA };\n';
 
 const semCR = (texto) => texto.replace(/\r\n/g, '\n');
 const lerDe = (raiz) => (arquivo) => semCR(readFileSync(join(raiz, arquivo), 'utf8'));
@@ -302,7 +304,7 @@ export function avaliar(ler) {
   return {
     ...avaliarJs(ler(DATA_JS), 'DATA, NAMES, HUNTNAMES, ITEMNAMES'),
     ...avaliarJs('const S = {}, deepFreeze = () => {};\n' + ler(BOSS_JS), 'BOSS_BATTLE_SEC, BOSSES, FOODS'),
-    ...avaliarJs(ler(FORJA_JS), 'FORJA')
+    ...avaliarJs(ler(FORJA_JS).replace(EXPORTA_FORJA, ''), 'FORJA')
   };
 }
 
@@ -333,7 +335,7 @@ export function montar(fontes, raiz = RAIZ) {
       ...tabela('BOSSES', 'BOSS_NAMES', boss.BOSSES),
       ...tabela('FOODS', 'FOOD_NAMES', boss.FOODS)
     ])],
-    [FORJA_JS, `${CABECALHO_FORJA}\nconst FORJA = ${JSON.stringify(FORJA)};\n`]
+    [FORJA_JS, `${CABECALHO_FORJA}\nconst FORJA = ${JSON.stringify(FORJA)};\n${EXPORTA_FORJA}`]
   ]);
 
   // Os nomes dos bosses e das comidas são escritos à mão no boss.js, antes do bloco.

@@ -1,4 +1,8 @@
-// Interface de "Evoluir a forja" (depende de data.js e forja-core.js).
+// Interface de "Evoluir a forja". guardarFoco (foco.js) e anunciarMudanca (anuncio.js) ainda são globais.
+
+import { FORJA } from './data.js';
+import { FORJA_NIVEL_MAX, FORJA_METODOS, forjaLimite, forjaAcumulado, forjaNomeMetal, forjaMetodo, forjaRotulo, forjaCusto, forjaDisponiveis, forjaEscolher, forjaPlano, forjaLibera, forjaHoras } from './forja-core.js';
+
 const FORJA_STORE = 'veldrass-forja-v1';
 const nf = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 0 });
 const nf1 = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 1 });

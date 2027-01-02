@@ -1,4 +1,5 @@
-// Interface da comparação de pets (depende de data.js, calc-core.js, boss.js e pets-core.js).
+// Interface da comparação de pets. Usa globais de data.js, calc-core.js, boss.js, pets-core.js e salvo.js
+// (ainda scripts comuns, carregados antes deste módulo), foco.js e anuncio.js.
 // O personagem vem do que foi salvo na calculadora; aqui só ficam os dois pets.
 const PET_STORE='veldrass-pets-v1';
 const RARITIES=Object.keys(PETS).filter(k=>k!=='none');

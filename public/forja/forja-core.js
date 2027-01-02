@@ -1,9 +1,11 @@
-// Cálculos da forja: XP por nível, tempo e materiais. Depende de data.js (FORJA). Sem DOM: é coberto por forja.test.mjs.
+// Cálculos da forja: XP por nível, tempo e materiais. Sem DOM: é coberto por forja.test.mjs.
 // Regras (GameMath, GameConfigService, ForgeService do jogo):
 //  - XP para subir do nível L: round(base × multiplicador^(L-1)).
 //  - Eficiência: 0,2% por nível de forja (máx. 20%) + bônus de fogueira/propriedade; no máximo 90%.
 //    Cada fabricação dura ceil(segundos × (1 − eficiência)).
 //  - Uma peça precisa das barras: cada barra é uma fundição (com o próprio XP e tempo) feita antes.
+import { FORJA } from './data.js';
+
 const FORJA_NIVEL_MAX = 100;
 const forjaLimite = L => Math.round(FORJA.curva.base * Math.pow(FORJA.curva.multiplier, Math.max(1, L) - 1));
 const forjaAcumulado = L => { let s = 0; for (let i = 1; i < L; i++) s += forjaLimite(i); return s; };
@@ -82,3 +84,6 @@ function forjaLibera(nivel) {
 }
 
 const forjaHoras = s => { const total = Math.round(s / 60), h = Math.floor(total / 60), m = total % 60; return h ? h + ' h ' + String(m).padStart(2, '0') + ' min' : m + ' min'; };
+
+export { FORJA_NIVEL_MAX, FORJA_METODOS, forjaLimite, forjaAcumulado, forjaNomeMetal, forjaMetodo, forjaRotulo, forjaCusto, forjaDisponiveis, forjaEscolher, forjaPlano, forjaLibera, forjaHoras };
+export { forjaEficiencia }; // só para o teste
