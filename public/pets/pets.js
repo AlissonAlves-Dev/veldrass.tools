@@ -1,6 +1,10 @@
-// Interface da comparação de pets. Usa globais de data.js, calc-core.js, boss.js, pets-core.js e salvo.js
-// (ainda scripts comuns, carregados antes deste módulo), foco.js e anuncio.js.
+// Interface da comparação de pets. Usa globais de data.js, calc-core.js e boss.js (ainda scripts comuns),
+// foco.js e anuncio.js.
 // O personagem vem do que foi salvo na calculadora; aqui só ficam os dois pets.
+
+import { CALC_STORE, readStore, num, loadCharacter } from '../calculadora/salvo.js';
+import { petPve, petArena, pvpWinner, pveWinner, NEXT_RARITY, itemsToMaxStars, rankStats, tieMargin, fusionAdvice, inheritChance } from './pets-core.js';
+
 const PET_STORE='veldrass-pets-v1';
 const RARITIES=Object.keys(PETS).filter(k=>k!=='none');
 function cleanPet(o, fallback){

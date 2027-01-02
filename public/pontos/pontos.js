@@ -1,5 +1,9 @@
-// Interface das dicas de pontos (depende de data.js, calc-core.js, boss.js, pets-core.js, salvo.js e pontos-core.js).
+// Interface das dicas de pontos. Usa globais de data.js, calc-core.js e boss.js (ainda scripts comuns), foco.js e anuncio.js.
 // O personagem vem do que foi salvo na calculadora; aqui se escolhe o nível, a caçada e a comida.
+
+import { CALC_STORE, readStore, loadCharacter } from '../calculadora/salvo.js';
+import { PONTOS, pontosOtimizar, pontosDegrau, pontosCurva, pontosMarcasRanking, pontosMarcasPlano, pontosPvp } from './pontos-core.js';
+
 const $ = id => document.getElementById(id);
 const hasCharacter = loadCharacter(readStore(CALC_STORE));
 const salvo = { nivel: S.level, hunt: S.hunt, marcas: JSON.parse(JSON.stringify(S.A.marks)),

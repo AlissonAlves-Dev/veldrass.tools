@@ -1,5 +1,5 @@
 // Lê o personagem salvo pela calculadora (localStorage) e o coloca em S. Usado pelas páginas de pets e de pontos.
-// Depende de data.js, calc-core.js e boss.js.
+// Usa globais de data.js, calc-core.js e boss.js, ainda scripts comuns.
 const CALC_STORE='veldrass-calc-v1';
 const readStore=k=>{ try{ return JSON.parse(localStorage.getItem(k)); }catch(e){ return null; } };
 const num=(v,max)=>{ const n=Number(v); return isFinite(n)&&n>=0&&n<=max?n:null; };
@@ -23,3 +23,5 @@ function loadCharacter(o){
   applyPet();
   return true;
 }
+
+export { CALC_STORE, readStore, num, loadCharacter };
