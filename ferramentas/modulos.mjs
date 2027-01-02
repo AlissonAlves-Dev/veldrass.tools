@@ -10,8 +10,7 @@ export const PUBLICO = new URL('../public/', import.meta.url);
 export const CLASSICOS = new Set([
   'anuncio.js', 'foco.js', 'registrar-sw.js',
   'calculadora/boss.js', 'calculadora/calc-core.js', 'calculadora/data.js', 'calculadora/salvo.js',
-  'forja/data.js', 'forja/forja-core.js', 'forja/forja.js',
-  'pets/pets-core.js', 'pets/pets.js',
+  'pets/pets-core.js',
   'pontos/pontos-core.js', 'pontos/pontos.js'
 ]);
 // Rodam fora das páginas (service worker e worker do relógio) e continuam scripts comuns.
