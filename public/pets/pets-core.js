@@ -1,5 +1,5 @@
 // Comparação de dois pets: PvE (caçada, com o núcleo da calculadora) e PvP (Grand Arena).
-// Depende de data.js, calc-core.js e boss.js. Sem acesso ao DOM: é coberto por pets.test.mjs.
+// Usa globais de data.js, calc-core.js e boss.js (ainda scripts comuns). Sem acesso ao DOM: é coberto por pets.test.mjs.
 
 // config/game.php (arena, battle) e GrandArenaService (resolveStrike, advanceBattle).
 const ARENA = Object.freeze({defenseEffectiveness:0.32, damageMultiplier:0.20, missChance:0.06, critCap:0.55, maxSeconds:120});
@@ -156,3 +156,7 @@ function inheritChance(mainKeys, partnerKeys, wanted){
   if(!c.length) c=Object.keys(PET_BONUS).filter(k=>!mainKeys.includes(k));
   return c.includes(wanted) ? 1/c.length : 0;
 }
+
+export { petPve, petArena, pvpWinner, pveWinner, NEXT_RARITY, itemsToMaxStars, rankStats, tieMargin, fusionAdvice, inheritChance };
+export { fighterFromState, maxOpponent, arenaRound }; // para as dicas de pontos
+export { arenaFighter }; // só para o teste

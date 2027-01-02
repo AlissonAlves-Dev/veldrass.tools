@@ -1,6 +1,8 @@
 // Dicas de pontos de atributo (PvE e PvP) e de marcas do Bestiário.
-// Depende de data.js, calc-core.js, boss.js e pets-core.js. Sem acesso ao DOM: é coberto por pontos.test.mjs.
+// Usa globais de data.js, calc-core.js e boss.js (ainda scripts comuns). Sem acesso ao DOM: é coberto por pontos.test.mjs.
 // O personagem (itens, skills, pet, comida) vem de S; aqui só se varia a distribuição dos pontos e as marcas.
+
+import { fighterFromState, maxOpponent, arenaRound } from '../pets/pets-core.js';
 
 // encontros: quantos encontros simular em cada avaliação (a mesma semente em todas: as comparações não dependem de sorte).
 // toleranciaXp: diferença de XP/h abaixo de 0,5% é ruído (mesmo limite do resumo da calculadora e da comparação de pets).
@@ -144,3 +146,6 @@ async function pontosPvp(op = {}) {
   }).sort((a, b) => b.campo - a.campo);
   return { pontos: P, lista, melhor: lista[0] };
 }
+
+export { PONTOS, pontosOtimizar, pontosDegrau, pontosCurva, pontosMarcasRanking, pontosMarcasPlano, pontosPvp };
+export { pontosAvaliar, pontosEscolher, pontosPvpCandidatos }; // só para o teste
