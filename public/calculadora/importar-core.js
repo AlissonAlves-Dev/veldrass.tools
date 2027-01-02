@@ -1,5 +1,5 @@
 // Importação por texto colado do jogo: leitura das duas telas e conta inversa da arma e dos itens.
-// Sem DOM e sem rede (coberto por importar.test.mjs). Depende de data.js e calc-core.js.
+// Sem DOM e sem rede (coberto por importar.test.mjs). Usa globais de data.js e calc-core.js, ainda scripts comuns.
 // Privacidade: daqui só sai a lista fechada de campos abaixo. O nome do personagem, a bio e o resto do texto são ignorados.
 
 const IMP_LINGUAS = {
@@ -308,3 +308,6 @@ function montarEstado(atual, dados, v, arma, itens) {
   novo.partsOn = Object.assign({}, novo.partsOn, { itemsDef: false, magicBonus: false, critChance: false });
   return novo;
 }
+
+export { IMP_ARMA, lerColado, juntarLidos, valoresIniciais, calcularArmaEItens, conferirTotais, montarEstado };
+export { juntarColados }; // só para o teste

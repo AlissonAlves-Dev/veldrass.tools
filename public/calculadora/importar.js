@@ -1,6 +1,11 @@
 // Seção "Importar do jogo": assistente em dois passos com uma caixa só, revisão campo a campo, aplicar e desfazer.
-// Depende de importar-core.js, importar-guia.js e calc.js (S, snapshot, advBox, button, openOwn, viewingLink).
+// Importa e é importado pelo calc.js: o ciclo funciona porque cada um só chama o outro depois de os dois terem carregado.
 // Nada sai do aparelho: o texto colado é apagado da caixa assim que é lido e nunca é guardado.
+
+import { juntarLidos, valoresIniciais, calcularArmaEItens, conferirTotais, montarEstado } from './importar-core.js';
+import { IMP_RASCUNHO, IMP_NOMES, lerRascunho, receberColagem } from './importar-guia.js';
+import { advBox, button, snapshot, openOwn, viewingLink, timer, STORE } from './calc.js';
+
 const IMP_DESFAZER = 'veldrass-calc-undo-v1';
 const IMP_JA = 'veldrass-calc-imported-v1'; // já importou alguma vez: não precisa mais do chamado no topo
 const IMP_ROLAR = 'veldrass-calc-import-scroll'; // depois de recarregar, voltar à seção
@@ -368,3 +373,5 @@ function impRevisao(onde, { dados, erros, avisos }, aoCancelar) {
   onde.append(tabela, alvo, conferencia, aproximado, botoes);
   atualizar();
 }
+
+export { buildImport, apagarRascunho };

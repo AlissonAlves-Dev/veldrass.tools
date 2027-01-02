@@ -1,6 +1,8 @@
 // Assistente da importação: reconhece cada colagem, monta as mensagens e o rascunho.
-// Sem DOM e sem rede (coberto por importar.test.mjs). Depende de importar-core.js.
+// Sem DOM e sem rede (coberto por importar.test.mjs).
 // Privacidade: o rascunho leva só o que a conta usa; o texto colado nunca é guardado.
+
+import { IMP_ARMA, lerColado, juntarLidos } from './importar-core.js';
 
 const IMP_RASCUNHO = 'veldrass-calc-import-draft-v1';
 const IMP_PRAZO_MS = 30 * 60 * 1000;
@@ -94,3 +96,6 @@ function receberColagem(telas, texto, agora) {
   if (revisao.erro) return { telas: { [tipo]: item }, erro: revisao.erro + ' Fiquei com a que você acabou de colar: copie de novo ' + IMP_NOMES[outra] + '.' };
   return { telas: novas, aviso: repetida ? 'Atualizei ' + IMP_NOMES[tipo] + '. Confira antes de aplicar.' : 'As duas telas foram lidas. Confira antes de aplicar.', revisao };
 }
+
+export { IMP_RASCUNHO, IMP_NOMES, lerRascunho, receberColagem };
+export { analisarColagem }; // só para o teste

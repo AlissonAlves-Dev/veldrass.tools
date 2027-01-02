@@ -1,4 +1,8 @@
-// Interface da calculadora (depende de data.js e calc-core.js).
+// Interface da calculadora. Usa globais de data.js, calc-core.js e boss.js (ainda scripts comuns), foco.js e anuncio.js.
+// Importa e é importado pelo importar.js: o ciclo funciona porque cada um só chama o outro depois de os dois terem carregado.
+
+import { buildImport, apagarRascunho } from './importar.js';
+
 // ---------- UI ----------
 // Alterna o fundo das linhas visíveis de um bloco (ignora as de detalhe fechadas).
 function stripe(sec){ if(!sec) return; let n=0; sec.querySelectorAll('.row').forEach(r=>{ const hidden=r.closest('[hidden]'); r.classList.toggle('alt',!hidden&&(n%2===1)); if(!hidden) n++; }); }
@@ -563,3 +567,5 @@ function renderBoss(){
 })();
 // Colar um link na mesma aba só troca o #: recarrega para passar pelo mesmo cuidado.
 window.addEventListener('hashchange',()=>location.reload());
+
+export { advBox, button, snapshot, openOwn, viewingLink, timer, STORE };

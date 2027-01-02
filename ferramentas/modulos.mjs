@@ -9,8 +9,7 @@ export const PUBLICO = new URL('../public/', import.meta.url);
 // A lista de exceções: os scripts de página que ainda não viraram módulo. Cada PR tira os seus, e no fim ela fica vazia.
 export const CLASSICOS = new Set([
   'anuncio.js', 'foco.js', 'registrar-sw.js',
-  'calculadora/boss.js', 'calculadora/calc-core.js', 'calculadora/calc.js', 'calculadora/data.js', 'calculadora/importar-core.js',
-  'calculadora/importar-guia.js', 'calculadora/importar.js', 'calculadora/salvo.js',
+  'calculadora/boss.js', 'calculadora/calc-core.js', 'calculadora/data.js', 'calculadora/salvo.js',
   'forja/data.js', 'forja/forja-core.js', 'forja/forja.js',
   'pets/pets-core.js', 'pets/pets.js',
   'pontos/pontos-core.js', 'pontos/pontos.js'
