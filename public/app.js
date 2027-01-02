@@ -1,7 +1,9 @@
 "use strict";
 
-// Os dados vêm de bosses.js e o ciclo e o relógio, de boss-core.js: ainda são scripts comuns, carregados antes deste módulo.
+// Os dados vêm de bosses.js; o ciclo e o relógio, de boss-core.js.
 
+import { bosses } from "./bosses.js";
+import { getServerNow, syncFailed, storedTimerMode, getBossState, pickFeatured, viewState, formatDuration, clockHandlers, syncServerClock, keepClockSynced, TIMER_STORE } from "./boss-core.js";
 import { setupAlerts, checkAlerts, alertTitle, alertPrefs } from "./alerts.js";
 import { orderStates, filterNotice, parseView, VIEW_STORE } from "./watch/watch-core.js";
 import { agendaEvents, agendaDays, agendaWhen } from "./watch/agenda-core.js";

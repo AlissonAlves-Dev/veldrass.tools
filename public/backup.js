@@ -1,5 +1,8 @@
 // Seção "Backup dos seus dados" da página inicial: exportar, conferir o arquivo, aplicar e desfazer.
-// Depende de backup-core.js. Nada sai do aparelho: o arquivo é criado e lido no navegador.
+// As regras vêm de backup-core.js. Nada sai do aparelho: o arquivo é criado e lido no navegador.
+
+import { BK_DESFAZER, BK_MAX_CHARS, BK_NAO_E, bkExportar, bkNomeArquivo, bkLer, bkAplicar, bkLerDesfazer, bkDesfazer, bkRevisao, bkAvisosDeAlerta } from './backup-core.js';
+
 (() => {
   const secao = document.getElementById('backup');
   if (!secao) return;

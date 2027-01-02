@@ -1,7 +1,8 @@
 "use strict";
 
 // As contas da agenda de 24 h do Boss Watch. Não toca na tela (coberto por agenda.test.mjs).
-// O ciclo e as durações vêm do boss-core.js, ainda script comum, carregado antes.
+
+import { getBossState, MINUTE, ENTRY_DURATION, CYCLE_DURATION } from "../boss-core.js";
 
 const AGENDA_HORIZON = 24 * 60 * MINUTE;
 

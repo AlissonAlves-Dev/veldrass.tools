@@ -1,6 +1,10 @@
 "use strict";
 
 // Painel do próximo boss na página inicial. O ciclo, a escolha do destaque e o relógio vêm de boss-core.js.
+
+import { bosses } from "./bosses.js";
+import { getServerNow, syncFailed, storedTimerMode, getBossState, pickFeatured, viewState, formatDuration, clockHandlers, syncServerClock, keepClockSynced } from "./boss-core.js";
+
 (() => {
   const painel = document.getElementById("agora");
   if (!painel) return;

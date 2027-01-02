@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import { createECDH, createDecipheriv, createPublicKey, hkdfSync, randomBytes, verify } from 'node:crypto';
 import { encryptPayload, vapidHeader, publicKeyFromJwk } from './push/webpush.js';
 import worker, { parseBosses, runSchedule, validSubscription } from './push/worker.js';
+import { carregar } from './ferramentas/modulos.mjs';
 
 const b64 = (buffer) => Buffer.from(buffer).toString('base64url');
 const client = createECDH('prime256v1');
@@ -12,6 +13,14 @@ const auth = randomBytes(16);
 const newKey = async () => crypto.subtle.exportKey('jwk', (await crypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, true, ['sign'])).privateKey);
 const bosses = parseBosses(readFileSync(new URL('./public/bosses.js', import.meta.url), 'utf8'));
 const endpoint = 'https://fcm.googleapis.com/fcm/send/abc';
+
+// O worker lê o bosses.js como texto; o site importa o módulo. Os dois têm de ver a mesma coisa.
+test('push: o worker lê do bosses.js os mesmos bosses que o site importa', async () => {
+  const { bosses: doSite } = await carregar(['bosses.js'], { nomes: 'bosses' });
+  const campos = doSite.map(({ id, name, location, anchorMs }) => ({ id, name, location, anchorMs }));
+  assert.deepEqual(bosses, JSON.parse(JSON.stringify(campos)));
+  assert.equal(bosses.length, 5);
+});
 
 // Decifra com node:crypto, do jeito que o navegador faz (RFC 8291).
 function decrypt(body) {

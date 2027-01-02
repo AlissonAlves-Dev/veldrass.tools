@@ -1,7 +1,8 @@
 "use strict";
 
 // Ordem e filtro por nível dos cards do Boss Watch. Não toca na tela (coberto por watch.test.mjs).
-// getPriority vem do boss-core.js, ainda script comum, carregado antes.
+
+import { getPriority } from "../boss-core.js";
 
 const VIEW_STORE = "veldrass-boss-view-v1";
 

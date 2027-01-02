@@ -1,5 +1,6 @@
 // Backup do que o site guarda no aparelho: gerar o arquivo, conferir, aplicar e desfazer.
-// Sem DOM e sem rede (coberto por backup.test.mjs). Depende de calculadora/data.js e calculadora/calc-core.js.
+// Sem DOM e sem rede (coberto por backup.test.mjs). Usa globais de calculadora/data.js e calculadora/calc-core.js,
+// ainda scripts comuns, carregados antes deste módulo.
 // `armazem` é o localStorage (ou um substituto com getItem, setItem e removeItem).
 
 const BK_VERSAO = 1; // aumenta sempre que uma chave nova entrar no backup
@@ -235,3 +236,6 @@ function bkAvisosDeAlerta(armazem, backup, permissao) {
   if (alertas.on && permissao === 'default') avisos.push('Para receber notificações aqui, toque em "Testar alerta" no Boss Watch e permita.');
   return avisos;
 }
+
+export { BK_DESFAZER, BK_MAX_CHARS, BK_NAO_E, bkExportar, bkNomeArquivo, bkLer, bkAplicar, bkLerDesfazer, bkDesfazer, bkRevisao, bkAvisosDeAlerta };
+export { bkAlertasNoAparelho, BK_CHAVES, BK_FORA, BK_VERSAO }; // só para o teste

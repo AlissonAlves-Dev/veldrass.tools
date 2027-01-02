@@ -1,6 +1,8 @@
 "use strict";
 // Alertas do Boss Watch. Com a página aberta, os avisos saem daqui; com ela fechada, do servidor em push/.
-// O app.js importa e chama checkAlerts() a cada atualização. bosses (bosses.js) e guardarFoco (foco.js) ainda são globais.
+// O app.js importa e chama checkAlerts() a cada atualização. guardarFoco (foco.js) ainda é global.
+
+import { bosses } from "./bosses.js";
 
 const ALERT_LEADS = [30, 15, 10, 5, 1, 0]; // minutos antes de a entrada abrir; 0 = quando abrir
 const ALERT_ENTRY_MS = 10 * 60000;         // duração da entrada: até quando o aviso "abriu" ainda serve

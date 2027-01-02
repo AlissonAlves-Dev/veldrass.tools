@@ -1,7 +1,7 @@
 "use strict";
 
 // Ciclo dos world bosses, escolha do boss em destaque e relógio sincronizado com o servidor.
-// Não toca na tela: quem usa preenche clockHandlers. Carregado depois de bosses.js.
+// Não toca na tela: quem usa preenche clockHandlers. Importado pela home e pelo Boss Watch.
 
 let serverClock = null;
 let clockSyncRunning = false;
@@ -207,3 +207,5 @@ function keepClockSynced() {
     syncServerClock();
   });
 }
+
+export { getServerNow, syncFailed, storedTimerMode, getBossState, pickFeatured, viewState, formatDuration, clockHandlers, syncServerClock, keepClockSynced, getPriority, MINUTE, ENTRY_DURATION, CYCLE_DURATION, TIMER_STORE };
